@@ -95,7 +95,7 @@ export function TableWrapper<TData extends Record<string, any>>({
         <CommonButton
           icon="pi pi-plus"
           value="Create New Estimation"
-          className=" space-x-1 bg-[#e31837] text-white px-1 py-2 rounded hover:bg-red-600 transition cursor-pointer"
+          className=" space-x-1 bg-dark-red text-white px-1 py-2 rounded hover:bg-red-600 transition cursor-pointer"
           onClick={() => navigate("/edit")}
         />
       </div>

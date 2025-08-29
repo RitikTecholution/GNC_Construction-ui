@@ -64,13 +64,13 @@ export const CostingCard: React.FC<{
 
         {/* Disabled input for name */}
         <div className="flex py-5">
-          <h2 className="text-2xl font-bold text-gray-800 capitalize w-3/5">
+          <h2 className="text-2xl font-bold capitalize w-3/5 text-form-sub-heading-black">
             {definition.label}
           </h2>
           <InputText
             disabled
             id={definition.name}
-            className="w-2/5 px-3 py-2 border border-gray-300 rounded-md bg-white text-gray-600"
+            className="w-2/5 px-3 py-2 border border-gray-300 rounded-md bg-white text-disabled-input-text"
             value={subSectionTotal}
           />
         </div>
@@ -102,7 +102,7 @@ export const CostingCard: React.FC<{
                         className="h-4 text-blue-600 border-gray-300 rounded "
                       />
 
-                      <span className="text-gray-700 text-sm">
+                      <span className="text-text-black text-sm">
                         {field.label || "Unnamed Field"}
                       </span>
                     </div>
