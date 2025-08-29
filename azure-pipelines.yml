@@ -535,8 +535,8 @@
 trigger:
   branches:
     include:
-    - main
-    - develop
+    - dev
+    
   paths:
     include:
     - apps/construction/*
