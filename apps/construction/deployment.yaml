@@ -1,0 +1,43 @@
+             apiVersion: apps/v1
+                kind: Deployment
+                metadata:
+                  name: construction-app
+                  namespace: default
+                spec:
+                  replicas: 2
+                  selector:
+                    matchLabels:
+                      app: construction-app
+                  template:
+                    metadata:
+                      labels:
+                        app: construction-app
+                    spec:
+                      containers:
+                      - name: construction-app
+                        image: $(dockerRegistryPath)/construction-app:$(semanticVersion)
+                        ports:
+                        - containerPort: 8080
+                        resources:
+                          requests:
+                            memory: "256Mi"
+                            cpu: "200m"
+                          limits:
+                            memory: "512Mi"
+                            cpu: "500m"
+                ---
+                apiVersion: v1
+                kind: Service
+                metadata:
+                  name: construction-app-service
+                  namespace: default
+                spec:
+                  selector:
+                    app: construction-app
+                  ports:
+                  - protocol: TCP
+                    port: 80
+                    targetPort: 8080
+                  type: ClusterIP
+
+                
