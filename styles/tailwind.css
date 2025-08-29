@@ -21,5 +21,12 @@
   --color-disabled-input-text: #64748B;
   --color-form-sub-heading-black: #2C2C2C;
   --color-form-check-box-light-green: #10B981;
-  --color-light-gray: #475467
+  --color-light-gray: #475467;
+  --color-light-red: #E53935;
+  --color-dark-grayish-blue: #4B5563;
+}
+
+/* overirding-recent-estimations-CSS */
+.p-datatable .p-datatable-header {
+  background: white; 
 }
