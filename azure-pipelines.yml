@@ -29,74 +29,68 @@ stages:
     variables:
     - group: terraform-host
     steps:
-    - task: Docker@2
-      displayName: 'Build Construction Docker Image'
+    - task: DownloadSecureFile@1
+      name: 'gcpServiceAccount'
+      displayName: 'Download GCP Service Account Key'
       inputs:
-        containerRegistry: 'gcp-artifact-registry' # Service connection name
-        repository: '$(dockerRegistryPath)/construction-app'
-        command: 'build'
-        Dockerfile: 'apps/construction/Dockerfile'
-        buildContext: 'apps/construction'
-        tags: |
-          $(Build.BuildId)
-          latest
-    
-    - task: Bash@3
-      displayName: 'Authenticate with Google Cloud'
-      inputs:
-        targetType: 'inline'
-        script: |
-          echo '$(gcpServiceAccountFile)' | base64 -d > /tmp/gcp-key.json
-          gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
-          gcloud config set project $(gcpProjectId)
-          gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+        secureFile: 'host-key.json'
 
-    - task: Bash@3
-      displayName: 'Push Construction Image to Artifact Registry'
-      inputs:
-        targetType: 'inline'
-        script: |
-          docker tag $(dockerRegistryPath)/construction-app:$(Build.BuildId) $(dockerRegistryPath)/construction-app:$(Build.BuildId)
-          docker tag $(dockerRegistryPath)/construction-app:latest $(dockerRegistryPath)/construction-app:latest
-          docker push $(dockerRegistryPath)/construction-app:$(Build.BuildId)
-          docker push $(dockerRegistryPath)/construction-app:latest
+    - script: |
+        export GOOGLE_APPLICATION_CREDENTIALS=$(gcpServiceAccount.secureFilePath)
+        export GOOGLE_CLOUD_PROJECT=$(gcpProjectId)
+        
+        echo "Authenticating with GCP..."
+        gcloud auth activate-service-account --key-file=$(gcpServiceAccount.secureFilePath)
+        gcloud config set project $(gcpProjectId)
+        gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+        
+        # Build the Docker image from repository root (for Nx monorepo context)
+        docker build -f apps/construction/Dockerfile \
+          -t $(dockerRegistryPath)/construction-app:$(Build.BuildId) \
+          -t $(dockerRegistryPath)/construction-app:latest \
+          .
+        
+        # Push both tags
+        docker push $(dockerRegistryPath)/construction-app:$(Build.BuildId)
+        docker push $(dockerRegistryPath)/construction-app:latest
+      displayName: 'Authenticate, Build and Push Construction App'
 
-  - job: BuildDashboardApp
-    displayName: 'Build Dashboard App'
-    variables:
-    - group: terraform-host
-    steps:
-    - task: Docker@2
-      displayName: 'Build Dashboard Docker Image'
-      inputs:
-        containerRegistry: 'gcp-artifact-registry' # Service connection name
-        repository: '$(dockerRegistryPath)/dashboard-app'
-        command: 'build'
-        Dockerfile: 'apps/dashboard/Dockerfile'
-        buildContext: 'apps/dashboard'
-        tags: |
-          $(Build.BuildId)
-          latest
+  # - job: BuildDashboardApp
+  #   displayName: 'Build Dashboard App'
+  #   variables:
+  #   - group: terraform-host
+  #   steps:
+  #   - task: Docker@2
+  #     displayName: 'Build Dashboard Docker Image'
+  #     inputs:
+  #       containerRegistry: 'gcp-artifact-registry' # Service connection name
+  #       repository: '$(dockerRegistryPath)/dashboard-app'
+  #       command: 'build'
+  #       Dockerfile: 'apps/dashboard/Dockerfile'
+  #       buildContext: 'apps/dashboard'
+  #       tags: |
+  #         $(Build.BuildId)
+  #         latest
 
-    - task: Bash@3
-      displayName: 'Authenticate with Google Cloud'
-      inputs:
-        targetType: 'inline'
-        script: |
-          echo '$(gcpServiceAccountFile)' | base64 -d > /tmp/gcp-key.json
-          gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
-          gcloud config set project $(gcpProjectId)
-          gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+  #   - task: Bash@3
+  #     displayName: 'Authenticate with Google Cloud'
+  #     inputs:
+  #       targetType: 'inline'
+  #       script: |
+  #         echo '$(gcpServiceAccountFile)' | base64 -d > /tmp/gcp-key.json
+  #         gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
+  #         gcloud config set project $(gcpProjectId)
+  #         gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
 
-    - task: Bash@3
-      displayName: 'Push Dashboard Image to Artifact Registry'
-      inputs:
-        targetType: 'inline'
-        script: |
-          docker tag $(dockerRegistryPath)/dashboard-app:$(Build.BuildId) $(dockerRegistryPath)/dashboard-app:$(Build.BuildId)
-          docker tag $(dockerRegistryPath)/dashboard-app:latest $(dockerRegistryPath)/dashboard-app:latest
-          docker push $(dockerRegistryPath)/dashboard-app:$(Build.BuildId)
-          docker push $(dockerRegistryPath)/dashboard-app:latest
+  #   - task: Bash@3
+  #     displayName: 'Push Dashboard Image to Artifact Registry'
+  #     inputs:
+  #       targetType: 'inline'
+  #       script: |
+  #         docker tag $(dockerRegistryPath)/dashboard-app:$(Build.BuildId) $(dockerRegistryPath)/dashboard-app:$(Build.BuildId)
+  #         docker tag $(dockerRegistryPath)/dashboard-app:latest $(dockerRegistryPath)/dashboard-app:latest
+  #         docker push $(dockerRegistryPath)/dashboard-app:$(Build.BuildId)
+  #         docker push $(dockerRegistryPath)/dashboard-app:latest
 
 # # Stage 2: Deploy to GKE
 # - stage: DeployToGKE
