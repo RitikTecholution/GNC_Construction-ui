@@ -12,6 +12,21 @@
 @theme {
   /* NOTE: Provided hex "#03E21" is not a valid 3/6/8-digit hex. Using "#030E21" as a sensible default. Update if needed. */
   --color-light-black: #008000;
-  --color-text-black: #000000;
+  --color-text-black: #1E293B;
   --color-primary: #e31837;
+  --color-dark-red: #E31837;
+  --color-border-gray: #CBD5E1;
+  --color-text-gray: #344054;
+  --color-form-heading-black: #334155;
+  --color-disabled-input-text: #64748B;
+  --color-form-sub-heading-black: #2C2C2C;
+  --color-form-check-box-light-green: #10B981;
+  --color-light-gray: #475467;
+  --color-light-red: #E53935;
+  --color-dark-grayish-blue: #4B5563;
+}
+
+/* overirding-recent-estimations-CSS */
+.p-datatable .p-datatable-header {
+  background: white; 
 }

@@ -70,63 +70,74 @@ export function TableWrapper<TData extends Record<string, any>>({
   return (
     <div className="p-6 bg-white rounded-lg  space-y-4">
       {/* Header Controls */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div className="flex flex-col sm:flex-row gap-3">
-          <span className="p-input-icon-left">
-            {/* <i className="pi pi-search" /> */}
-            <InputText
-              placeholder="Search by name, city, state"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-64"
-            />
-          </span>
 
-          <Dropdown
-            value={selectedState}
-            options={dropdownOptions}
-            onChange={(e) => setSelectedState(e.value)}
-            placeholder="State"
-            className="w-40"
-            showClear
-          />
-        </div>
-
-        <CommonButton
-          icon="pi pi-plus"
-          value="Create New Estimation"
-          className=" space-x-1 bg-[#e31837] text-white px-1 py-2 rounded hover:bg-red-600 transition cursor-pointer"
-          onClick={() => navigate("/edit")}
-        />
-      </div>
       <DataTable
-        className="border-solid border-[1px] border-gray-200 rounded-xl"
+        className="border-solid border-[1px] border-gray-200 rounded-x"
         value={filteredData}
         paginator
         rows={7}
         tableStyle={{ minWidth: "50rem" }}
+        header={
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 ">
+            <div className="flex flex-col sm:flex-row gap-3 ">
+              <span className="p-input-icon-left">
+                {/* <i className="pi pi-search" /> */}
+                <InputText
+                  placeholder="Search by name, city, state"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="w-64"
+                />
+              </span>
+
+              <Dropdown
+                value={selectedState}
+                options={dropdownOptions}
+                onChange={(e) => setSelectedState(e.value)}
+                placeholder="State"
+                className="w-40"
+                showClear
+              />
+            </div>
+
+            <CommonButton
+              icon="pi pi-plus"
+              value="Create New Estimation"
+              className=" space-x-1 bg-dark-red text-white px-1 py-1 rounded transition cursor-pointer text-md font-light"
+              onClick={() => navigate("/edit")}
+            />
+          </div>
+        }
       >
         <Column
           field="site"
           header="Project ID"
-          headerStyle={{ fontWeight: 500, color: '#4B5563', width: "15%" }}
+          headerClassName="font-medium text-dark-grayish-blue w-[15%]"
         ></Column>
         <Column
           field="siteName"
           header="Site Name"
-          style={{ fontWeight: 500, color: '#4B5563', width: "20%" }}
+          headerClassName="font-medium text-dark-grayish-blue w-[20%]"
         ></Column>
-        <Column field="city" header="City" style={{ fontWeight: 500, color: '#4B5563', width: "15%" }}></Column>
-        <Column field="state" header="State" style={{ fontWeight: 500, color: '#4B5563', width: "15%" }}></Column>
+        <Column
+          field="city"
+          header="City"
+          headerClassName="font-medium text-dark-grayish-blue w-[15%]"
+        ></Column>
+        <Column
+          field="state"
+          header="State"
+          headerClassName="font-medium text-dark-grayish-blue w-[15%]"
+        ></Column>
         <Column
           field="projectManager"
           header="Project Manager"
-          style={{ fontWeight: 500, color: '#4B5563', width: "20%" }}
+          headerClassName="font-medium text-dark-grayish-blue w-[20%]"
         ></Column>
         <Column
           field="totalCost"
           header="Total Cost"
-          style={{ fontWeight: 500, color: '#4B5563', width: "15%" }}
+          headerClassName="font-medium text-dark-grayish-blue w-[15%]"
         ></Column>
         <Column
           header=""

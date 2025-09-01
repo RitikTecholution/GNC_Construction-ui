@@ -6,7 +6,7 @@ const Navbar = ({ submitButtonText, form }: { submitButtonText: string; form: an
     <div className="flex items-center justify-between px-6 py-4 border-gray-500 shadow-sm bg-white">
       {/* Left Side - Title and Dates */}
       <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2 text-gray-700">
+        <div className="flex items-center gap-2 border-border-gray">
           <CommonButton icon="pi pi-chevron-left"  />
           <CommonButton icon="pi pi-chevron-right"  />
         </div>
@@ -30,17 +30,17 @@ const Navbar = ({ submitButtonText, form }: { submitButtonText: string; form: an
         <CommonButton
           icon="pi pi-plus"
           ariaLabel="Add"
-          className="w-10 h-10 flex items-center justify-center text-2xl leading-none border border-gray-300 rounded-md"
+          className="w-10 h-10 flex items-center justify-center text-2xl leading-none border border-border-gray rounded-md"
         />
 
         <CommonButton
           icon="pi pi-download"
           ariaLabel="Download"
-          className="w-10 h-10 flex items-center justify-center text-2xl leading-none border border-gray-300 rounded-md"
+          className="w-10 h-10 flex items-center justify-center text-2xl leading-none border border-border-gray rounded-md"
         />
 
         <CommonButton
-          className="flex items-center gap-2 rounded-md bg-[#E31837] text-white border-none hover:bg-[#c2152e] px-4 py-2"
+          className="flex items-center gap-2 rounded-md bg-dark-red text-white border-none hover:bg-[#c2152e] px-4 py-2"
           icon="pi pi-check"
           value={submitButtonText}
           onClick={() => form.handleSubmit()}
