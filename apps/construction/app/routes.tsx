@@ -4,6 +4,7 @@ import App from './app';
 import ProjectCostEstimator from './components/project-cost-estimator/project-cost-estimator';
 import ProjectCostEstimatorEdit from './components/project-cost-estimator/edit/index';
 import RecentEstimations from './components/project-cost-estimator/recent-cost-estimatior-list/recent-cost-estimatior-list';
+import { GloablMacroValueTable } from './components/project-cost-estimator/edit/global-macro-valueTable';
 const routes: RouteObject[] = [
   // {
   //   path: '/',
@@ -24,6 +25,10 @@ const routes: RouteObject[] = [
   {
     path: '/recent-estimations',
     element: <RecentEstimations />,
+  },
+  {
+    path: '/macroTable',
+    element: <GloablMacroValueTable />,
   }
 ];
 

@@ -12,10 +12,10 @@ module.exports = {
   },
   plugins: [
     new ModuleFederationPlugin({
-      name: "dashboard_app",
+      name: "remote",
       filename: "remoteEntry.js",
       exposes: {
-        "./Dashboard": "./app/components/dashboard/dashboard.tsx",
+        "./Dashboard": "./app/bootstrap.tsx",
       },
       shared: {
         react: {
