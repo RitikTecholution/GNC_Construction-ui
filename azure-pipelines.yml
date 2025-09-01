@@ -1,534 +1,3 @@
-# # # Azure DevOps Pipeline for React Apps to GKE Deployment
-# # # Repository: https://gnc-projects.visualstudio.com/GNC%20Mod/_git/gnc-mod-frontend
-
-# # trigger:
-# #   branches:
-# #     include:
-# #     - main
-# #     - develop
-# #   paths:
-# #     include:
-# #     - apps/construction/*
-# #     - apps/dashboard/*
-
-# # pool:
-# #   vmImage: 'ubuntu-latest'
-
-# # variables:
-# #   dockerRegistryPath: 'us-central1-docker.pkg.dev/host-gnc-app-modernization/ar-gnc-host-usc1-test'
-# #   gkeRegion: 'us-central1'
-# #   gkeCluster: 'gke-cluster-gnc-dev-usc1'
-
-# # stages:
-# # # Stage 1: Build and Push Docker Images to Artifact Registry
-# # - stage: BuildAndPush
-# #   displayName: 'Build and Push Docker Images'
-# #   jobs:
-# #   - job: BuildConstructionApp
-# #     displayName: 'Build Construction App'
-# #     variables:
-# #     - group: terraform-host
-# #     steps:
-# #     - task: DownloadSecureFile@1
-# #       name: 'gcpServiceAccount'
-# #       displayName: 'Download GCP Service Account Key'
-# #       inputs:
-# #         secureFile: 'host-key.json'
-
-# #     - script: |
-# #         export GOOGLE_APPLICATION_CREDENTIALS=$(gcpServiceAccount.secureFilePath)
-# #         export GOOGLE_CLOUD_PROJECT=$(gcpProjectId)
-        
-# #         echo "Authenticating with GCP..."
-# #         gcloud auth activate-service-account --key-file=$(gcpServiceAccount.secureFilePath)
-# #         gcloud config set project $(gcpProjectId)
-# #         gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
-        
-# #         # Build the Docker image from repository root (for Nx monorepo context)
-# #         docker build -f apps/construction/Dockerfile \
-# #           -t $(dockerRegistryPath)/construction-app:$(Build.BuildId) \
-# #           -t $(dockerRegistryPath)/construction-app:latest \
-# #           .
-        
-# #         # Push both tags
-# #         docker push $(dockerRegistryPath)/construction-app:$(Build.BuildId)
-# #         docker push $(dockerRegistryPath)/construction-app:latest
-# #       displayName: 'Authenticate, Build and Push Construction App'
-
-# #   # - job: BuildDashboardApp
-# #   #   displayName: 'Build Dashboard App'
-# #   #   variables:
-# #   #   - group: terraform-host
-# #   #   steps:
-# #   #   - task: Docker@2
-# #   #     displayName: 'Build Dashboard Docker Image'
-# #   #     inputs:
-# #   #       containerRegistry: 'gcp-artifact-registry' # Service connection name
-# #   #       repository: '$(dockerRegistryPath)/dashboard-app'
-# #   #       command: 'build'
-# #   #       Dockerfile: 'apps/dashboard/Dockerfile'
-# #   #       buildContext: 'apps/dashboard'
-# #   #       tags: |
-# #   #         $(Build.BuildId)
-# #   #         latest
-
-# #   #   - task: Bash@3
-# #   #     displayName: 'Authenticate with Google Cloud'
-# #   #     inputs:
-# #   #       targetType: 'inline'
-# #   #       script: |
-# #   #         echo '$(gcpServiceAccountFile)' | base64 -d > /tmp/gcp-key.json
-# #   #         gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
-# #   #         gcloud config set project $(gcpProjectId)
-# #   #         gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
-
-# #   #   - task: Bash@3
-# #   #     displayName: 'Push Dashboard Image to Artifact Registry'
-# #   #     inputs:
-# #   #       targetType: 'inline'
-# #   #       script: |
-# #   #         docker tag $(dockerRegistryPath)/dashboard-app:$(Build.BuildId) $(dockerRegistryPath)/dashboard-app:$(Build.BuildId)
-# #   #         docker tag $(dockerRegistryPath)/dashboard-app:latest $(dockerRegistryPath)/dashboard-app:latest
-# #   #         docker push $(dockerRegistryPath)/dashboard-app:$(Build.BuildId)
-# #   #         docker push $(dockerRegistryPath)/dashboard-app:latest
-
-# # # # Stage 2: Deploy to GKE
-# # # - stage: DeployToGKE
-# # #   displayName: 'Deploy to GKE Dev Environment'
-# # #   dependsOn: BuildAndPush
-# # #   condition: succeeded()
-# # #   jobs:
-# # #   - deployment: DeployApps
-# # #     displayName: 'Deploy Applications to GKE'
-# # #     environment: 'gke-dev'
-# # #     variables:
-# # #     - group: terraform-dev
-# # #     strategy:
-# # #       runOnce:
-# # #         deploy:
-# # #           steps:
-# # #           - checkout: self
-
-# # #           - task: Bash@3
-# # #             displayName: 'Authenticate with GCP and Configure kubectl'
-# # #             inputs:
-# # #               targetType: 'inline'
-# # #               script: |
-# # #                 echo '$(gcpServiceAccountFile)' | base64 -d > /tmp/gcp-dev-key.json
-# # #                 gcloud auth activate-service-account --key-file=/tmp/gcp-dev-key.json
-# # #                 gcloud config set project $(gcpProjectId)
-# # #                 gcloud container clusters get-credentials $(gkeCluster) --region $(gkeRegion) --project $(gcpProjectId)
-
-# # #           - task: Bash@3
-# # #             displayName: 'Create Kubernetes Manifests'
-# # #             inputs:
-# # #               targetType: 'inline'
-# # #               script: |
-# # #                 # Create manifests directory
-# # #                 mkdir -p k8s-manifests
-                
-# # #                 # Construction App Deployment
-# # #                 cat > k8s-manifests/construction-deployment.yaml << EOF
-# # #                 apiVersion: apps/v1
-# # #                 kind: Deployment
-# # #                 metadata:
-# # #                   name: construction-app
-# # #                   namespace: default
-# # #                 spec:
-# # #                   replicas: 2
-# # #                   selector:
-# # #                     matchLabels:
-# # #                       app: construction-app
-# # #                   template:
-# # #                     metadata:
-# # #                       labels:
-# # #                         app: construction-app
-# # #                     spec:
-# # #                       containers:
-# # #                       - name: construction-app
-# # #                         image: $(dockerRegistryPath)/construction-app:$(Build.BuildId)
-# # #                         ports:
-# # #                         - containerPort: 80
-# # #                         resources:
-# # #                           requests:
-# # #                             memory: "128Mi"
-# # #                             cpu: "100m"
-# # #                           limits:
-# # #                             memory: "256Mi"
-# # #                             cpu: "200m"
-# # #                 ---
-# # #                 apiVersion: v1
-# # #                 kind: Service
-# # #                 metadata:
-# # #                   name: construction-app-service
-# # #                   namespace: default
-# # #                 spec:
-# # #                   selector:
-# # #                     app: construction-app
-# # #                   ports:
-# # #                   - protocol: TCP
-# # #                     port: 80
-# # #                     targetPort: 80
-# # #                   type: LoadBalancer
-# # #                 EOF
-                
-# # #                 # Dashboard App Deployment
-# # #                 cat > k8s-manifests/dashboard-deployment.yaml << EOF
-# # #                 apiVersion: apps/v1
-# # #                 kind: Deployment
-# # #                 metadata:
-# # #                   name: dashboard-app
-# # #                   namespace: default
-# # #                 spec:
-# # #                   replicas: 2
-# # #                   selector:
-# # #                     matchLabels:
-# # #                       app: dashboard-app
-# # #                   template:
-# # #                     metadata:
-# # #                       labels:
-# # #                         app: dashboard-app
-# # #                     spec:
-# # #                       containers:
-# # #                       - name: dashboard-app
-# # #                         image: $(dockerRegistryPath)/dashboard-app:$(Build.BuildId)
-# # #                         ports:
-# # #                         - containerPort: 80
-# # #                         resources:
-# # #                           requests:
-# # #                             memory: "128Mi"
-# # #                             cpu: "100m"
-# # #                           limits:
-# # #                             memory: "256Mi"
-# # #                             cpu: "200m"
-# # #                 ---
-# # #                 apiVersion: v1
-# # #                 kind: Service
-# # #                 metadata:
-# # #                   name: dashboard-app-service
-# # #                   namespace: default
-# # #                 spec:
-# # #                   selector:
-# # #                     app: dashboard-app
-# # #                   ports:
-# # #                   - protocol: TCP
-# # #                     port: 80
-# # #                     targetPort: 80
-# # #                   type: LoadBalancer
-# # #                 EOF
-
-# # #           - task: Bash@3
-# # #             displayName: 'Deploy Construction App to GKE'
-# # #             inputs:
-# # #               targetType: 'inline'
-# # #               script: |
-# # #                 kubectl apply -f k8s-manifests/construction-deployment.yaml
-# # #                 kubectl rollout status deployment/construction-app --timeout=300s
-
-# # #           - task: Bash@3
-# # #             displayName: 'Deploy Dashboard App to GKE'
-# # #             inputs:
-# # #               targetType: 'inline'
-# # #               script: |
-# # #                 kubectl apply -f k8s-manifests/dashboard-deployment.yaml
-# # #                 kubectl rollout status deployment/dashboard-app --timeout=300s
-
-# # #           - task: Bash@3
-# # #             displayName: 'Get Service Information'
-# # #             inputs:
-# # #               targetType: 'inline'
-# # #               script: |
-# # #                 echo "Getting service information..."
-# # #                 kubectl get services
-# # #                 echo "Getting pod status..."
-# # #                 kubectl get pods -l app=construction-app
-# # #                 kubectl get pods -l app=dashboard-app
-# # #                 echo "Deployment completed successfully!"
-
-
-# # Azure DevOps Pipeline for React Apps to GKE Deployment
-# # Repository: https://gnc-projects.visualstudio.com/GNC%20Mod/_git/gnc-mod-frontend
-
-# trigger:
-#   branches:
-#     include:
-#     - main
-#     - develop
-#   paths:
-#     include:
-#     - apps/construction/*
-#     - apps/dashboard/*
-
-# pool:
-#   vmImage: 'ubuntu-latest'
-
-# variables:
-#   dockerRegistryPath: 'us-central1-docker.pkg.dev/host-gnc-app-modernization/ar-gnc-host-usc1-test'
-#   gkeRegion: 'us-central1'
-#   gkeCluster: 'gke-cluster-gnc-dev-usc1'
-#   majorVersion: '1'
-#   minorVersion: '0'
-#   # This creates tags like dev-v1.0.1, dev-v1.0.2, dev-v1.0.3, etc.
-#   semanticVersion: 'dev-v$(majorVersion).$(minorVersion).$(Build.BuildId)'
-
-# stages:
-# # Stage 1: Build and Push Docker Images to Artifact Registry
-# - stage: BuildAndPush
-#   displayName: 'Build and Push Docker Images'
-#   jobs:
-#   - job: BuildConstructionApp
-#     displayName: 'Build Construction App'
-#     variables:
-#     - group: terraform-host
-#     steps:
-#     - task: DownloadSecureFile@1
-#       name: 'gcpServiceAccount'
-#       displayName: 'Download GCP Service Account Key'
-#       inputs:
-#         secureFile: 'host-key.json'
-    
-#     - script: |
-#         # Check if gcloud is installed, install if not
-#         if ! command -v gcloud &> /dev/null; then
-#           echo "Installing Google Cloud CLI..."
-#           curl -sSL https://sdk.cloud.google.com | bash
-#           export PATH=$HOME/google-cloud-sdk/bin:$PATH
-#         fi
-        
-#         export GOOGLE_APPLICATION_CREDENTIALS=$(gcpServiceAccount.secureFilePath)
-#         export GOOGLE_CLOUD_PROJECT=$(gcpProjectId)
-        
-#         echo "Authenticating with GCP..."
-#         gcloud auth activate-service-account --key-file=$(gcpServiceAccount.secureFilePath)
-#         gcloud config set project $(gcpProjectId)
-#         gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
-        
-#         # Build the Docker image from repository root (for Nx monorepo context)
-#         docker build -f apps/construction/Dockerfile \
-#           -t $(dockerRegistryPath)/construction-app:$(semanticVersion) \
-#           -t $(dockerRegistryPath)/construction-app:latest \
-#           .
-        
-#         # Push both tags
-#         docker push $(dockerRegistryPath)/construction-app:$(semanticVersion)
-#         docker push $(dockerRegistryPath)/construction-app:latest
-#       displayName: 'Authenticate, Build and Push Construction App'
-
-# #   - job: BuildDashboardApp
-# #     displayName: 'Build Dashboard App'
-# #     variables:
-# #     - group: terraform-host
-# #     steps:
-# #     - task: DownloadSecureFile@1
-# #       name: 'gcpServiceAccount'
-# #       displayName: 'Download GCP Service Account Key'
-# #       inputs:
-# #         secureFile: 'host-key.json'
-
-# #     - script: |
-# #         # Check if gcloud is installed, install if not
-# #         if ! command -v gcloud &> /dev/null; then
-# #           echo "Installing Google Cloud CLI..."
-# #           curl -sSL https://sdk.cloud.google.com | bash
-# #           export PATH=$HOME/google-cloud-sdk/bin:$PATH
-# #         fi
-        
-# #         export GOOGLE_APPLICATION_CREDENTIALS=$(gcpServiceAccount.secureFilePath)
-# #         export GOOGLE_CLOUD_PROJECT=$(gcpProjectId)
-        
-# #         echo "Authenticating with GCP..."
-# #         gcloud auth activate-service-account --key-file=$(gcpServiceAccount.secureFilePath)
-# #         gcloud config set project $(gcpProjectId)
-# #         gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
-        
-# #         # Build the Docker image from repository root (for Nx monorepo context)
-# #         docker build -f apps/dashboard/Dockerfile \
-# #           -t $(dockerRegistryPath)/dashboard-app:$(semanticVersion) \
-# #           -t $(dockerRegistryPath)/dashboard-app:latest \
-# #           .
-        
-# #         # Push both tags
-# #         docker push $(dockerRegistryPath)/dashboard-app:$(semanticVersion)
-# #         docker push $(dockerRegistryPath)/dashboard-app:latest
-# #       displayName: 'Authenticate, Build and Push Dashboard App'
-
-# # # Stage 2: Deploy to GKE
-# # - stage: DeployToGKE
-# #   displayName: 'Deploy to GKE Dev Environment'
-# #   dependsOn: BuildAndPush
-# #   condition: succeeded()
-# #   jobs:
-# #   - deployment: DeployApps
-# #     displayName: 'Deploy Applications to GKE'
-# #     environment: 'gke-dev'
-# #     variables:
-# #     - group: terraform-dev
-# #     strategy:
-# #       runOnce:
-# #         deploy:
-# #           steps:
-# #           - checkout: self
-
-# #           - task: DownloadSecureFile@1
-# #             name: 'gcpDevServiceAccount'
-# #             displayName: 'Download GCP Dev Service Account Key'
-# #             inputs:
-# #               secureFile: 'dev-key.json'
-
-# #           - script: |
-# #               # Check if gcloud is installed, install if not
-# #               if ! command -v gcloud &> /dev/null; then
-# #                 echo "Installing Google Cloud CLI..."
-# #                 curl -sSL https://sdk.cloud.google.com | bash
-# #                 export PATH=$HOME/google-cloud-sdk/bin:$PATH
-# #               fi
-              
-# #               export GOOGLE_APPLICATION_CREDENTIALS=$(gcpDevServiceAccount.secureFilePath)
-# #               export GOOGLE_CLOUD_PROJECT=$(gcpProjectId)
-              
-# #               echo "Authenticating with GCP..."
-# #               gcloud auth activate-service-account --key-file=$(gcpDevServiceAccount.secureFilePath)
-# #               gcloud config set project $(gcpProjectId)
-# #               gcloud container clusters get-credentials $(gkeCluster) --region $(gkeRegion) --project $(gcpProjectId)
-# #             displayName: 'Authenticate with GCP and Configure kubectl'
-
-# #           - task: Bash@3
-# #             displayName: 'Create Kubernetes Manifests'
-# #             inputs:
-# #               targetType: 'inline'
-# #               script: |
-# #                 # Create manifests directory
-# #                 mkdir -p k8s-manifests
-                
-# #                 # Construction App Deployment
-# #                 cat > k8s-manifests/construction-deployment.yaml << EOF
-# #                 apiVersion: apps/v1
-# #                 kind: Deployment
-# #                 metadata:
-# #                   name: construction-app
-# #                   namespace: default
-# #                 spec:
-# #                   replicas: 2
-# #                   selector:
-# #                     matchLabels:
-# #                       app: construction-app
-# #                   template:
-# #                     metadata:
-# #                       labels:
-# #                         app: construction-app
-# #                     spec:
-# #                       containers:
-# #                       - name: construction-app
-# #                         image: $(dockerRegistryPath)/construction-app:$(semanticVersion)
-# #                         ports:
-# #                         - containerPort: 8080
-# #                         resources:
-# #                           requests:
-# #                             memory: "128Mi"
-# #                             cpu: "100m"
-# #                           limits:
-# #                             memory: "256Mi"
-# #                             cpu: "200m"
-# #                 ---
-# #                 apiVersion: v1
-# #                 kind: Service
-# #                 metadata:
-# #                   name: construction-app-service
-# #                   namespace: default
-# #                 spec:
-# #                   selector:
-# #                     app: construction-app
-# #                   ports:
-# #                   - protocol: TCP
-# #                     port: 80
-# #                     targetPort: 8080
-# #                   type: LoadBalancer
-# #                 EOF
-                
-# #                 # Dashboard App Deployment
-# #                 cat > k8s-manifests/dashboard-deployment.yaml << EOF
-# #                 apiVersion: apps/v1
-# #                 kind: Deployment
-# #                 metadata:
-# #                   name: dashboard-app
-# #                   namespace: default
-# #                 spec:
-# #                   replicas: 2
-# #                   selector:
-# #                     matchLabels:
-# #                       app: dashboard-app
-# #                   template:
-# #                     metadata:
-# #                       labels:
-# #                         app: dashboard-app
-# #                     spec:
-# #                       containers:
-# #                       - name: dashboard-app
-# #                         image: $(dockerRegistryPath)/dashboard-app:$(semanticVersion)
-# #                         ports:
-# #                         - containerPort: 8080
-# #                         resources:
-# #                           requests:
-# #                             memory: "128Mi"
-# #                             cpu: "100m"
-# #                           limits:
-# #                             memory: "256Mi"
-# #                             cpu: "200m"
-# #                 ---
-# #                 apiVersion: v1
-# #                 kind: Service
-# #                 metadata:
-# #                   name: dashboard-app-service
-# #                   namespace: default
-# #                 spec:
-# #                   selector:
-# #                     app: dashboard-app
-# #                   ports:
-# #                   - protocol: TCP
-# #                     port: 80
-# #                     targetPort: 8080
-# #                   type: LoadBalancer
-# #                 EOF
-
-# #           - task: Bash@3
-# #             displayName: 'Deploy Construction App to GKE'
-# #             inputs:
-# #               targetType: 'inline'
-# #               script: |
-# #                 export PATH=$HOME/google-cloud-sdk/bin:$PATH
-# #                 kubectl apply -f k8s-manifests/construction-deployment.yaml
-# #                 kubectl rollout status deployment/construction-app --timeout=300s
-
-# #           - task: Bash@3
-# #             displayName: 'Deploy Dashboard App to GKE'
-# #             inputs:
-# #               targetType: 'inline'
-# #               script: |
-# #                 export PATH=$HOME/google-cloud-sdk/bin:$PATH
-# #                 kubectl apply -f k8s-manifests/dashboard-deployment.yaml
-# #                 kubectl rollout status deployment/dashboard-app --timeout=300s
-
-# #           - task: Bash@3
-# #             displayName: 'Get Service Information'
-# #             inputs:
-# #               targetType: 'inline'
-# #               script: |
-# #                 export PATH=$HOME/google-cloud-sdk/bin:$PATH
-# #                 echo "Getting service information..."
-# #                 kubectl get services
-# #                 echo "Getting pod status..."
-# #                 kubectl get pods -l app=construction-app
-# #                 kubectl get pods -l app=dashboard-app
-# #                 echo "Deployment completed successfully!"
-
-
-
-# Azure DevOps Pipeline for React Apps to GKE Deployment
-# Repository: https://gnc-projects.visualstudio.com/GNC%20Mod/_git/gnc-mod-frontend
-
-# Azure DevOps Pipeline for React Apps to GKE Deployment
-# Repository: https://gnc-projects.visualstudio.com/GNC%20Mod/_git/gnc-mod-frontend
-
 # Azure DevOps Pipeline for React Apps to GKE Deployment
 # Repository: https://gnc-projects.visualstudio.com/GNC%20Mod/_git/gnc-mod-frontend
 
@@ -598,43 +67,43 @@ stages:
         docker push $(dockerRegistryPath)/construction-app:latest
       displayName: 'Authenticate, Build and Push Construction App'
 
-  # - job: BuildDashboardApp
-  #   displayName: 'Build Dashboard App'
-  #   variables:
-  #   - group: terraform-host
-  #   steps:
-  #   - task: DownloadSecureFile@1
-  #     name: 'gcpServiceAccount'
-  #     displayName: 'Download GCP Service Account Key'
-  #     inputs:
-  #       secureFile: 'host-key.json'
+  - job: BuildDashboardApp
+    displayName: 'Build Dashboard App'
+    variables:
+    - group: terraform-host
+    steps:
+    - task: DownloadSecureFile@1
+      name: 'gcpServiceAccount'
+      displayName: 'Download GCP Service Account Key'
+      inputs:
+        secureFile: 'host-key.json'
 
-  #   - script: |
-  #       # Check if gcloud is installed, install if not
-  #       if ! command -v gcloud &> /dev/null; then
-  #         echo "Installing Google Cloud CLI..."
-  #         curl -sSL https://sdk.cloud.google.com | bash
-  #         export PATH=$HOME/google-cloud-sdk/bin:$PATH
-  #       fi
+    - script: |
+        # Check if gcloud is installed, install if not
+        if ! command -v gcloud &> /dev/null; then
+          echo "Installing Google Cloud CLI..."
+          curl -sSL https://sdk.cloud.google.com | bash
+          export PATH=$HOME/google-cloud-sdk/bin:$PATH
+        fi
         
-  #       export GOOGLE_APPLICATION_CREDENTIALS=$(gcpServiceAccount.secureFilePath)
-  #       export GOOGLE_CLOUD_PROJECT=$(gcpProjectId)
+        export GOOGLE_APPLICATION_CREDENTIALS=$(gcpServiceAccount.secureFilePath)
+        export GOOGLE_CLOUD_PROJECT=$(gcpProjectId)
         
-  #       echo "Authenticating with GCP..."
-  #       gcloud auth activate-service-account --key-file=$(gcpServiceAccount.secureFilePath)
-  #       gcloud config set project $(gcpProjectId)
-  #       gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+        echo "Authenticating with GCP..."
+        gcloud auth activate-service-account --key-file=$(gcpServiceAccount.secureFilePath)
+        gcloud config set project $(gcpProjectId)
+        gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
         
-  #       # Build the Docker image from repository root (for Nx monorepo context)
-  #       docker build -f apps/dashboard/Dockerfile \
-  #         -t $(dockerRegistryPath)/dashboard-app:$(semanticVersion) \
-  #         -t $(dockerRegistryPath)/dashboard-app:latest \
-  #         .
+        # Build the Docker image from repository root (for Nx monorepo context)
+        docker build -f apps/dashboard/Dockerfile \
+          -t $(dockerRegistryPath)/dashboard-app:$(semanticVersion) \
+          -t $(dockerRegistryPath)/dashboard-app:latest \
+          .
         
-  #       # Push both tags
-  #       docker push $(dockerRegistryPath)/dashboard-app:$(semanticVersion)
-  #       docker push $(dockerRegistryPath)/dashboard-app:latest
-  #     displayName: 'Authenticate, Build and Push Dashboard App'
+        # Push both tags
+        docker push $(dockerRegistryPath)/dashboard-app:$(semanticVersion)
+        docker push $(dockerRegistryPath)/dashboard-app:latest
+      displayName: 'Authenticate, Build and Push Dashboard App'
 
 # Stage 2: Deploy to GKE
 - stage: DeployToGKE
@@ -701,17 +170,17 @@ stages:
                 exit 1
               fi
 
-            #   # Dashboard App Deployment  
-            #   if [ -f "apps/dashboard/deployment.yaml" ]; then
-            #     sed -i "s|{{IMAGE_TAG}}|$(dockerRegistryPath)/dashboard-app:$(semanticVersion)|g" apps/dashboard/deployment.yaml
-            #     sed -i "s|{{BUILD_ID}}|$(Build.BuildId)|g" apps/dashboard/deployment.yaml
-            #     echo "Updated dashboard deployment file"
-            #     cat apps/dashboard/deployment.yaml
-            #   else
-            #     echo "ERROR: apps/dashboard/deployment.yaml not found!"
-            #     exit 1
-            #   fi
-            # displayName: 'Update Deployment Files with Build Values'
+              # Dashboard App Deployment  
+              if [ -f "apps/dashboard/deployment.yaml" ]; then
+                sed -i "s|{{IMAGE_TAG}}|$(dockerRegistryPath)/dashboard-app:$(semanticVersion)|g" apps/dashboard/deployment.yaml
+                sed -i "s|{{BUILD_ID}}|$(Build.BuildId)|g" apps/dashboard/deployment.yaml
+                echo "Updated dashboard deployment file"
+                cat apps/dashboard/deployment.yaml
+              else
+                echo "ERROR: apps/dashboard/deployment.yaml not found!"
+                exit 1
+              fi
+            displayName: 'Update Deployment Files with Build Values'
 
           - script: |
               # Deploy Construction App
@@ -719,11 +188,11 @@ stages:
               kubectl rollout status deployment/construction-app --timeout=300s
             displayName: 'Deploy Construction App to GKE'
 
-          # - script: |
-          #     # Deploy Dashboard App
-          #     kubectl apply -f apps/dashboard/deployment.yaml
-          #     kubectl rollout status deployment/dashboard-app --timeout=300s
-          #   displayName: 'Deploy Dashboard App to GKE'
+          - script: |
+              # Deploy Dashboard App
+              kubectl apply -f apps/dashboard/deployment.yaml
+              kubectl rollout status deployment/dashboard-app --timeout=300s
+            displayName: 'Deploy Dashboard App to GKE'
 
           - script: |
               echo "Getting service information..."
