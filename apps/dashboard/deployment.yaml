@@ -23,7 +23,7 @@ spec:
     spec:
       containers:
       - name: dashboard-app
-        image: us-central1-docker.pkg.dev/host-gnc-app-modernization/ar-gnc-host-usc1-test/dashboard-app:dev-v1.0.27115
+        image: {{IMAGE_TAG}}
         imagePullPolicy: Always
         ports:
         - containerPort: 8081  # Fixed: Match nginx.conf and Service targetPort
