@@ -1,14 +1,16 @@
 import React from "react";
 import { CommonButton } from "@libs/ui";
+// import { useNavigate } from "react-router";
 
 const Navbar = ({ submitButtonText, form }: { submitButtonText: string; form: any }) => {
+  // const navigate = useNavigate();
   return (
     <div className="flex items-center justify-between px-6 py-4 border-gray-500 shadow-sm bg-white">
       {/* Left Side - Title and Dates */}
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2 border-border-gray">
-          <CommonButton icon="pi pi-chevron-left"  />
-          <CommonButton icon="pi pi-chevron-right"  />
+          <CommonButton className="hover:cursor-pointer" icon="pi pi-chevron-left"  />
+          {/* <CommonButton icon="pi pi-chevron-right"  /> */}
         </div>
 
         <div>
@@ -40,7 +42,7 @@ const Navbar = ({ submitButtonText, form }: { submitButtonText: string; form: an
         />
 
         <CommonButton
-          className="flex items-center gap-2 rounded-md bg-dark-red text-white border-none hover:bg-[#c2152e] px-4 py-2"
+          className="flex items-center gap-2 rounded-md bg-red-500 text-white border-none hover:bg-[#c2152e] px-4 py-2"
           icon="pi pi-check"
           value={submitButtonText}
           onClick={() => form.handleSubmit()}
