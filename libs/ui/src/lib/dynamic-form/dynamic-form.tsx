@@ -4,7 +4,6 @@ import { InputText } from 'primereact/inputtext';
 import { Dropdown } from 'primereact/dropdown';
 
 
-
 export type FieldType = "text" | "select";
 
 export type FormFieldConfig = {

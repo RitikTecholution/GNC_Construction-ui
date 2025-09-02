@@ -8,3 +8,5 @@ export * from './lib/prime-provider';
 export * from './lib/types'
 export * from './lib/dynamic-table/dynamic-table'
 export * from './lib/data/recentEstimations'
+export * from './lib/common-ui/BackNavigation'
+export * from './lib/common-ui/ComponentHeaderTitle'

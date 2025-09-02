@@ -15,11 +15,11 @@ module.exports = {
 
   plugins: [
     new ModuleFederationPlugin({
-      name: "construction_app",
+      name: "remote",
       filename: "remoteEntry.js",
       exposes: {
         "./ProjectCostEstimator":
-          "./app/components/project-cost-estimator/project-cost-estimator.tsx",
+          "./app/components/project-cost-estimator/edit/index.tsx",
       },
       shared: {
         react: { singleton: true, requiredVersion: "^18.2.0" },
