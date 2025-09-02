@@ -26,7 +26,7 @@ spec:
         image: us-central1-docker.pkg.dev/host-gnc-app-modernization/ar-gnc-host-usc1-test/dashboard-app:dev-v1.0.27115
         imagePullPolicy: Always
         ports:
-        - containerPort: 8080  # Fixed: Match nginx.conf listen port
+        - containerPort: 8081  # Fixed: Match nginx.conf and Service targetPort
           name: http
           protocol: TCP
         resources:
@@ -39,19 +39,19 @@ spec:
         # Use TCP probe first to see if port is open
         startupProbe:
           tcpSocket:
-            port: 8080  # Fixed: Match nginx.conf
+            port: 8081  # Fixed: Match nginx.conf and Service targetPort
           failureThreshold: 30
           periodSeconds: 10
         livenessProbe:
           tcpSocket:
-            port: 8080  # Fixed: Match nginx.conf
+            port: 8081  # Fixed: Match nginx.conf and Service targetPort
           initialDelaySeconds: 60
           periodSeconds: 30
           failureThreshold: 5
           timeoutSeconds: 5
         readinessProbe:
           tcpSocket:
-            port: 8080  # Fixed: Match nginx.conf
+            port: 8081  # Fixed: Match nginx.conf and Service targetPort
           initialDelaySeconds: 15
           periodSeconds: 10
           failureThreshold: 3
@@ -77,5 +77,5 @@ spec:
   - protocol: TCP
     name: http
     port: 80
-    targetPort: 8081  # Fixed: Route to nginx.conf port
+    targetPort: 8081  # Routes to nginx.conf port
   type: ClusterIP
