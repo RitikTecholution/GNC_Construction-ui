@@ -6,13 +6,13 @@ function TotalCostEstimation() {
         {/* Line 1 */}
         <div className="flex justify-between text-white/90">
           <span>Pre-Construction:</span>
-          <span>00,00,00.00</span>
+          <span>09,43,55.23</span>
         </div>
 
         {/* Line 2 */}
         <div className="flex justify-between text-white/90">
           <span>Construction:</span>
-          <span>00,00,00.00</span>
+          <span>07,20,00.00</span>
         </div>
 
         {/* Dotted Line */}
@@ -21,7 +21,7 @@ function TotalCostEstimation() {
         {/* Title + Total */}
         <div className="flex justify-between items-center font-bold text-lg">
           <span>Total Project Cost Estimation</span>
-          <span>$00,00,00.00</span>
+          <span>$16,63,55.23</span>
         </div>
       </div>
 

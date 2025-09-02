@@ -100,7 +100,7 @@ export const CommentsCard: React.FC<{ definition: CommentsFormData,  data:any }>
               rows={6}
               value={fieldApi.state.value}
               onChange={(e) => fieldApi.handleChange(e.target.value)}
-              placeholder=""
+              placeholder="Enter you comments here"
               className="w-full p-4 border border-gray-300 rounded-lg text-sm resize-none "
             />
           )}

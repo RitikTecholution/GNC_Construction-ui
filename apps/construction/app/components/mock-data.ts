@@ -66,6 +66,13 @@ export const formMockData = {
         },
         fixtureInstallationGateways: { isChecked: false, value: 115.0 },
       },
+      Contractor:{
+        supervision: { isChecked: true, value: 195.2 },
+        perDiem: { isChecked: false, value: 195.2 },
+      },
+      overheadProfit:{
+        overheadAndProfit: { isChecked: true, value: 195.2 },
+      },
       equipment: {
         equipmentFireAlarm: { isChecked: true, value: 163.4 },
         equipmentExistingSprinklersModification: {
@@ -81,6 +88,10 @@ export const formMockData = {
         },
         cleaningGateways: { isChecked: true, value: 178.4 },
       },
+      contractor: {
+        supervision: { isChecked: true, value: 178.4 },
+        perDiem: { isChecked: false, value: 150.00 },
+      }
     },
     preConstruction: {
       design: {
