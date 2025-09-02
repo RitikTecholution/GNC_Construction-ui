@@ -91,7 +91,7 @@ export const PROJECT_DETAILS_DEFINITION: FormFieldConfig[] = [
     },
     {
       name: "factor",
-      label: "Factor*",
+      label: "Factor",
       required: true,
       type: "text",
       colSpan: 1,

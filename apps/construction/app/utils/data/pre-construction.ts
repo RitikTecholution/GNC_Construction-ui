@@ -114,8 +114,28 @@ const DESIGN_SECTION_DEFINITION: CostingFormData = {
     name: "miscellaneous",
     fields: [
       {
-        name: "firstStorefrontSiteMisc",
-        label: "First Storefront Site",
+        name: "plexiOpenSupply",
+        label: "Plexi open Supply",
+      },
+      {
+        name: "bawPlaistics",
+        label: "Baw Plastics",
+      },
+      {
+        name: "firstGrille",
+        label: "First Grille",
+      },
+      {
+        name: "medecoLock",
+        label: "Medeco Lock",
+      },
+      {
+        name: "freezerAndIceMachine",
+        label: "Freezer and Ice Machine",
+      },
+      {
+        name: "secondCrille",
+        label: "Second Crille",
       },
       {
         name: "cooler",
@@ -126,8 +146,8 @@ const DESIGN_SECTION_DEFINITION: CostingFormData = {
         label: "Graphics",
       },
       {
-        name: "mainframe",
-        label: "Mainframe",
+        name: "mainFrame",
+        label: "Main Frame",
       },
     ],
   };
