@@ -77,5 +77,5 @@ spec:
   - protocol: TCP
     name: http
     port: 80
-    targetPort: 8080  # Fixed: Route to nginx.conf port
+    targetPort: 8081  # Fixed: Route to nginx.conf port
   type: ClusterIP
