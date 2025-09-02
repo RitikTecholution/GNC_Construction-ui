@@ -11,6 +11,11 @@ spec:
   selector:
     matchLabels:
       app: dashboard-app
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
   template:
     metadata:
       labels:
@@ -18,9 +23,12 @@ spec:
     spec:
       containers:
       - name: dashboard-app
-        image: {{IMAGE_TAG}}
+        image: us-central1-docker.pkg.dev/host-gnc-app-modernization/ar-gnc-host-usc1-test/dashboard-app:dev-v1.0.27115
+        imagePullPolicy: Always
         ports:
-        - containerPort: 8080
+        - containerPort: 8080  # Fixed: Match nginx.conf listen port
+          name: http
+          protocol: TCP
         resources:
           requests:
             memory: "128Mi"
@@ -28,29 +36,46 @@ spec:
           limits:
             memory: "256Mi"
             cpu: "200m"
-        livenessProbe:
-          httpGet:
-            path: /
-            port: 8081
-          initialDelaySeconds: 30
+        # Use TCP probe first to see if port is open
+        startupProbe:
+          tcpSocket:
+            port: 8080  # Fixed: Match nginx.conf
+          failureThreshold: 30
           periodSeconds: 10
+        livenessProbe:
+          tcpSocket:
+            port: 8080  # Fixed: Match nginx.conf
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          failureThreshold: 5
+          timeoutSeconds: 5
         readinessProbe:
-          httpGet:
-            path: /
-            port: 8081
-          initialDelaySeconds: 5
-          periodSeconds: 5
+          tcpSocket:
+            port: 8080  # Fixed: Match nginx.conf
+          initialDelaySeconds: 15
+          periodSeconds: 10
+          failureThreshold: 3
+          timeoutSeconds: 5
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      terminationGracePeriodSeconds: 30
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: dashboard-app-service
   namespace: default
+  annotations:
+    cloud.google.com/neg: '{"ingress":true}'
 spec:
   selector:
     app: dashboard-app
   ports:
   - protocol: TCP
+    name: http
     port: 80
-    targetPort: 8081
+    targetPort: 8080  # Fixed: Route to nginx.conf port
   type: ClusterIP
