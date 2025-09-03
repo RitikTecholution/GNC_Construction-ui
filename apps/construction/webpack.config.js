@@ -1,7 +1,8 @@
 const path = require("path");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const { ModuleFederationPlugin } = require("webpack").container;
-
+const webpack = require("webpack");
+require("dotenv").config({ path: path.resolve(__dirname, ".env.dev") });
 module.exports = {
   mode: "development",
 
@@ -18,8 +19,8 @@ module.exports = {
       name: "remote",
       filename: "remoteEntry.js",
       exposes: {
-        "./ProjectCostEstimator":
-          "./app/components/project-cost-estimator/edit/index.tsx",
+        "./ProjectCostEstimator": "./app/bootstrap.tsx",
+          // "./app/components/project-cost-estimator/edit/index.tsx",
       },
       shared: {
         react: { singleton: true, requiredVersion: "^18.2.0" },
@@ -30,7 +31,14 @@ module.exports = {
     new HtmlWebpackPlugin({
       template: "./app/index.html",
     }),
+    // Add DefinePlugin to inject environment variables
+    new webpack.DefinePlugin({
+      'process.env.VITE_CS_MODE_BASE_NAME': JSON.stringify(process.env.VITE_CS_MODE_BASE_NAME),
+      // Add other environment variables as needed
+      'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'development'),
+    }),
   ],
+
 
   resolve: {
     extensions: [".tsx", ".ts", ".js"],

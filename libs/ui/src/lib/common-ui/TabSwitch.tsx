@@ -1,0 +1,25 @@
+import * as React from 'react';
+
+export interface ITabSwitchProps {
+    tabs: string[];
+    onTabChange: (tab: string) => void;
+    activeTab: string;
+}
+
+export function TabSwitch (props: ITabSwitchProps) {
+  return (
+    <div>
+        <div className='flex mt-2 gap-4 p-2 bg-gray-100 border border-gray-100 justify-between shadow-sm rounded-lg w-full'>
+            {props.tabs.map((tab,index) => (
+                <div 
+                    key={index}
+                    onClick={() => props.onTabChange(tab)}
+                    className={`cursor-pointer text-center p-2 w-[33vw] pb-2 ${props.activeTab === tab ? ' bg-[#fff] rounded-b-lg border-primary-500 text-primary-500 font-semibold' : 'text-surface-700 hover:text-primary-500'}`}
+                >
+                    {tab}
+                </div>
+            ))}
+        </div>
+    </div>
+  );
+}
