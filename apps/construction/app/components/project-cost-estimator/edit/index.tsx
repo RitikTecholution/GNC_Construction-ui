@@ -1,6 +1,4 @@
 import React from "react";
-// eslint-disable-next-line @nx/enforce-module-boundaries
-import "../../../../../../styles/tailwind.css";
 import Construction from "./construction";
 import DocumentsProvided from "./documents-provided";
 import Navbar from "../../common/navbar";
@@ -9,7 +7,6 @@ import ProjectDetails from "./project-details";
 import TotalCostEstimation from "./total-cost-estimation";
 import { useForm } from "@tanstack/react-form";
 import {formMockData } from '../../mock-data'
-
 
 function ProjectCostEstimatorEdit() {
   const form = useForm({

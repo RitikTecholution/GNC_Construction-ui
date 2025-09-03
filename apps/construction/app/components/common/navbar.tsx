@@ -1,15 +1,15 @@
 import React from "react";
 import { CommonButton } from "@libs/ui";
-// import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 
 const Navbar = ({ submitButtonText, form }: { submitButtonText: string; form: any }) => {
-  // const navigate = useNavigate();
+  const navigate = useNavigate();
   return (
     <div className="flex items-center justify-between px-6 py-4 border-gray-500 shadow-sm bg-white">
       {/* Left Side - Title and Dates */}
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2 border-border-gray">
-          <CommonButton className="hover:cursor-pointer" icon="pi pi-chevron-left"  />
+          <CommonButton onClick={()=> navigate('/recent-estimations')} className="hover:cursor-pointer" icon="pi pi-chevron-left"  />
           {/* <CommonButton icon="pi pi-chevron-right"  /> */}
         </div>
 
@@ -50,7 +50,7 @@ const Navbar = ({ submitButtonText, form }: { submitButtonText: string; form: an
 
         <div className="h-6 border-l mx-2" />
 
-        <CommonButton icon="pi pi-external-link" />
+        <CommonButton className="hover:cursor-pointer" onClick={() => navigate('/macroTable')} icon="pi pi-external-link" />
       </div>
     </div>
   );
