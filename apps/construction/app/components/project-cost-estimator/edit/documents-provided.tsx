@@ -5,13 +5,14 @@ import { CommentsCard, CommentsFormData, CostingFormData } from "@libs/ui";
 import { useForm } from "@tanstack/react-form";
 
 import { DOCUMENTS_SECTION_DEFINITION,  CONSTRUCTION_COSTS_SECTION_DEFINITION } from "../../../utils/data/documents-provided";
+import { Estimation } from "@libs/services";
 
 
 function DocumentsProvided({data}:{data:any}) {
   const form = useForm({
     defaultValues: {
       documents: DOCUMENTS_SECTION_DEFINITION.fields.reduce((acc, field) => {
-        acc[field.name] = data.documents[field.name];
+        acc[field.name] = data.documentsProvided[field.name];
         return acc;
       }, {} as Record<string, boolean>),
     },
@@ -52,7 +53,7 @@ function DocumentsProvided({data}:{data:any}) {
 
       {/* comments card where user can enter comments enabled input fields */}
       <div>
-        <CommentsCard definition={CONSTRUCTION_COSTS_SECTION_DEFINITION} data={data} />
+        <CommentsCard definition={CONSTRUCTION_COSTS_SECTION_DEFINITION} data={data.constructionCostInclusions} />
       </div>
     </div>
   );

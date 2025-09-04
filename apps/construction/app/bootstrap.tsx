@@ -7,11 +7,17 @@ import { RouterProvider } from 'react-router-dom';
 import { PrimeProvider } from '@libs/ui';
 import { router } from './routes';
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+// Create a QueryClient instance
+const queryClient = new QueryClient();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <PrimeProvider>
-      <RouterProvider router={router} />
-    </PrimeProvider>
+    <QueryClientProvider client={queryClient}>
+      <PrimeProvider>
+        <RouterProvider router={router} />
+      </PrimeProvider>
+    </QueryClientProvider>
   </React.StrictMode>
 );

@@ -1,10 +1,9 @@
-
-
 import React from "react";
 import { useForm } from "@tanstack/react-form";
 import { InputText } from "primereact/inputtext";
 import { Checkbox } from "primereact/checkbox";
-import { InputTextarea } from 'primereact/inputtextarea';
+import { InputTextarea } from "primereact/inputtextarea";
+
 // Types
 export type CommentsFieldType = {
   name: string;
@@ -17,17 +16,30 @@ export type CommentsFormData = {
   fields: CommentsFieldType[];
 };
 
-export const CommentsCard: React.FC<{ definition: CommentsFormData,  data:any }> = ({ definition, data }) => {
-  // Initialize TanStack form
+type ResponseData = {
+  comments?: string;
+  [key: string]: any;
+};
+
+export const CommentsCard: React.FC<{
+  definition: CommentsFormData;
+  data: ResponseData;
+}> = ({ definition, data }) => {
+  // Prepare default values from API response
+  const defaultFields = definition.fields.map((field) => {
+    const responseItem = data[field.name];
+    return {
+      checked: responseItem?.isChecked ?? false,
+      comment: responseItem?.comment ?? "",
+    };
+  });
+
   const form = useForm({
     defaultValues: {
-      label: data.label,
+      label: definition.label,
       name: definition.name,
-      fields: definition.fields.map(() => ({
-        checked: false,
-        comment: '',
-      })),
-      generalComments: "",
+      fields: defaultFields,
+      generalComments: data.comments ?? "",
     },
     onSubmit: async ({ value }) => {
       console.log("Submitted:", value);
@@ -35,8 +47,7 @@ export const CommentsCard: React.FC<{ definition: CommentsFormData,  data:any }>
   });
 
   return (
-    <>
-     <form
+    <form
       onSubmit={(e) => {
         e.preventDefault();
         form.handleSubmit();
@@ -92,6 +103,7 @@ export const CommentsCard: React.FC<{ definition: CommentsFormData,  data:any }>
         ))}
       </div>
 
+      {/* General comments textarea */}
       <div className="mt-8">
         <form.Field
           name="generalComments"
@@ -101,14 +113,11 @@ export const CommentsCard: React.FC<{ definition: CommentsFormData,  data:any }>
               value={fieldApi.state.value}
               onChange={(e) => fieldApi.handleChange(e.target.value)}
               placeholder="Enter you comments here"
-              className="w-full p-4 border border-gray-300 rounded-lg text-sm resize-none "
+              className="w-full p-4 border border-gray-300 rounded-lg text-sm resize-none"
             />
           )}
         />
       </div>
     </form>
-    </>
-   
   );
 };
-

@@ -1,9 +1,8 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   ColumnDef,
   getCoreRowModel,
   useReactTable,
-  flexRender,
   getFilteredRowModel,
   getPaginationRowModel,
 } from "@tanstack/react-table";
@@ -15,73 +14,89 @@ import { Dropdown } from "primereact/dropdown";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 
+type FilterOption = {
+  field: string;
+  label: string;
+  options: string[];
+};
+
+type ActionOption<TData> = {
+  label: string;
+  icon?: string;
+  className?: string;
+  onClick: (row: TData) => void;
+};
+
+type TableOptions<TData> = {
+  pagination?: {
+    pageSizeOptions?: number[];
+    defaultPageSize?: number;
+    totalItems: 100
+  };
+  filters?: FilterOption[];
+  actions?: ActionOption<TData>[];
+};
+
 type TableWrapperProps<TData extends Record<string, any>> = {
   columns: ColumnDef<TData, any>[];
   data: TData[];
-  stateOptions?: string[];
-  initialPageSize?: number;
+  tableOptions?: TableOptions<TData>;
+  onTableStateChange?: (state: {
+    search: string;
+    filters: Record<string, string | null>;
+    pagination: { pageIndex: number; pageSize: number };
+  }) => void;
 };
 
 export function TableWrapper<TData extends Record<string, any>>({
   columns,
   data,
-  stateOptions = [],
-  initialPageSize = 5,
+  tableOptions,
+  onTableStateChange,
 }: TableWrapperProps<TData>) {
   const navigate = useNavigate();
+
   const [search, setSearch] = useState("");
-  const [selectedState, setSelectedState] = useState<string | null>(null);
+  const [filters, setFilters] = useState<Record<string, string | null>>({});
+  const [pageSize, setPageSize] = useState(
+    tableOptions?.pagination?.defaultPageSize || 5
+  );
+  const [pageIndex, setPageIndex] = useState(0);
 
-  // PrimeReact Dropdown expects options as { label, value }
-  const dropdownOptions = stateOptions.map((state) => ({
-    label: state,
-    value: state,
-  }));
+  const updateFilters = (field: string, value: string | null) => {
+    setFilters((prev) => ({ ...prev, [field]: value }));
+  };
 
-  const filteredData = useMemo(() => {
-    return data.filter((row) => {
-      const searchFields = ["site", "siteName", "city", "state"];
-      const matchesSearch = searchFields.some((field) =>
-        String(row[field] ?? "")
-          .toLowerCase()
-          .includes(search.toLowerCase())
-      );
-
-      const matchesState = selectedState
-        ? row["state"] === selectedState
-        : true;
-
-      return matchesSearch && matchesState;
+  // Emit external state when search, filters, or pagination changes
+  useEffect(() => {
+    onTableStateChange?.({
+      search,
+      filters,
+      pagination: { pageIndex, pageSize },
     });
-  }, [data, search, selectedState]);
+  }, [search, filters, pageSize, pageIndex]);
 
-  const table = useReactTable({
-    data: filteredData,
-    columns,
-    initialState: { pagination: { pageIndex: 0, pageSize: initialPageSize } },
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-  });
+  
 
-  const pageCount = table.getPageCount();
-  const pageIndex = table.getState().pagination.pageIndex;
 
   return (
     <div className="p-6 bg-white rounded-lg  space-y-4">
-      {/* Header Controls */}
-
       <DataTable
         className="border-solid border-[1px] border-gray-200 rounded-x"
-        value={filteredData}
+        value={data}
         paginator
-        rows={7}
+        rows={pageSize}
+        onPage={(e) => {
+          setPageIndex(Math.floor(e.first / e.rows));
+          setPageSize(e.rows);
+        }}
+        totalRecords={data.length}
+        rowsPerPageOptions={tableOptions?.pagination?.pageSizeOptions || [5, 10, 20]}
         tableStyle={{ minWidth: "50rem" }}
         header={
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 ">
             <div className="flex flex-col sm:flex-row gap-3 ">
               <span className="p-input-icon-left">
-                {/* <i className="pi pi-search" /> */}
                 <InputText
                   placeholder="Search by name, city, state"
                   value={search}
@@ -90,68 +105,56 @@ export function TableWrapper<TData extends Record<string, any>>({
                 />
               </span>
 
-              <Dropdown
-                value={selectedState}
-                options={dropdownOptions}
-                onChange={(e) => setSelectedState(e.value)}
-                placeholder="State"
-                className="w-40"
-                showClear
-              />
+              {tableOptions?.filters?.map((filter) => (
+                <Dropdown
+                  key={filter.field}
+                  value={filters[filter.field] ?? null}
+                  options={filter.options.map((opt) => ({
+                    label: opt,
+                    value: opt,
+                  }))}
+                  onChange={(e) => updateFilters(filter.field, e.value)}
+                  placeholder={filter.label}
+                  className="w-40"
+                  showClear
+                />
+              ))}
             </div>
 
             <CommonButton
               icon="pi pi-plus"
               value="Create New Estimation"
               className=" space-x-1 bg-dark-red text-white px-4 py-2 rounded transition cursor-pointer text-md font-light"
-              onClick={() => navigate("/edit")}
+              onClick={() => navigate("/create")}
             />
           </div>
         }
       >
-        <Column
-          field="site"
-          header="Project ID"
-          headerClassName="font-medium text-dark-grayish-blue w-[15%]"
-        ></Column>
-        <Column
-          field="siteName"
-          header="Site Name"
-          headerClassName="font-medium text-dark-grayish-blue w-[20%]"
-        ></Column>
-        <Column
-          field="city"
-          header="City"
-          headerClassName="font-medium text-dark-grayish-blue w-[15%]"
-        ></Column>
-        <Column
-          field="state"
-          header="State"
-          headerClassName="font-medium text-dark-grayish-blue w-[15%]"
-        ></Column>
-        <Column
-          field="projectManager"
-          header="Project Manager"
-          headerClassName="font-medium text-dark-grayish-blue w-[20%]"
-        ></Column>
-        <Column
-          field="totalCost"
-          header="Total Cost"
-          headerClassName="font-medium text-dark-grayish-blue w-[15%]"
-        ></Column>
-        <Column
-          header=""
-          style={{ width: "10%" }}
-          body={() => (
-            <div className="flex gap-2">
-              <CommonButton
-                value="View"
-                className=" bg-transparent text-black px-2 py-1 transition cursor-pointer"
-                onClick={() => navigate("/edit")}
-              />
-            </div>
-          )}
-        />
+        <Column field="site" header="Project ID" />
+        <Column field="siteName" header="Site Name" />
+        <Column field="city" header="City" />
+        <Column field="state" header="State" />
+        <Column field="projectManager" header="Project Manager" />
+        <Column field="totalCost" header="Total Cost" />
+
+        {tableOptions?.actions && (
+          <Column
+            header=""
+            body={(rowData: TData) => (
+              <div className="flex gap-2">
+                {tableOptions.actions?.map((action, idx) => (
+                  <CommonButton
+                    key={idx}
+                    icon={action.icon}
+                    value={action.label}
+                    className={action.className}
+                    onClick={() => action.onClick(rowData)}
+                  />
+                ))}
+              </div>
+            )}
+          />
+        )}
       </DataTable>
     </div>
   );

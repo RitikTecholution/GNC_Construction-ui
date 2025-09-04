@@ -6,7 +6,7 @@ const DESIGN_SECTION_DEFINITION: CostingFormData = {
     name: "design",
     fields: [
       {
-        name: "architectEngineer",
+        name: "architectOrEngineer",
         label: "Architect or Engineer",
       },
       {
@@ -38,7 +38,7 @@ const DESIGN_SECTION_DEFINITION: CostingFormData = {
     name: "signage",
     fields: [
       {
-        name: "firstStorefrontSite",
+        name: "firstStorefrontSign",
         label: "First Storefront Site",
       },
       {
@@ -54,7 +54,7 @@ const DESIGN_SECTION_DEFINITION: CostingFormData = {
         label: "Blade Sign",
       },
       {
-        name: "pylonMonumentSign",
+        name: "pylonOrMonumentSign",
         label: "Pylon / Monument Sign",
       },
     ],
@@ -118,7 +118,7 @@ const DESIGN_SECTION_DEFINITION: CostingFormData = {
         label: "Plexi open Supply",
       },
       {
-        name: "bawPlaistics",
+        name: "bawPlastics",
         label: "Baw Plastics",
       },
       {
@@ -146,7 +146,7 @@ const DESIGN_SECTION_DEFINITION: CostingFormData = {
         label: "Graphics",
       },
       {
-        name: "mainFrame",
+        name: "mainframe",
         label: "Main Frame",
       },
     ],

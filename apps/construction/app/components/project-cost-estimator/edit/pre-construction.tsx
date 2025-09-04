@@ -1,63 +1,7 @@
 import { CostingCard, CostingFormData } from "@libs/ui";
 
 import { PRECONSTRUCTION_SECTION_DEFINITIONS } from "../../../utils/data/pre-construction";
-
-// A reusable type for each costing item
-export interface CostingItem {
-  isChecked: boolean;
-  value: number;
-}
-
-// Each subsection under preConstruction
-export interface PreConstructionDesign {
-  architectEngineer: CostingItem;
-  siteSurvey: CostingItem;
-  hvacSurvey: CostingItem;
-  permitExpeditor: CostingItem;
-  permits: CostingItem;
-  caddTime: CostingItem;
-}
-
-export interface PreConstructionSignage {
-  firstStorefrontSite: CostingItem;
-  secondStorefrontSign: CostingItem;
-  awning: CostingItem;
-  bladeSign: CostingItem;
-  pylonMonumentSign: CostingItem;
-}
-
-export interface PreConstructionFixtures {
-  refacePackage: CostingItem;
-  fullFixturesPackage: CostingItem;
-}
-
-export interface PreConstructionLightingMaterials {
-  accentLightingPackage: CostingItem;
-  fullLightingPackage: CostingItem;
-}
-
-export interface PreConstructionFlooringMaterials {
-  flooringTile: CostingItem;
-  storefrontTile: CostingItem;
-}
-
-export interface PreConstructionMiscellaneous {
-  firstStorefrontSiteMisc: CostingItem;
-  cooler: CostingItem;
-  graphics: CostingItem;
-  mainframe: CostingItem;
-}
-
-// Top-level PreConstruction type
-export interface PreConstructionData {
-  design: PreConstructionDesign;
-  signage: PreConstructionSignage;
-  fixtures: PreConstructionFixtures;
-  lightingMaterials: PreConstructionLightingMaterials;
-  flooringMaterials: PreConstructionFlooringMaterials;
-  miscellaneous: PreConstructionMiscellaneous;
-}
-
+import { PreConstructionData } from "@libs/services";
 
 function PreConstruction({data}:{data:PreConstructionData}) {
   return (
