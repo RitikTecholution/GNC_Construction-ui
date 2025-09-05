@@ -23,6 +23,7 @@ export function GloablMacroValueTable(props: IAppProps) {
   const [currentTab, setCurrentTab] = useState("Construction");
   const [macroData, setMacroData] = useState(globalMacro);
   const [isEditActive, setIsEditActive] = useState(false);
+  const [editedRowKey, setEditedRowKey] = useState<string | null>(null);
 
   const [globalFilter, setGlobalFilter] = useState("");
   const [selectedPhase, setSelectedPhase] = useState(null);
@@ -140,11 +141,26 @@ export function GloablMacroValueTable(props: IAppProps) {
                         <div className="text-center flex items-center justify-center gap-2">
                           {info.Unit} *
                           <span>
-                            <InputText className="w-[4rem]" value={info.DefaultCost} />
+                            <InputText
+                              className="w-[4rem]"
+                              value={info.DefaultCost}
+                            />
                           </span>
                         </div>
                         <div className="text-right flex justify-end border-gray-300 text-sm text-black cursor-pointer">
-                          <span className="w-14 bg-blue-300 h-8 rounded-2xl text-black flex justify-center items-center">Edit</span>
+                          {editedRowKey === info.Location ? (
+                            <div className="flex items-center gap-4">
+                              <i onClick={()=> setEditedRowKey(null)} className="pi pi-check" style={{ color: 'slateblue' }}></i>
+                              <i onClick={()=> setEditedRowKey(null)} className="pi pi-times" style={{ color: 'green' }}></i>
+                            </div>
+                          ) : (
+                            <span
+                              onClick={() => setEditedRowKey(info.Location)}
+                              className="w-14 bg-blue-300 h-8 rounded-2xl text-black flex justify-center items-center"
+                            >
+                              Edit
+                            </span>
+                          )}
                         </div>
                       </div>
                     ))}
