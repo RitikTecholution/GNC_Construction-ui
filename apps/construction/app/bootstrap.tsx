@@ -4,6 +4,8 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
 // import { PrimeReactProvider } from 'primereact/api';
+// eslint-disable-next-line @nx/enforce-module-boundaries
+import "../../../styles/tailwind.css";
 import { PrimeProvider } from '@libs/ui';
 import { router } from './routes';
 

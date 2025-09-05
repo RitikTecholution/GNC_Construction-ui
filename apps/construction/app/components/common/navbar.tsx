@@ -1,6 +1,7 @@
 import React from "react";
 import { CommonButton } from "@libs/ui";
 import { useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 const Navbar = ({
   submitButtonText,
@@ -14,6 +15,7 @@ const Navbar = ({
   onSave: any;
 }) => {
   const { id } = useParams();
+  const navigate = useNavigate();
 
   // Format date function
   const formatDateString = (dateString: string): string => {
@@ -45,8 +47,8 @@ const Navbar = ({
       {/* Left Side - Title and Dates */}
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2 border-border-gray">
-          <CommonButton icon="pi pi-chevron-left" />
-          <CommonButton icon="pi pi-chevron-right" />
+        <CommonButton onClick={()=> navigate('/recent-estimations')} className="hover:cursor-pointer" icon="pi pi-chevron-left"  />
+          {/* <CommonButton icon="pi pi-chevron-right" /> */}
         </div>
 
         <div>
@@ -85,7 +87,7 @@ const Navbar = ({
 
         <div className="h-6 border-l mx-2" />
 
-        <CommonButton icon="pi pi-external-link" />
+        <CommonButton className="hover:cursor-pointer" onClick={() => navigate('/macroTable')} icon="pi pi-external-link" />
       </div>
     </div>
   );

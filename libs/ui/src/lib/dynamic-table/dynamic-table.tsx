@@ -6,6 +6,8 @@ import { Dropdown } from "primereact/dropdown";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import CommonButton from "../common-ui/CommonButon";
+import { IconField } from "primereact/iconfield";
+import { InputIcon } from "primereact/inputicon";
 
 interface TableState {
   search: string;
@@ -156,12 +158,21 @@ export function TableWrapper<TData extends Record<string, any>>({
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="flex flex-col sm:flex-row gap-3">
               <span className="p-input-icon-left">
-                <InputText
+                {/* <InputText
                   placeholder="Search by name, city, state"
                   value={tableState.search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="w-64"
-                />
+                /> */}
+                <IconField iconPosition="left">
+                  <InputIcon className="pi pi-search"> </InputIcon>
+                  <InputText
+                    type="search"
+                    placeholder="Search by name, city, state"
+                    onChange={(e) => setSearch(e.target.value)}
+                    className="w-96"
+                  />
+                </IconField>
               </span>
 
               {tableOptions?.filters?.map((filter) => (
