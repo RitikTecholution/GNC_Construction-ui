@@ -5,9 +5,20 @@ interface ApiWrapperConfig {
   headers?: Record<string, string>;
 }
 
-export interface ApiResponse<T> {
-  data: T | T[];
-}
+export type ApiResponse<T> = {
+  data: T;
+};
+
+export type MetaData = {
+  pageNumber: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+  hasPrevious: boolean;
+  hasNext: boolean;
+};
+
+export type PaginationList<T> = { items: T[]; meta: MetaData };
 
 export class ApiWrapper<T> {
   private axiosInstance: AxiosInstance;
@@ -43,9 +54,9 @@ export class ApiWrapper<T> {
   }
 
   // Find all resources (optionally can add query params later)
-  async findAll(): Promise<ApiResponse<T>[]> {
-    const response: AxiosResponse<ApiResponse<T>[]> =
-      await this.axiosInstance.get(`/${this.resource}`);
+  async findAll(params?: any): Promise<ApiResponse<PaginationList<T>>> {
+    const response: AxiosResponse<ApiResponse<PaginationList<T>>> =
+      await this.axiosInstance.get(`/${this.resource}`, { params });
     return response.data;
   }
 

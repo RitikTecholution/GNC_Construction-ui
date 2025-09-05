@@ -6,7 +6,8 @@
       "@libs/ui": ["libs/ui/src/index.ts"],
       "@libs/auth": ["libs/auth/src/index.ts"],
       "@libs/store": ["libs/store/src/index.ts"],
-      "@libs/services": ["libs/services/index.ts"]
+      "@libs/services": ["libs/services/index.ts"],
+      "@libs/utils": ["libs/utils"]
     },
     "types": ["node", "jest", "@testing-library/jest-dom"]
   },
@@ -17,6 +18,7 @@
     { "path": "../../libs/ui" },
     { "path": "../../libs/auth" },
     { "path": "../../libs/store" },
-    { "path": "../../libs/services" }
+    { "path": "../../libs/services" },
+    { "path": "../../libs/utils" }
   ]
 }

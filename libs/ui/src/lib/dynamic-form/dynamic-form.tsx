@@ -1,9 +1,8 @@
+import React, { forwardRef, useImperativeHandle } from "react";
 import { useForm } from "@tanstack/react-form";
 import CommonButton from "../common-ui/CommonButon";
 import { InputText } from "primereact/inputtext";
 import { Dropdown } from "primereact/dropdown";
-import AddProjectManagerDialog from "../popup-card/popup-card";
-import { useState } from "react";
 
 export type FieldType = "text" | "select" | "number";
 
@@ -12,8 +11,9 @@ export type SelectAction = {
   icon: string;
   iconClickCallback?: () => void;
 };
+
 export type SelectOption = {
-  label?:string;
+  label?: string;
   value: string;
   icon: string;
   iconClickCalback?: (value: string) => void;
@@ -27,8 +27,7 @@ export type FormFieldConfig = {
   placeholder?: string;
   helperText?: string;
   options?: string[] | SelectOption[];
-  actions?: SelectAction[];
-  colSpan?: number; // 1 to 8, defaults to 2
+  colSpan?: number;
   rowSpan?: 1 | 2;
   disabled?: boolean;
   marginBottom?: 2;
@@ -39,26 +38,12 @@ type DynamicFormProps = {
   onSubmit: (values: Record<string, string>) => void;
   submitButtonText?: string;
   data: any;
-  getData: any;
 };
 
-export function DynamicForm({
-  fields,
-  data,
-  onSubmit,
-  submitButtonText = "Submit",
-  getData,
-}: DynamicFormProps) {
-  console.log("dyn", data)
-  const [showProjectManagerModal, setShowProjectManagerModal] = useState(false);
-
-  // Extract initial PM options from fields definition
-  const initialPMOptions =
-    fields.find((f) => f.name === "projectManagerFullName")?.options || [];
-
-  // const [projectManagers, setProjectManagers] = useState<string[]>([
-  //   ...initialPMOptions,
-  // ]);
+export const DynamicForm = forwardRef(function DynamicForm(
+  { fields, data, onSubmit, submitButtonText = "Submit" }: DynamicFormProps,
+  ref
+) {
   const form = useForm({
     defaultValues: fields.reduce((acc, field) => {
       acc[field.name] = data[field.name];
@@ -66,28 +51,21 @@ export function DynamicForm({
     }, {} as Record<string, string>),
 
     onSubmit: async ({ value }) => {
-      console.log("formdata", value);
       onSubmit(value);
-      getData(value);
     },
   });
 
-  const getOptions = (options: string[] | SelectOption[]) => {
-    return options?.map((opt) =>
-      typeof opt === "string"
-        ? {
-            label: opt,
-            value: opt,
-            type: "option",
-          }
-        : { ...opt, type: "option" }
-    );
-  };
+  // ✅ Expose getFormData to parent
+  useImperativeHandle(ref, () => ({
+    getFormData: () => {
+      return form.state.values;
+    },
+  }));
 
   return (
-    <div className=" bg-orange-50 shadow-md rounded-md border border-orange-200 p-7">
+    <div className="bg-orange-50 shadow-md rounded-md border border-orange-200 p-7">
       <h2 className="text-2xl font-semibold mb-6">Project Details</h2>
-      {/* <div className="bg-orange-50"> */}
+
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -96,11 +74,11 @@ export function DynamicForm({
         className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4"
       >
         {fields.map((field) => {
-          // Clamp colSpan between 1 and 8, default to 1
           const colSpan = Math.min(Math.max(field.colSpan ?? 2, 1), 8);
           const fieldHeight = field.rowSpan === 2 ? "h-16" : "h-12";
-          const fieldDisabled = field.disabled ? true : false;
+          const fieldDisabled = !!field.disabled;
           const projectNumberField = field.marginBottom === 2 ? "mb-2" : "";
+
           return (
             <form.Field
               key={field.name}
@@ -130,12 +108,16 @@ export function DynamicForm({
                       value={fieldState.state.value}
                       onChange={(e) => fieldState.handleChange(e.value)}
                       options={
-                        field.options?.map((opt) => ({
-                          label: opt,
-                          value: opt,
-                        })) || []
+                        field.options?.map((opt) =>
+                          typeof opt === "string"
+                            ? { label: opt, value: opt }
+                            : { label: opt.label, value: opt.value }
+                        ) || []
                       }
-                      className={"flex items-center w-full text-sm py-2 px-3 " + fieldHeight}
+                      className={
+                        "flex items-center w-full text-sm py-2 px-3 " +
+                        fieldHeight
+                      }
                     />
                   ) : (
                     <InputText
@@ -168,9 +150,10 @@ export function DynamicForm({
           );
         })}
 
-        {/* Submit button spans all 8 columns */}
-        <div className="col-span-2 md:col-span-4 lg:col-span-8 text-right mt-4"></div>
+        {/* Submit button (optional) */}
+        <div className="col-span-2 md:col-span-4 lg:col-span-8 text-right mt-4">
+        </div>
       </form>
     </div>
   );
-}
+});

@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from "react";
-import Construction from "./construction";
-import DocumentsProvided from "./documents-provided";
+import React, { useEffect, useState, useRef } from "react";
+import Construction, {ConstructionRef} from "./construction";
+import DocumentsProvided, {DocumentsProvidedRef} from "./documents-provided";
 import Navbar from "../../common/navbar";
-import PreConstruction from "./pre-construction";
-import ProjectDetails from "./project-details";
+import PreConstruction, { PreConstructionRef } from "./pre-construction";
+import ProjectDetails, { ProjectDetailsRef } from "./project-details";
 import TotalCostEstimation from "./total-cost-estimation";
 import { useForm } from "@tanstack/react-form";
 // import { formMockData } from "../../mock-data";
@@ -20,6 +20,13 @@ import { useMutation } from '@tanstack/react-query';
 function ProjectCostEstimatorEdit() {
   const { id } = useParams(); 
   const [estimation, setEstimation]=useState(BLANK_TEMPLATE)
+
+  // refs for all components
+  const projectDetailsRef = useRef<ProjectDetailsRef>(null);
+  const preConstructionRef = useRef<PreConstructionRef>(null);
+  const constructionRef = useRef<ConstructionRef>(null);
+  const documentsProvidedSectionRef = useRef<DocumentsProvidedRef>(null);
+
 
   const form = useForm({
     defaultValues: {},
@@ -40,9 +47,16 @@ function ProjectCostEstimatorEdit() {
   });
 
   const handleSubmit = (e: React.FormEvent) => {
+    console.log("projectDetailsRef", projectDetailsRef.current?.getFormData())
+    console.log("preconstructionRef", preConstructionRef.current?.getAllData())
+    console.log("constructionRef", constructionRef.current?.getAllData())
+    console.log("documentsProvidedSectionRef", documentsProvidedSectionRef.current?.getAllData())
+
     e.preventDefault();
+    console.log("full form data ", )
     mutation.mutate({    }); // pass your payload here
   };
+
 
   const { data, isLoading, isError, error, isFetching, refetch } = useQuery<
     ApiResponse<Estimation>
@@ -51,7 +65,7 @@ function ProjectCostEstimatorEdit() {
     queryFn: ({queryKey}) => {
       console.log("queryId1",queryKey[1])
       // TODO: After receiving the proper data add this queryKey[1] instead of 110011
-      return estimationService.findEstimation(110011)
+      return estimationService.findEstimation(queryKey[1] as number)
     },
     enabled: !!id, // calls API only if Url contains ID
     staleTime: 5 * 60 * 1000, // Data stays fresh for 5 minutes
@@ -82,24 +96,26 @@ function ProjectCostEstimatorEdit() {
             <Navbar submitButtonText={submitButtonText} form={form} data={estimation} onSave={handleSubmit}/>
           </div>
 
-          <ProjectDetails data={estimation.projectDetails} />
+          <ProjectDetails ref={projectDetailsRef} data={estimation.projectDetails} />
 
           <div className="flex rounded-lg" >
             <div className="flex flex-col w-1/2 mr-5">
               <div className="bg-blue-50 mb-5 rounded-lg">
                 <PreConstruction
                   data={estimation.preConstruction}
+                  ref={preConstructionRef}
                 />
               </div>
               <div className="bg-green-50 rounded-lg">
                 <DocumentsProvided
                   data={estimation}
+                  ref={documentsProvidedSectionRef}
                 />
               </div>
             </div>
 
             <div className="w-1/2  bg-blue-50 rounded-lg">
-              <Construction data={estimation.construction} />
+              <Construction data={estimation.construction} ref={constructionRef}/>
             </div>
           </div>
 

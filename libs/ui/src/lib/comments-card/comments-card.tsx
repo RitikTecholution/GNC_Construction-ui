@@ -1,4 +1,4 @@
-import React from "react";
+import React, { forwardRef, useImperativeHandle } from "react";
 import { useForm } from "@tanstack/react-form";
 import { InputText } from "primereact/inputtext";
 import { Checkbox } from "primereact/checkbox";
@@ -21,98 +21,126 @@ type ResponseData = {
   [key: string]: any;
 };
 
-export const CommentsCard: React.FC<{
-  definition: CommentsFormData;
-  data: ResponseData;
-}> = ({ definition, data }) => {
-  // Prepare default values from API response
-  const defaultFields = definition.fields.map((field) => {
-    const responseItem = data[field.name];
-    return {
-      checked: responseItem?.isChecked ?? false,
-      comment: responseItem?.comment ?? "",
-    };
-  });
+export const CommentsCard = forwardRef(function CommentsCard(
+  {
+    definition,
+    data,
+  }: {
+    definition: CommentsFormData;
+    data: ResponseData;
+  },
+  ref
+) {
+  // Prepare default values for form fields
+  const defaultFieldValues = definition.fields.map((field) => ({
+    name: field.name,
+    isChecked: data[field.name]?.isChecked ?? false,
+    comment: data[field.name]?.comment ?? "",
+  }));
 
+  // Initialize form with @tanstack/react-form
   const form = useForm({
     defaultValues: {
-      label: definition.label,
-      name: definition.name,
-      fields: defaultFields,
-      generalComments: data.comments ?? "",
+      fields: defaultFieldValues,
+      comments: data.comments ?? "",
     },
-    onSubmit: async ({ value }) => {
-      console.log("Submitted:", value);
-    },
+    onSubmit: () => {},
   });
+
+  // Expose getFormData() method via ref
+  useImperativeHandle(ref, () => ({
+    getFormData: () => {
+      const values = form.state.values;
+      return {
+        fields: values.fields.reduce((acc, field) => {
+          acc[field.name] = {
+            isChecked: field.isChecked,
+            comment: field.comment,
+          };
+          return acc;
+        }, {} as Record<string, { isChecked: boolean; comment: string }>),
+        comments: values.comments,
+      };
+    },
+  }));
 
   return (
     <form
+      className="w-full p-6"
       onSubmit={(e) => {
         e.preventDefault();
         form.handleSubmit();
       }}
-      className="w-full p-6"
     >
       {/* Title */}
       <div className="flex justify-between items-center py-5">
         <h2 className="text-2xl font-semibold text-gray-500 capitalize">
-        {definition.label}
+          {definition.label}
         </h2>
         <span className="text-gray-600 text-sm">Comments</span>
       </div>
 
-      {/* Fields */}
+      {/* Checkbox + Comment Fields */}
       <div className="space-y-4">
         {definition.fields.map((field, index) => (
-          <div className="flex items-center gap-4" key={index}>
-            {/* Checkbox field */}
+          <div className="flex items-center gap-4" key={field.name}>
+            {/* Checkbox */}
             <form.Field
-              name={`fields[${index}].checked`}
-              children={(fieldState) => (
+              name={`fields[${index}].isChecked`}
+              children={(checkboxField) => (
                 <div className="flex items-center gap-2 w-3/5">
                   <Checkbox
                     inputId={`checkbox-${field.name}`}
-                    checked={fieldState.state.value}
+                    checked={checkboxField.state.value}
                     onChange={(e) =>
-                      fieldState.handleChange(e.checked ?? false)
+                      checkboxField.handleChange(e.checked ?? false)
                     }
                     className="h-4 text-blue-600 border-gray-300 rounded"
                   />
-                  <label htmlFor={`checkbox-${field.name}`} className="text-gray-700 text-sm">
+                  <label
+                    htmlFor={`checkbox-${field.name}`}
+                    className="text-gray-700 text-sm"
+                  >
                     {field.label}
                   </label>
                 </div>
               )}
             />
 
-            {/* Comment input field */}
+            {/* Comment Input */}
             <form.Field
               name={`fields[${index}].comment`}
-              children={(fieldState) => (
-                <InputText
-                  id={`comment-${field.name}`}
-                  className="p-inputtext-sm px-3 py-1.5 border border-gray-300 rounded-md bg-white text-gray-600 w-3/4"
-                  value={fieldState.state.value}
-                  onChange={(e) => fieldState.handleChange(e.target.value)}
-                  placeholder=""
-                />
-              )}
+              children={(commentField) => {
+                // const isDisabled = !form.getFieldValue(
+                //   `fields[${index}].isChecked`
+                // );
+                return (
+                  <InputText
+                    id={`comment-${field.name}`}
+                    className="p-inputtext-sm px-3 py-1.5 border border-gray-300 rounded-md bg-white text-gray-600 w-3/4"
+                    value={commentField.state.value}
+                    onChange={(e) =>
+                      commentField.handleChange(e.target.value)
+                    }
+                    // disabled={isDisabled}
+                  />
+                );
+              }}
             />
           </div>
         ))}
       </div>
 
-      {/* General comments textarea */}
+      {/* General Comments Textarea */}
       <div className="mt-8">
         <form.Field
-          name="generalComments"
-          children={(fieldApi) => (
+          name="comments"
+          children={(fieldState) => (
             <InputTextarea
               rows={6}
-              value={fieldApi.state.value}
-              onChange={(e) => fieldApi.handleChange(e.target.value)}
-              placeholder="Enter you comments here"
+              value={fieldState.state.value}
+              onChange={(e) => fieldState.handleChange(e.target.value)}
+              placeholder="Enter your comments here"
               className="w-full p-4 border border-gray-300 rounded-lg text-sm resize-none"
             />
           )}
@@ -120,4 +148,4 @@ export const CommentsCard: React.FC<{
       </div>
     </form>
   );
-};
+});

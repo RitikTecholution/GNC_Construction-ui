@@ -248,7 +248,7 @@ const CITY_FACTOR_SECTION_DEFINITION: CostingFormData = {
 };
 
 // Overhead and Profit (new section)
-const OVERHEAD_PROFIT_SECTION_DEFINITION: CostingFormData = {
+export const OVERHEAD_PROFIT_SECTION_DEFINITION: CostingFormData = {
   label: "Overhead and Profit",
   name: "overheadAndProfit",
   fields: [],
@@ -271,5 +271,4 @@ export const CONSTRUCTION_SECTION_DEFINITIONS: CostingFormData[] = [
   CONTRACTOR_SECTION_DEFINITION,
   CLEANINIG_SECTION_DEFINITION,
   CITY_FACTOR_SECTION_DEFINITION,
-  OVERHEAD_PROFIT_SECTION_DEFINITION,
 ];

@@ -58,7 +58,6 @@ export const PROJECT_DETAILS_DEFINITION: FormFieldConfig[] = [
       required: true,
       type: "select",
       options: ["Alice", "Bob", "Charlie"],
-      actions:[],
       colSpan: 2,
     },
     {

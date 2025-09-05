@@ -10,7 +10,7 @@ module.exports = {
   output: {
     path: path.resolve(__dirname, "dist"),
     filename: "bundle.js",
-    publicPath: "auto",
+    publicPath: "/",
   },
 
   plugins: [
@@ -38,7 +38,8 @@ module.exports = {
       "@libs/ui": path.resolve(__dirname, "../../libs/ui/src"),
       "@libs/auth": path.resolve(__dirname, "../../libs/auth/src"),
       '@libs/store': path.resolve(__dirname, "../../libs/store/src"),
-      '@libs/services': path.resolve(__dirname, "../../libs/services/index.ts")
+      '@libs/services': path.resolve(__dirname, "../../libs/services/index.ts"),
+      '@libs/utils': path.resolve(__dirname, "../../libs/utils")
     },
   },
 
