@@ -124,7 +124,7 @@ export function GloablMacroValueTable(props: IAppProps) {
               <Accordion activeIndex={index} key={index}>
                 <AccordionTab header={data.MacroName}>
                   {/* Header */}
-                  <div className="grid grid-cols-3 text-[#64748B] text-lg font-semibold pb-2">
+                  <div className="grid grid-cols-3 text-surface-500 font-medium text-lg pb-2">
                     <div className="text-left">IF LOCATION IS</div>
                     <div className="text-center">DEFAULT COST</div>
                     <div className="text-right">ACTIONS</div>
@@ -135,9 +135,9 @@ export function GloablMacroValueTable(props: IAppProps) {
                     {data.MacroInfo.map((info, idx) => (
                       <div
                         key={idx}
-                        className="grid grid-cols-3 text-[#64748B] text-lg font-semibold py-2"
+                        className="grid border-b-1 border-b-gray-300 grid-cols-3 text-[#64748B] text-base font-semibold py-4"
                       >
-                        <div className="text-left">{info.Location}</div>
+                        <div className="text-left text-surface-900">{info.Location}</div>
                         <div className="text-center flex items-center justify-center gap-2">
                           {info.Unit} *
                           <span>
@@ -150,13 +150,13 @@ export function GloablMacroValueTable(props: IAppProps) {
                         <div className="text-right flex justify-end border-gray-300 text-sm text-black cursor-pointer">
                           {editedRowKey === info.Location ? (
                             <div className="flex items-center gap-4">
-                              <i onClick={()=> setEditedRowKey(null)} className="pi pi-check" style={{ color: 'slateblue' }}></i>
-                              <i onClick={()=> setEditedRowKey(null)} className="pi pi-times" style={{ color: 'green' }}></i>
+                              <i onClick={()=> setEditedRowKey(null)} className="pi pi-check border-1 rounded-md border-gray-300 p-2" style={{ color: 'green' }}></i>
+                              <i onClick={()=> setEditedRowKey(null)} className="pi pi-times border-1 rounded-md border-gray-300 p-2" style={{ color: 'red' }}></i>
                             </div>
                           ) : (
                             <span
                               onClick={() => setEditedRowKey(info.Location)}
-                              className="w-14 bg-blue-300 h-8 rounded-2xl text-black flex justify-center items-center"
+                              className="w-14 bg-blue-300 text-black h-8 font-semibold rounded-md flex justify-center items-center"
                             >
                               Edit
                             </span>
