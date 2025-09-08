@@ -137,7 +137,7 @@ export const CommentsCard = forwardRef(function CommentsCard(
           name="comments"
           children={(fieldState) => (
             <InputTextarea
-              rows={6}
+              rows={13}
               value={fieldState.state.value}
               onChange={(e) => fieldState.handleChange(e.target.value)}
               placeholder="Enter your comments here"

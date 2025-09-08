@@ -8,7 +8,7 @@ import { Column } from "primereact/column";
 import CommonButton from "../common-ui/CommonButon";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
-import  {formatToTwoDecimal} from "../format-decimals"
+import { formatToTwoDecimal } from "../format-decimals";
 
 interface TableState {
   search: string;
@@ -17,6 +17,7 @@ interface TableState {
     pageIndex: number;
     pageSize: number;
   };
+  searchField: string;
 }
 
 type FilterOption = {
@@ -43,14 +44,15 @@ type TableOptions<TData> = {
 
 type TableWrapperProps<TData extends Record<string, any>> = {
   columns: ColumnDef<TData, any>[];
-  data: any[]; // Only current page
+  data: any[];
   tableOptions?: TableOptions<TData>;
   totalItems: number;
-  loading:boolean;
+  loading: boolean;
   onTableStateChange?: (state: {
     search: string;
     filters: Record<string, string | null>;
     pagination: { pageIndex: number; pageSize: number };
+    searchField: string;
   }) => void;
 };
 
@@ -60,9 +62,12 @@ export function TableWrapper<TData extends Record<string, any>>({
   tableOptions,
   onTableStateChange,
   totalItems,
-  loading
+  loading,
 }: TableWrapperProps<TData>) {
   const navigate = useNavigate();
+
+  // Define searchable fields for dropdown
+  const searchFields = ["Site Name", "City", "State"];
 
   const defaultPageSize = tableOptions?.pagination?.defaultPageSize || 5;
 
@@ -73,18 +78,19 @@ export function TableWrapper<TData extends Record<string, any>>({
       pageIndex: 0,
       pageSize: defaultPageSize,
     },
+    searchField: "Site Name", // Initially no search field selected
   });
 
-  // Trigger parent when table state changes
+  // Notify parent on table state change
   useEffect(() => {
-    const { search, filters, pagination } = tableState;
-
+    const { search, filters, pagination, searchField } = tableState;
     onTableStateChange?.({
       search,
       filters,
       pagination,
+      searchField,
     });
-  }, [tableState]);
+  }, [tableState, onTableStateChange]);
 
   // Update search
   const setSearch = (value: string) => {
@@ -98,7 +104,19 @@ export function TableWrapper<TData extends Record<string, any>>({
     }));
   };
 
-  // Update filters
+  // Update search field (dropdown)
+  const setSearchField = (field: string) => {
+    setTableState((prev) => ({
+      ...prev,
+      searchField: field,
+      pagination: {
+        ...prev.pagination,
+        pageIndex: 0,
+      },
+    }));
+  };
+
+  // Update filters (other dropdown filters)
   const updateFilters = (field: string, value: string | null) => {
     setTableState((prev) => ({
       ...prev,
@@ -145,10 +163,7 @@ export function TableWrapper<TData extends Record<string, any>>({
           tableOptions?.pagination?.pageSizeOptions || [5, 10, 20]
         }
         onPage={(e) => {
-          // const newPageIndex = Math.floor(e.first / e.rows);
-          console.log("here 2");
-          const newPageIndex = e.page || 0;
-          setPageIndex(newPageIndex);
+          const newPageIndex = e.page ?? 0;
           setPageIndex(newPageIndex);
           setPageSize(e.rows);
         }}
@@ -156,19 +171,40 @@ export function TableWrapper<TData extends Record<string, any>>({
         className="border border-gray-200 rounded"
         header={
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex flex-col sm:flex-row gap-3 items-center">
+              {/* Search input */}
               <span className="p-input-icon-left">
                 <IconField iconPosition="left">
-                  <InputIcon className="pi pi-search"> </InputIcon>
+                  <InputIcon className="pi pi-search" />
                   <InputText
                     type="search"
-                    placeholder="Search by name, city, state"
+                    placeholder={
+                      tableState.searchField
+                        ? `Search by ${tableState.searchField}`
+                        : "Search by city, state, site name"
+                    }
+                    value={tableState.search}
                     onChange={(e) => setSearch(e.target.value)}
-                    className="w-96"
+                    className="w-80"
+                    disabled={!tableState.searchField}
                   />
                 </IconField>
               </span>
 
+              {/* Dropdown for selecting search field */}
+              <Dropdown
+                value={tableState.searchField || null}
+                options={searchFields.map((field) => ({
+                  label: field,
+                  value: field,
+                }))}
+                onChange={(e) => setSearchField(e.value)}
+                placeholder="Search filter"
+                className="w-50"
+                emptyMessage="Select field"
+              />
+
+              {/* Additional filters dropdowns */}
               {tableOptions?.filters?.map((filter) => (
                 <Dropdown
                   key={filter.field}
@@ -185,6 +221,7 @@ export function TableWrapper<TData extends Record<string, any>>({
               ))}
             </div>
 
+            {/* Create new estimation button */}
             <CommonButton
               icon="pi pi-plus"
               value="Create New Estimation"
@@ -194,6 +231,7 @@ export function TableWrapper<TData extends Record<string, any>>({
           </div>
         }
       >
+        {/* Columns */}
         <Column field="estimationNumber" header="Project ID" />
         <Column field="siteName" header="Site Name" />
         <Column field="city" header="City" />
@@ -205,7 +243,8 @@ export function TableWrapper<TData extends Record<string, any>>({
           body={(rowData) => formatToTwoDecimal(rowData.totalCost)}
         />
 
-        {tableOptions?.actions?.length && (
+        {/* Actions */}
+        {tableOptions?.actions?.length ? (
           <Column
             header=""
             body={(rowData: TData) => (
@@ -222,7 +261,7 @@ export function TableWrapper<TData extends Record<string, any>>({
               </div>
             )}
           />
-        )}
+        ) : null}
       </DataTable>
     </div>
   );

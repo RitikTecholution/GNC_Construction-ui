@@ -6,6 +6,7 @@ export interface Estimation {
   constructionCostInclusions: ConstructionCostInclusions;
   comments: string;
   totals: ProjectTotals;
+  unlockSegments: boolean;
 }
 
 export type ProjectTotals = {
@@ -99,8 +100,8 @@ export interface PreConstructionData {
 
 // project details
 export interface ProjectDetailsData {
-  estimationNumber: number;
-  siteNumber: number;
+  estimationNumber: number | null;
+  siteNumber: number | null;
   siteName: string;
   city: string;
   stateCode: string;
@@ -114,12 +115,12 @@ export interface ProjectDetailsData {
   categoryName: string;
   spaceConditionCode: string;
   spaceConditionName: string;
-  duration: number;
-  factor: number;
-  footage: number;
-  length: number;
-  width: number;
-  exitLights: number;
+  duration: number | null;
+  factor: number | null;
+  footage: number | null;
+  length: number | null;
+  width: number | null;
+  exitLights: number | null;
 }
 
 // construction - any for now

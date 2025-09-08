@@ -494,7 +494,8 @@ export const formMockData:Estimation = {
       "preConstructionTotal": 90628.65,
       "constructionTotal": 117217.2,
       "totalProjectCostEstimation": 207845.85
-    }
+    },
+    "unlockSegments" : false
   }
 
 

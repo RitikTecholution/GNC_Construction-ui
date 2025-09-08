@@ -24,13 +24,13 @@ function TotalCostEstimation({ data }: TotalCostEstimationProps) {
         {/* Pre-Construction */}
         <div className="flex justify-between text-white/90">
           <span>Pre-Construction:</span>
-          <span>{formatCurrency(data.preConstructionTotal)}</span>
+          <span>{formatCurrency(data.preConstructionTotal) || '$0'}</span>
         </div>
 
         {/* Construction */}
         <div className="flex justify-between text-white/90">
           <span>Construction:</span>
-          <span>{formatCurrency(data.constructionTotal)}</span>
+          <span>{formatCurrency(data.constructionTotal) || '$0'}</span>
         </div>
 
         {/* Dotted Line */}
@@ -39,7 +39,7 @@ function TotalCostEstimation({ data }: TotalCostEstimationProps) {
         {/* Total */}
         <div className="flex justify-between items-center font-bold text-lg">
           <span>Total Project Cost Estimation</span>
-          <span>{formatCurrency(data.totalProjectCostEstimation)}</span>
+          <span>{formatCurrency(data.totalProjectCostEstimation) || '$0'}</span>
         </div>
       </div>
 

@@ -2,8 +2,8 @@ import { Estimation } from "@libs/services";
 
 export const BLANK_TEMPLATE: Estimation = {
   projectDetails: {
-    estimationNumber: 0,
-    siteNumber: 0,
+    estimationNumber: null,
+    siteNumber: null,
     siteName: "",
     city: "",
     stateCode: "",
@@ -17,12 +17,12 @@ export const BLANK_TEMPLATE: Estimation = {
     categoryName: "",
     spaceConditionCode: "",
     spaceConditionName: "",
-    duration: 0,
-    factor: 0,
-    footage: 0,
-    length: 0,
-    width: 0,
-    exitLights: 0,
+    duration: null,
+    factor: null,
+    footage: null,
+    length: null,
+    width: null,
+    exitLights: null,
   },
   preConstruction: {
     design: {
@@ -208,4 +208,5 @@ export const BLANK_TEMPLATE: Estimation = {
     constructionTotal: 0,
     totalProjectCostEstimation: 0,
   },
+  unlockSegments: false
 };
