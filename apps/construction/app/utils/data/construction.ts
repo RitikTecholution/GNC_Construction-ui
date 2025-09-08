@@ -9,11 +9,11 @@ const ELECTRICAL_SECTION_DEFINITION: CostingFormData = {
       label: "Accent Lighting",
     },
     {
-      name: "cashwarp",
+      name: "cashwrap",
       label: "Cashwarp",
     },
     {
-      name: "electricalPanel",
+      name: "electricalPanelAndTransformer",
       label: "Electrical Panel and Transformer",
     },
     {
@@ -29,7 +29,7 @@ const ELECTRICAL_SECTION_DEFINITION: CostingFormData = {
       label: "Outlets",
     },
     {
-      name: "CATitle",
+      name: "caTitle24",
       label: "CA Title 24",
     },
   ],
@@ -60,7 +60,7 @@ const FLOORING_SECTION_DEFINITION: CostingFormData = {
   label: "Flooring",
   name: "flooring",
   fields: [
-    { name: "concreteFlooring", label: "Concrete Flooring" },
+    { name: "concreteSlab", label: "Concrete Flooring" },
     { name: "compositeSlab", label: "Composite Slab" },
     { name: "floorPreparation", label: "Floor Preparation" },
     { name: "floorcuts", label: "Floorcuts" },
@@ -75,11 +75,11 @@ const HVAC_SECTION_DEFINITION: CostingFormData = {
   name: "hvac",
   fields: [
     {
-      name: "ductwork",
+      name: "ductWork",
       label: "Duct Work",
     },
     {
-      name: "HVAC",
+      name: "hvac",
       label: "HVAC",
     },
     {
@@ -95,9 +95,9 @@ const STORE_FRONT_SECTION_DEFINITION: CostingFormData = {
   name: "storefront",
   fields: [
     { name: "barricade", label: "Barricade" },
-    { name: "storefrontBulkhead", label: "Bulkhead" },
+    { name: "bulkhead", label: "Bulkhead" },
     { name: "glass", label: "Glass" },
-    { name: "storefrontDryWall", label: "Storefront Drywall" },
+    { name: "storefrontDrywall", label: "Storefront Drywall" },
     { name: "storefrontSign", label: "Storefront Sign" },
     { name: "storefrontTile", label: "Storefront Tile" },
   ],
@@ -177,11 +177,11 @@ const WALLS_SECTION_DEFINITION: CostingFormData = {
   name: "walls",
   fields: [
     {
-      name: "demisingWallBuild",
+      name: "demisingWallStuds",
       label: "Demising Wall Studs",
     },
     {
-      name: "demisingWallDrywallFinishing",
+      name: "demisingWallDrywallAndFinishing",
       label: "Demising Wall Drywall and Finishing",
     },
     {
@@ -207,13 +207,13 @@ const PAINT_SECTION_DEFINITION: CostingFormData = {
 // Fixture Installation Section
 const FIXTURE_INSTALLATION_SECTION_DEFINITION: CostingFormData = {
   label: "Fixture Installation",
-  name: "fixtureInstallation",
+  name: "fixtureInstallationDto",
   fields: [
     {
       name: "fixtureInstallation",
       label: "Fixture Installation",
     },
-    { name: "fixtureReloTempSpace", label: "Fixture Relo/Temp Space" },
+    { name: "fixtureReloOrTempSpace", label: "Fixture Relo/Temp Space" },
     { name: "finishCarpentry", label: "Finish Carpentry" },
     { name: "labor", label: "Labor" }, 
   ],
@@ -235,17 +235,23 @@ const CLEANINIG_SECTION_DEFINITION: CostingFormData = {
   name: "cleaning",
   fields: [
     { name: "cleaning", label: "Cleaning" },
+  ],
+};
+
+//city factor
+const CITY_FACTOR_SECTION_DEFINITION: CostingFormData = {
+  label: "",
+  name: "cityFactor",
+  fields: [
     { name: "cityFactor", label: "City Factor" },
   ],
 };
 
 // Overhead and Profit (new section)
-const OVERHEAD_PROFIT_SECTION_DEFINITION: CostingFormData = {
+export const OVERHEAD_PROFIT_SECTION_DEFINITION: CostingFormData = {
   label: "Overhead and Profit",
-  name: "overheadProfit",
-  fields: [
-    { name: "overheadAndProfit", label: "Overhead and Profit" },
-  ],
+  name: "overheadAndProfit",
+  fields: [],
 };
 
 // All construction sections array
@@ -264,5 +270,5 @@ export const CONSTRUCTION_SECTION_DEFINITIONS: CostingFormData[] = [
   // EQUIPMENT_SECTION_DEFINITION,
   CONTRACTOR_SECTION_DEFINITION,
   CLEANINIG_SECTION_DEFINITION,
-  OVERHEAD_PROFIT_SECTION_DEFINITION
+  CITY_FACTOR_SECTION_DEFINITION,
 ];

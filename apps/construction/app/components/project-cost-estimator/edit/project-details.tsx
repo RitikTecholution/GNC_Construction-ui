@@ -1,33 +1,50 @@
-import { DynamicForm, FormFieldConfig } from "@libs/ui";
+import React, {
+  useImperativeHandle,
+  useRef,
+  forwardRef,
+} from "react";
+import { DynamicForm } from "@libs/ui";
 import { PROJECT_DETAILS_DEFINITION } from "../../../utils/data/project-details";
+import { ProjectDetailsData } from "@libs/services";
 
-export interface ProjectDetailsData {
-  estinamtionNumber: string;
-  siteNumber: string;
-  siteName: string;
-  city: string;
-  state: string;
-  country: string;
-  projectManager: string;
-  location: string;
-  category: string;
-  spaceCondition: string;
-  duration: string;
-  factor: string;
-  footage: string;
-  length: string;
-  width: string;
-  exitLights: string;
-}
+export type ProjectDetailsRef = {
+  getFormData: () => any;
+};
 
+type ProjectDetailsProps = {
+  data: ProjectDetailsData;
+};
 
+const ProjectDetails = forwardRef<ProjectDetailsRef, ProjectDetailsProps>(
+  ({ data }, ref) => {
+    const formRef = useRef<any>(null);
 
-function ProjectDetails({data}:{data:ProjectDetailsData}) {
-  return (
-    <div className="bg-white rounded-md">
-      <DynamicForm data={data}fields={PROJECT_DETAILS_DEFINITION} onSubmit={() => console.log("Form submitted")}></DynamicForm>
-    </div>
-  );
-}
+    useImperativeHandle(ref, () => ({
+      getFormData: () => {
+        if (formRef.current) {
+          return formRef.current.getFormData();
+        }
+        return null;
+      },
+    }));
+
+    return (
+      <div className="bg-white rounded-md p-4">
+        <h2 className="text-2xl font-semibold text-gray-700 mb-4">
+          Project Details
+        </h2>
+
+        <DynamicForm
+          ref={formRef}
+          data={data}
+          fields={PROJECT_DETAILS_DEFINITION}
+          onSubmit={(formData) => {
+            console.log("Form submitted:", formData);
+          }}
+        />
+      </div>
+    );
+  }
+);
 
 export default ProjectDetails;

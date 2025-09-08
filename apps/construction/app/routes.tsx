@@ -12,14 +12,18 @@ const routes: RouteObject[] = [
   // },
   {
     path: '/',
-    element: <ProjectCostEstimatorEdit />,
+    element: <RecentEstimations />,
   },
   {
     path: '/project-cost-estimator',
     element: <ProjectCostEstimator />,
   },
   {
-    path: '/edit',
+    path: '/edit/:id',
+    element: <ProjectCostEstimatorEdit />,
+  },
+  {
+    path: '/create',
     element: <ProjectCostEstimatorEdit />,
   },
   {
