@@ -33,11 +33,36 @@ export type FormFieldConfig = {
   marginBottom?: 2;
 };
 
+export interface ProjectDetailsData {
+  estimationNumber: number;
+  siteNumber: number;
+  siteName: string;
+  city: string;
+  stateCode: string;
+  stateName: string;
+  categoryCode: string;
+  country: string;
+  projectManagerInitials: string;
+  projectManagerFullName: string;
+  locationCode: string;
+  locationName: string;
+  categoryName: string;
+  spaceConditionCode: string;
+  spaceConditionName: string;
+  duration: number;
+  factor: number;
+  footage: number;
+  length: number;
+  width: number;
+  exitLights: number;
+}
+
+
 type DynamicFormProps = {
   fields: FormFieldConfig[];
   onSubmit: (values: Record<string, string>) => void;
   submitButtonText?: string;
-  data: any;
+  data: ProjectDetailsData | any;
 };
 
 export const DynamicForm = forwardRef(function DynamicForm(

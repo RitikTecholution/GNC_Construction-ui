@@ -4,9 +4,15 @@ export interface Estimation {
   construction: any;
   documentsProvided: DocumentsProvided;
   constructionCostInclusions: ConstructionCostInclusions;
-  comments: any;
-  totals: any;
+  comments: string;
+  totals: ProjectTotals;
 }
+
+export type ProjectTotals = {
+  preConstructionTotal: number;
+  constructionTotal: number;
+  totalProjectCostEstimation: number;
+};
 
 export type EstimationListItem = {
   estimationNumber: number;

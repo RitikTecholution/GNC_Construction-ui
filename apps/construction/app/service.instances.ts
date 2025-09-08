@@ -1,8 +1,8 @@
 // services/estimationServiceInstance.ts
 
 import { EstimationService } from "@libs/services";
-
+const BASE_URL =process.env.VITE_ESTIMATION_SERVICE_BASE_URL || "";
 
 export const estimationService = new EstimationService(
-   "http://34.56.251.238/api/pce" // TODO: add from environments 
+   BASE_URL 
 );
