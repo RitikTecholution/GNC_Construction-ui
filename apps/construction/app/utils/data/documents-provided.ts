@@ -5,7 +5,7 @@ import { CostingFormData } from "@libs/ui";
   // Documents Section
  export const DOCUMENTS_SECTION_DEFINITION: CostingFormData = { 
     label: "Documents",
-    name: "documents",
+    name: "documentsProvided",
     fields: [
       {
         name: "asBuilts",
@@ -24,7 +24,7 @@ import { CostingFormData } from "@libs/ui";
         label: "Design Criteria",
       },
       {
-        name: "electronicMall",
+        name: "electronicMail",
         label: "Electronic Mall",
       },
       {
@@ -36,7 +36,7 @@ import { CostingFormData } from "@libs/ui";
         label: "Space Drawings",
       },
       {
-        name: "others",
+        name: "other",
         label: "Others",
       },
     ],
@@ -45,7 +45,7 @@ import { CostingFormData } from "@libs/ui";
   // Construction Costs Section
  export const CONSTRUCTION_COSTS_SECTION_DEFINITION: CostingFormData = {
     label: "Construction Costs Inclusions",
-    name: "constructionCostInclusion",
+    name: "constructionCostInclusions",
     fields: [
       { name: "ceramicFlooring", label: "Ceramic Flooring" },
       { name: "concrete", label: "Concrete" },
@@ -64,13 +64,13 @@ import { CostingFormData } from "@libs/ui";
       { name: "flooringPreparation", label: "Flooring Preparation" },
       { name: "generalLighting", label: "General Lighting" },
       { name: "hvacUnit", label: "HVAC Unit" },
-      { name: "interiorStorefront", label: "Interior Storefront" },
+      { name: "interiorStoreFront", label: "Interior Storefront" },
       { name: "mopSink", label: "Mop Sink" },
       { name: "newFixtures", label: "New Fixtures" },
       { name: "requiredSubs", label: "Required Subs" },
       { name: "sprinklers", label: "Sprinklers" },
       { name: "stockroomWall", label: "Stockroom Wall" },
-      { name: "storefrontTile", label: "Storefront Tile" },
+      { name: "storeFrontTile", label: "Storefront Tile" },
       { name: "toiletRooms", label: "Toilet Rooms" },
       { name: "unionWages", label: "Union Wages" },
       { name: "lvtFlooring", label: "LVT Flooring" },

@@ -1,13 +1,14 @@
 
 import { FormFieldConfig } from "@libs/ui";
+import { mockStates,mockProjectManagers,mockLocations,mockSpaceConditions} from "../../components/mock-data";
 
 export const PROJECT_DETAILS_DEFINITION: FormFieldConfig[] = [
     {
-      name: "estinamtionNumber",
+      name: "estimationNumber",
       label: "",
       placeholder: "",
       required: false,
-      type: "text",
+      type: "number",
       colSpan: 1,
       rowSpan: 2,
       disabled: true,
@@ -18,7 +19,7 @@ export const PROJECT_DETAILS_DEFINITION: FormFieldConfig[] = [
       label: "Site number",
       placeholder: "",
       required: false,
-      type: "text",
+      type: "number",
       colSpan: 1,
     },
     {
@@ -37,7 +38,7 @@ export const PROJECT_DETAILS_DEFINITION: FormFieldConfig[] = [
       colSpan: 2,
     },
     {
-      name: "state",
+      name: "stateName",
       label: "State*",
       required: true,
       type: "select",
@@ -52,7 +53,7 @@ export const PROJECT_DETAILS_DEFINITION: FormFieldConfig[] = [
       colSpan: 2,
     },
     {
-      name: "projectManager",
+      name: "projectManagerFullName",
       label: "Project Manager*",
       required: true,
       type: "select",
@@ -60,7 +61,7 @@ export const PROJECT_DETAILS_DEFINITION: FormFieldConfig[] = [
       colSpan: 2,
     },
     {
-      name: "location",
+      name: "locationName",
       label: "Location*",
       required: true,
       type: "select",
@@ -68,14 +69,14 @@ export const PROJECT_DETAILS_DEFINITION: FormFieldConfig[] = [
       colSpan: 2,
     },
     {
-      name: "category",
+      name: "categoryName",
       label: "Category*",
       required: true,
       type: "text",
       colSpan: 2,
     },
     {
-      name: "spaceCondition",
+      name: "spaceConditionName",
       label: "Space Condition*",
       required: true,
       type: "select",
@@ -86,42 +87,42 @@ export const PROJECT_DETAILS_DEFINITION: FormFieldConfig[] = [
       name: "duration",
       label: "Duration*",
       required: true,
-      type: "text",
+      type: "number",
       colSpan: 1,
     },
     {
       name: "factor",
       label: "Factor",
       required: true,
-      type: "text",
+      type: "number",
       colSpan: 1,
     },
     {
       name: "footage",
       label: "Footage*",
       required: true,
-      type: "text",
+      type: "number",
       colSpan: 1,
     },
     {
       name: "length",
       label: "Length*",
       required: true,
-      type: "text",
+      type: "number",
       colSpan: 1,
     },
     {
       name: "width",
       label: "Width*",
       required: true,
-      type: "text",
+      type: "number",
       colSpan: 1,
     },
     {
       name: "exitLights",
       label: "Exit Lights*",
       required: true,
-      type: "text",
+      type: "number",
       colSpan: 1,
     },
   ];

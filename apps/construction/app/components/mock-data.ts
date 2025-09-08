@@ -1,170 +1,530 @@
+import { Estimation } from "@libs/services";
 
-export const formMockData = {
-    construction: {
-      electrical: {
-        accentLighting: { isChecked: true, value: 142.7 },
-        gateways: { isChecked: false, value: 132.4 },
-        electricalPanel: { isChecked: true, value: 192.9 },
-        exitLighting: { isChecked: false, value: 103.8 },
-        lighting: { isChecked: true, value: 162.3 },
-        outlets: { isChecked: false, value: 147.6 },
-        gfiTile: { isChecked: true, value: 117.5 },
-      },
-      fireSuppression: {
-        fireAlarm: { isChecked: false, value: 135.3 },
-        existingSprinklersModification: { isChecked: true, value: 168.4 },
-        newSprinklers: { isChecked: true, value: 173.6 },
-      },
-      flooring: {
-        compositeSlab: { isChecked: false, value: 191.1 },
-        floorPreparation: { isChecked: true, value: 109.7 },
-        flooring: { isChecked: false, value: 166.2 },
-      },
-      hvac: {
-        hvacCompositeSlab: { isChecked: false, value: 121.9 },
-        hvacFloorPreparation: { isChecked: true, value: 182.6 },
-        hvacFlooring: { isChecked: false, value: 159.4 },
-      },
-      storefront: {
-        storefrontCompositeSlab: { isChecked: false, value: 188.4 },
-        storefrontFloorPreparation: { isChecked: true, value: 104.8 },
-        storefrontFlooring: { isChecked: true, value: 197.1 },
-      },
-      plumbing: {
-        plumbingFireAlarm: { isChecked: false, value: 136.8 },
-        plumbingExistingSprinklersModification: { isChecked: true, value: 165.2 },
-        plumbingGateways: { isChecked: true, value: 118.6 },
-      },
-      demolition: {
-        demolitionFireAlarm: { isChecked: true, value: 140.2 },
-        demolitionExistingSprinklersModification: {
-          isChecked: false,
-          value: 193.3,
+export const formMockData:Estimation = {
+    "projectDetails": {
+      "estimationNumber": 110011,
+      "siteNumber": 1010,
+      "siteName": "Test site",
+      "city": "Denver",
+      "stateCode": "CO",
+      "stateName": "Colorado",
+      "country": "United States of America",
+      "locationCode": "S",
+      "locationName": "Strip",
+      "projectManagerInitials": "JH",
+      "projectManagerFullName": "Jay Henry",
+      "categoryCode": "R",
+      "categoryName": "Relocation",
+      "spaceConditionCode": "AI",
+      "spaceConditionName": "As-Is",
+      "duration": 5,
+      "factor": 0.25,
+      "footage": 1601,
+      "length": 85,
+      "width": 19,
+      "exitLights": 3
+    },
+    "preConstruction": {
+      "design": {
+        "designTotal": 10000,
+        "architectOrEngineer": {
+          "isChecked": true,
+          "value": 8500
         },
-        demolitionGateways: { isChecked: true, value: 175.7 },
-      },
-      ceiling: {
-        ceilingFireAlarm: { isChecked: true, value: 169.9 },
-        ceilingExistingSprinklersModification: { isChecked: false, value: 122.5 },
-        ceilingGateways: { isChecked: true, value: 184.6 },
-      },
-      walls: {
-        wallsFireAlarm: { isChecked: false, value: 111.4 },
-        wallsExistingSprinklersModification: { isChecked: true, value: 144.5 },
-        wallsGateways: { isChecked: false, value: 190.0 },
-      },
-      paint: {
-        paintFireAlarm: { isChecked: true, value: 127.3 },
-        paintExistingSprinklersModification: { isChecked: false, value: 133.8 },
-        paintGateways: { isChecked: true, value: 151.9 },
-      },
-      fixtureInstallation: {
-        fixtureInstallationFireAlarm: { isChecked: false, value: 195.2 },
-        fixtureInstallationExistingSprinklersModification: {
-          isChecked: true,
-          value: 145.1,
+        "siteSurvey": {
+          "isChecked": false,
+          "value": 0
         },
-        fixtureInstallationGateways: { isChecked: false, value: 115.0 },
-      },
-      Contractor:{
-        supervision: { isChecked: true, value: 195.2 },
-        perDiem: { isChecked: false, value: 195.2 },
-      },
-      overheadProfit:{
-        overheadAndProfit: { isChecked: true, value: 195.2 },
-      },
-      equipment: {
-        equipmentFireAlarm: { isChecked: true, value: 163.4 },
-        equipmentExistingSprinklersModification: {
-          isChecked: false,
-          value: 175.3,
+        "hvacSurvey": {
+          "isChecked": false,
+          "value": 0
         },
-        equipmentGateways: { isChecked: true, value: 123.1 },
-      },
-      cleaning: {
-        cleaningExistingSprinklersModification: {
-          isChecked: false,
-          value: 135.6,
+        "permitExpeditor": {
+          "isChecked": false,
+          "value": 0
         },
-        cleaningGateways: { isChecked: true, value: 178.4 },
+        "permits": {
+          "isChecked": true,
+          "value": 1500
+        },
+        "caddTime": {
+          "isChecked": false,
+          "value": 0
+        }
       },
-      contractor: {
-        supervision: { isChecked: true, value: 178.4 },
-        perDiem: { isChecked: false, value: 150.00 },
+      "signage": {
+        "signageTotal": 11404,
+        "firstStorefrontSign": {
+          "isChecked": true,
+          "value": 10500
+        },
+        "secondStorefrontSign": {
+          "isChecked": false,
+          "value": 0
+        },
+        "awning": {
+          "isChecked": false,
+          "value": 0
+        },
+        "bladeSign": {
+          "isChecked": false,
+          "value": 0
+        },
+        "pylonOrMonumentSign": {
+          "isChecked": true,
+          "value": 900
+        }
+      },
+      "fixtures": {
+        "fixturesTotal": 46000,
+        "refacePackage": {
+          "isChecked": false,
+          "value": 0
+        },
+        "fullFixturesPackage": {
+          "isChecked": true,
+          "value": 46000
+        }
+      },
+      "lightingMaterials": {
+        "lightingMaterialsTotal": 6000,
+        "accentLightingPackage": {
+          "isChecked": false,
+          "value": 0
+        },
+        "fullLightingPackage": {
+          "isChecked": true,
+          "value": 6000
+        }
+      },
+      "flooringMaterials": {
+        "flooringMaterialsTotal": 4480,
+        "flooringTile": {
+          "isChecked": true,
+          "value": 4480
+        },
+        "storefrontTile": {
+          "isChecked": false,
+          "value": 0
+        }
+      },
+      "miscellaneous": {
+        "miscellaneousTotal": 12748.65,
+        "plexiOpenSupply": {
+          "isChecked": true,
+          "value": 1657
+        },
+        "bawPlastics": {
+          "isChecked": true,
+          "value": 1471.65
+        },
+        "firstGrille": {
+          "isChecked": false,
+          "value": 0
+        },
+        "medecoLock": {
+          "isChecked": true,
+          "value": 600
+        },
+        "freezerAndIceMachine": {
+          "isChecked": false,
+          "value": 0
+        },
+        "secondCrille": {
+          "isChecked": false,
+          "value": 0
+        },
+        "cooler": {
+          "isChecked": true,
+          "value": 7020
+        },
+        "graphics": {
+          "isChecked": true,
+          "value": 1100
+        },
+        "mainframe": {
+          "isChecked": true,
+          "value": 900
+        }
       }
     },
-    preConstruction: {
-      design: {
-        architectEngineer: { isChecked: true, value: 134.7 },
-        siteSurvey: { isChecked: false, value: 187.2 },
-        hvacSurvey: { isChecked: false, value: 157.1 },
-        permitExpeditor: { isChecked: true, value: 191.9 },
-        permits: { isChecked: false, value: 106.4 },
-        caddTime: { isChecked: true, value: 115.7 },
+    "construction": {
+      "electrical": {
+        "electricalTotal": 18228,
+        "accentLighting": {
+          "isChecked": true,
+          "value": 5244
+        },
+        "cashwrap": {
+          "isChecked": true,
+          "value": 3400
+        },
+        "electricalPanelAndTransformer": {
+          "isChecked": false,
+          "value": 0
+        },
+        "exitLighting": {
+          "isChecked": true,
+          "value": 231
+        },
+        "lighting": {
+          "isChecked": true,
+          "value": 5753
+        },
+        "outlets": {
+          "isChecked": true,
+          "value": 3600
+        },
+        "caTitle24": {
+          "isChecked": false,
+          "value": 0
+        }
       },
-      signage: {
-        firstStorefrontSite: { isChecked: false, value: 144.1 },
-        secondStorefrontSign: { isChecked: true, value: 165.5 },
-        awning: { isChecked: true, value: 141.0 },
-        bladeSign: { isChecked: false, value: 178.6 },
-        pylonMonumentSign: { isChecked: true, value: 109.4 },
+      "fireSuppression": {
+        "fireSuppressionTotal": 2500,
+        "fireAlarm": {
+          "isChecked": false,
+          "value": 0
+        },
+        "existingSprinklersModification": {
+          "isChecked": true,
+          "value": 2500
+        },
+        "newSprinklers": {
+          "isChecked": false,
+          "value": 0
+        }
       },
-      fixtures: {
-        refacePackage: { isChecked: true, value: 140.8 },
-        fullFixturesPackage: { isChecked: false, value: 156.3 },
+      "flooring": {
+        "flooringTotal": 7300,
+        "concreteSlab": {
+          "isChecked": false,
+          "value": 0
+        },
+        "floorPreparation": {
+          "isChecked": true,
+          "value": 2400
+        },
+        "floorcuts": {
+          "isChecked": true,
+          "value": 1000
+        },
+        "salesAreaFlooring": {
+          "isChecked": true,
+          "value": 3900
+        },
+        "stockroomFlooring": {
+          "isChecked": false,
+          "value": 0
+        }
       },
-      lightingMaterials: {
-        accentLightingPackage: { isChecked: false, value: 169.5 },
-        fullLightingPackage: { isChecked: true, value: 126.2 },
+      "hvac": {
+        "hvacTotal": 19650,
+        "ductWork": {
+          "isChecked": true,
+          "value": 9600
+        },
+        "hvac": {
+          "isChecked": true,
+          "value": 9800
+        },
+        "lightstat": {
+          "isChecked": true,
+          "value": 250
+        }
       },
-      flooringMaterials: {
-        flooringTile: { isChecked: true, value: 161.8 },
-        storefrontTile: { isChecked: false, value: 138.6 },
+      "storefront": {
+        "storefrontTotal": 450,
+        "barricade": {
+          "isChecked": false,
+          "value": 0
+        },
+        "bulkhead": {
+          "isChecked": false,
+          "value": 0
+        },
+        "glass": {
+          "isChecked": false,
+          "value": 0
+        },
+        "storefrontDrywall": {
+          "isChecked": false,
+          "value": 0
+        },
+        "storefrontSign": {
+          "isChecked": true,
+          "value": 450
+        },
+        "storefrontTile": {
+          "isChecked": false,
+          "value": 0
+        }
       },
-      miscellaneous: {
-        firstStorefrontSiteMisc: { isChecked: true, value: 192.1 },
-        cooler: { isChecked: false, value: 175.6 },
-        graphics: { isChecked: true, value: 134.0 },
-        mainframe: { isChecked: false, value: 123.3 },
+      "plumbing": {
+        "plumbingTotal": 8650,
+        "drinkingFountain": {
+          "isChecked": true,
+          "value": 2800
+        },
+        "hotWaterTank": {
+          "isChecked": false,
+          "value": 0
+        },
+        "mopSink": {
+          "isChecked": true,
+          "value": 3850
+        },
+        "smoothieBarPlumbing": {
+          "isChecked": false,
+          "value": 0
+        },
+        "toiletRoom": {
+          "isChecked": true,
+          "value": 2000
+        }
       },
+      "demolition": {
+        "demolitionTotal": 6700,
+        "minorDemolition": {
+          "isChecked": false,
+          "value": 0
+        },
+        "partialDemolition": {
+          "isChecked": true,
+          "value": 5500
+        },
+        "fullDemolition": {
+          "isChecked": false,
+          "value": 0
+        },
+        "dumpster": {
+          "isChecked": true,
+          "value": 1200
+        }
+      },
+      "ceiling": {
+        "ceilingTotal": 4400,
+        "existingCeilingRepadding": {
+          "isChecked": true,
+          "value": 4400
+        },
+        "newCeiling": {
+          "isChecked": false,
+          "value": 0
+        }
+      },
+      "walls": {
+        "wallsTotal": 6700,
+        "demisingWallStuds": {
+          "isChecked": false,
+          "value": 0
+        },
+        "demisingWallDrywallAndFinishing": {
+          "isChecked": true,
+          "value": 2500
+        },
+        "stockroomWall": {
+          "isChecked": true,
+          "value": 4200
+        }
+      },
+      "paint": {
+        "paintTotal": 4000,
+        "paint": {
+          "isChecked": true,
+          "value": 4000
+        }
+      },
+      "fixtureInstallationDto": {
+        "fixtureInstallationTotal": 7100,
+        "fixtureInstallation": {
+          "isChecked": true,
+          "value": 4400
+        },
+        "fixtureReloOrTempSpace": {
+          "isChecked": false,
+          "value": 0
+        },
+        "finishCarpentry": {
+          "isChecked": true,
+          "value": 1500
+        },
+        "labor": {
+          "isChecked": true,
+          "value": 1200
+        }
+      },
+      "contractor": {
+        "contractorTotal": 14750,
+        "supervision": {
+          "isChecked": true,
+          "value": 8500
+        },
+        "perDiem": {
+          "isChecked": true,
+          "value": 6250
+        }
+      },
+      "cleaning": {
+        "cleaningTotal": 1500,
+        "cleaning": {
+          "isChecked": true,
+          "value": 1500
+        }
+      },
+      "cityFactor": {
+        "isChecked": true,
+        "value": 0
+      },
+      "overheadAndProfit": 15289.2
     },
-    documentsProvided: {
-      documents: {
-        asBuilts: true,
-        constructionExhibit: false,
-        constructionResponsibilityMatrix: true,
-        designCriteria: true,
-        electronicMall: false,
-        photographs: true,
-        spaceDrawings: false,
-        others: true,
-      },
-      constructionCostInclusion: {
-        ceramicFlooring: { isChecked: false, value: 106.6 },
-        concrete: { isChecked: true, value: 147.3 },
-        demisingWalls: { isChecked: true, value: 153.8 },
-        demolition: { isChecked: false, value: 187.4 },
-        drinkingFountain: { isChecked: true, value: 140.5 },
-        topCeiling: { isChecked: false, value: 159.2 },
-      },
+    "documentsProvided": {
+      "asBuilts": false,
+      "constructionExhibit": false,
+      "constructionResponsibilityMatrix": false,
+      "designCriteria": false,
+      "electronicMail": true,
+      "photographs": true,
+      "spaceDrawings": false,
+      "other": false
     },
-    projectDetails: {
-      estinamtionNumber: "EST-20250825-001",
-      siteNumber: "SN-45678",
-      siteName: "Downtown Mall Expansion",
-      city: "San Diego",
-      state: "California",
-      country: "USA",
-      projectManager: "Alice",
-      location: "North Wing",
-      category: "Retail Renovation",
-      spaceCondition: "Vacant",
-      duration: "6 months",
-      factor: "1.2",
-      footage: "15000",
-      length: "120",
-      width: "125",
-      exitLights: "10",
+    "constructionCostInclusions": {
+      "comments": "As-Is space. Electrical panel is 250 amp, HVAC is a York unit from 2004 - replace, Restrooms are existing - need minor work. GNC will need to demo out lighting, ceiling tiles, cap misc plumbing in walls, remove trim from demising walls. GNC will need to install new fixtures, flooring, ceiling tiles, extend wall in sales area and add door, lighting, relocate sprinkler as needed, paint, repair restrooms, install mop sink and drinking fountain, add coolers, mood, traffic counter, new storefront sign.",
+      "ceramicFlooring": {
+        "isChecked": false
+      },
+      "concrete": {
+        "isChecked": false
+      },
+      "demisingWalls": {
+        "isChecked": true,
+        "comment": "existing, patch and repair"
+      },
+      "demolition": {
+        "isChecked": true,
+        "comment": "cap plumbing, ceiling tiles, lighting,"
+      },
+      "drinkingFountain": {
+        "isChecked": true,
+        "comment": "new"
+      },
+      "dropCeiling": {
+        "isChecked": true,
+        "comment": "repad ceiling tiles"
+      },
+      "drywallCeiling": {
+        "isChecked": false
+      },
+      "ductWork": {
+        "isChecked": false,
+        "comment": "existing"
+      },
+      "electricPanels": {
+        "isChecked": false,
+        "comment": "existing, 250 amp panel"
+      },
+      "electricService": {
+        "isChecked": false
+      },
+      "exteriorStorefront": {
+        "isChecked": false
+      },
+      "fireAlarm": {
+        "isChecked": false,
+        "comment": "NA, nothing in photos"
+      },
+      "fixtureRelocation": {
+        "isChecked": false
+      },
+      "floorcuts": {
+        "isChecked": true,
+        "comment": "plumbing"
+      },
+      "flooringPreparation": {
+        "isChecked": true
+      },
+      "generalLighting": {
+        "isChecked": true,
+        "comment": "new"
+      },
+      "hvacUnit": {
+        "isChecked": true,
+        "comment": "existing unit is a York from 2004"
+      },
+      "interiorStoreFront": {
+        "isChecked": false
+      },
+      "mopSink": {
+        "isChecked": true,
+        "comment": "new"
+      },
+      "newFixtures": {
+        "isChecked": true,
+        "comment": "new"
+      },
+      "requiredSubs": {
+        "isChecked": false
+      },
+      "sprinklers": {
+        "isChecked": true,
+        "comment": "existing, relocate as needed"
+      },
+      "stockroomWall": {
+        "isChecked": true,
+        "comment": "existing, extend wall in sales area plus door"
+      },
+      "storeFrontTile": {
+        "isChecked": false
+      },
+      "toiletRooms": {
+        "isChecked": true,
+        "comment": "existing, service both"
+      },
+      "unionWages": {
+        "isChecked": false,
+        "comment": "non-union"
+      },
+      "lvtFlooring": {
+        "isChecked": true,
+        "comment": "new"
+      }
     },
-  };
-  
+    "comments": "As-Is space. Electrical panel is 250 amp, HVAC is a York unit from 2004 - replace, Restrooms are existing - need minor work. GNC will need to demo out lighting, ceiling tiles, cap misc plumbing in walls, remove trim from demising walls. GNC will need to install new fixtures, flooring, ceiling tiles, extend wall in sales area and add door, lighting, relocate sprinkler as needed, paint, repair restrooms, install mop sink and drinking fountain, add coolers, mood, traffic counter, new storefront sign.",
+    "totals": {
+      "preConstructionTotal": 90628.65,
+      "constructionTotal": 117217.2,
+      "totalProjectCostEstimation": 207845.85
+    }
+  }
+
+
+
+// mock-dropdown-data.ts
+
+export const mockStates = [
+  { label: "California", value: "CA" },
+  { label: "Texas", value: "TX" },
+  { label: "New York", value: "NY" },
+  { label: "Florida", value: "FL" },
+  { label: "Washington", value: "WA" },
+];
+
+export const mockProjectManagers = [
+  { label: "Alice Johnson", value: "alice_johnson" },
+  { label: "Bob Smith", value: "bob_smith" },
+  { label: "Charlie Davis", value: "charlie_davis" },
+  { label: "Add New Project Manager", value: "__add_new__" }, // Special case for modal
+];
+
+export const mockLocations = [
+  { label: "North Wing", value: "north_wing" },
+  { label: "South Wing", value: "south_wing" },
+  { label: "East Block", value: "east_block" },
+  { label: "West Block", value: "west_block" },
+];
+
+export const mockSpaceConditions = [
+  { label: "Occupied", value: "Occupied" },
+  { label: "Vacant", value: "Vacant" },
+  { label: "Under Construction", value: "UnderConstruction" },
+];

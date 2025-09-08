@@ -67,43 +67,43 @@ stages:
         docker push $(dockerRegistryPath)/construction-app:latest
       displayName: 'Authenticate, Build and Push Construction App'
 
-  - job: BuildDashboardApp
-    displayName: 'Build Dashboard App'
-    variables:
-    - group: terraform-host
-    steps:
-    - task: DownloadSecureFile@1
-      name: 'gcpServiceAccount'
-      displayName: 'Download GCP Service Account Key'
-      inputs:
-        secureFile: 'host-key.json'
+  # - job: BuildDashboardApp
+  #   displayName: 'Build Dashboard App'
+  #   variables:
+  #   - group: terraform-host
+  #   steps:
+  #   - task: DownloadSecureFile@1
+  #     name: 'gcpServiceAccount'
+  #     displayName: 'Download GCP Service Account Key'
+  #     inputs:
+  #       secureFile: 'host-key.json'
 
-    - script: |
-        # Check if gcloud is installed, install if not
-        if ! command -v gcloud &> /dev/null; then
-          echo "Installing Google Cloud CLI..."
-          curl -sSL https://sdk.cloud.google.com | bash
-          export PATH=$HOME/google-cloud-sdk/bin:$PATH
-        fi
+  #   - script: |
+  #       # Check if gcloud is installed, install if not
+  #       if ! command -v gcloud &> /dev/null; then
+  #         echo "Installing Google Cloud CLI..."
+  #         curl -sSL https://sdk.cloud.google.com | bash
+  #         export PATH=$HOME/google-cloud-sdk/bin:$PATH
+  #       fi
         
-        export GOOGLE_APPLICATION_CREDENTIALS=$(gcpServiceAccount.secureFilePath)
-        export GOOGLE_CLOUD_PROJECT=$(gcpProjectId)
+  #       export GOOGLE_APPLICATION_CREDENTIALS=$(gcpServiceAccount.secureFilePath)
+  #       export GOOGLE_CLOUD_PROJECT=$(gcpProjectId)
         
-        echo "Authenticating with GCP..."
-        gcloud auth activate-service-account --key-file=$(gcpServiceAccount.secureFilePath)
-        gcloud config set project $(gcpProjectId)
-        gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+  #       echo "Authenticating with GCP..."
+  #       gcloud auth activate-service-account --key-file=$(gcpServiceAccount.secureFilePath)
+  #       gcloud config set project $(gcpProjectId)
+  #       gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
         
-        # Build the Docker image from repository root (for Nx monorepo context)
-        docker build -f apps/dashboard/Dockerfile \
-          -t $(dockerRegistryPath)/dashboard-app:$(semanticVersion) \
-          -t $(dockerRegistryPath)/dashboard-app:latest \
-          .
+  #       # Build the Docker image from repository root (for Nx monorepo context)
+  #       docker build -f apps/dashboard/Dockerfile \
+  #         -t $(dockerRegistryPath)/dashboard-app:$(semanticVersion) \
+  #         -t $(dockerRegistryPath)/dashboard-app:latest \
+  #         .
         
-        # Push both tags
-        docker push $(dockerRegistryPath)/dashboard-app:$(semanticVersion)
-        docker push $(dockerRegistryPath)/dashboard-app:latest
-      displayName: 'Authenticate, Build and Push Dashboard App'
+  #       # Push both tags
+  #       docker push $(dockerRegistryPath)/dashboard-app:$(semanticVersion)
+  #       docker push $(dockerRegistryPath)/dashboard-app:latest
+  #     displayName: 'Authenticate, Build and Push Dashboard App'
 
 # Stage 2: Deploy to GKE
 - stage: DeployToGKE
@@ -170,17 +170,17 @@ stages:
                 exit 1
               fi
 
-              # Dashboard App Deployment  
-              if [ -f "apps/dashboard/deployment.yaml" ]; then
-                sed -i "s|{{IMAGE_TAG}}|$(dockerRegistryPath)/dashboard-app:$(semanticVersion)|g" apps/dashboard/deployment.yaml
-                sed -i "s|{{BUILD_ID}}|$(Build.BuildId)|g" apps/dashboard/deployment.yaml
-                echo "Updated dashboard deployment file"
-                cat apps/dashboard/deployment.yaml
-              else
-                echo "ERROR: apps/dashboard/deployment.yaml not found!"
-                exit 1
-              fi
-            displayName: 'Update Deployment Files with Build Values'
+            #   # Dashboard App Deployment  
+            #   if [ -f "apps/dashboard/deployment.yaml" ]; then
+            #     sed -i "s|{{IMAGE_TAG}}|$(dockerRegistryPath)/dashboard-app:$(semanticVersion)|g" apps/dashboard/deployment.yaml
+            #     sed -i "s|{{BUILD_ID}}|$(Build.BuildId)|g" apps/dashboard/deployment.yaml
+            #     echo "Updated dashboard deployment file"
+            #     cat apps/dashboard/deployment.yaml
+            #   else
+            #     echo "ERROR: apps/dashboard/deployment.yaml not found!"
+            #     exit 1
+            #   fi
+            # displayName: 'Update Deployment Files with Build Values'
 
           - script: |
               # Deploy Construction App
@@ -188,11 +188,11 @@ stages:
               kubectl rollout status deployment/construction-app --timeout=300s
             displayName: 'Deploy Construction App to GKE'
 
-          - script: |
-              # Deploy Dashboard App
-              kubectl apply -f apps/dashboard/deployment.yaml
-              kubectl rollout status deployment/dashboard-app --timeout=300s
-            displayName: 'Deploy Dashboard App to GKE'
+          # - script: |
+          #     # Deploy Dashboard App
+          #     kubectl apply -f apps/dashboard/deployment.yaml
+          #     kubectl rollout status deployment/dashboard-app --timeout=300s
+          #   displayName: 'Deploy Dashboard App to GKE'
 
           - script: |
               echo "Getting service information..."

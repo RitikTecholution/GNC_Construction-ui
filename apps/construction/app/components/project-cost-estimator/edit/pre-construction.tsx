@@ -1,76 +1,76 @@
-import { CostingCard, CostingFormData } from "@libs/ui";
-
+import React, {
+  useRef,
+  forwardRef,
+  useImperativeHandle,
+} from "react";
+import { CostingCard } from "@libs/ui";
 import { PRECONSTRUCTION_SECTION_DEFINITIONS } from "../../../utils/data/pre-construction";
+import { PreConstructionData } from "@libs/services";
 
-// A reusable type for each costing item
-export interface CostingItem {
-  isChecked: boolean;
-  value: number;
-}
+export type PreConstructionRef = {
+  getAllData: () => Record<string, any>;
+};
 
-// Each subsection under preConstruction
-export interface PreConstructionDesign {
-  architectEngineer: CostingItem;
-  siteSurvey: CostingItem;
-  hvacSurvey: CostingItem;
-  permitExpeditor: CostingItem;
-  permits: CostingItem;
-  caddTime: CostingItem;
-}
+type PreConstructionProps = {
+  data: PreConstructionData;
+};
 
-export interface PreConstructionSignage {
-  firstStorefrontSite: CostingItem;
-  secondStorefrontSign: CostingItem;
-  awning: CostingItem;
-  bladeSign: CostingItem;
-  pylonMonumentSign: CostingItem;
-}
+const PreConstruction = forwardRef<PreConstructionRef, PreConstructionProps>(
+  ({ data }, ref) => {
+    // Store refs for each section
+    const costingCardRefs = useRef<Record<string, React.RefObject<any>>>(
+      Object.fromEntries(
+        PRECONSTRUCTION_SECTION_DEFINITIONS.map((section) => [
+          section.name,
+          React.createRef(),
+        ])
+      )
+    );
 
-export interface PreConstructionFixtures {
-  refacePackage: CostingItem;
-  fullFixturesPackage: CostingItem;
-}
+    // Function to get all data from CostingCards
+    const getAllData = () => {
+      const allData = PRECONSTRUCTION_SECTION_DEFINITIONS.reduce(
+        (acc, section) => {
+          const ref = costingCardRefs.current[section.name];
+          if (ref?.current) {
+            return {
+              ...acc,
+              [section.name]: ref.current.getFormData(),
+            };
+          }
+          return acc;
+        },
+        {} as Record<string, any>
+      );
 
-export interface PreConstructionLightingMaterials {
-  accentLightingPackage: CostingItem;
-  fullLightingPackage: CostingItem;
-}
+      return allData;
+    };
 
-export interface PreConstructionFlooringMaterials {
-  flooringTile: CostingItem;
-  storefrontTile: CostingItem;
-}
+    // Expose methods to parent via ref
+    useImperativeHandle(ref, () => ({
+      getAllData,
+    }));
 
-export interface PreConstructionMiscellaneous {
-  firstStorefrontSiteMisc: CostingItem;
-  cooler: CostingItem;
-  graphics: CostingItem;
-  mainframe: CostingItem;
-}
+    return (
+      <div>
+        <h2 className="p-6 text-2xl font-semibold text-gray-500 capitalize w-3/5 h-12">
+          Pre-Construction
+        </h2>
 
-// Top-level PreConstruction type
-export interface PreConstructionData {
-  design: PreConstructionDesign;
-  signage: PreConstructionSignage;
-  fixtures: PreConstructionFixtures;
-  lightingMaterials: PreConstructionLightingMaterials;
-  flooringMaterials: PreConstructionFlooringMaterials;
-  miscellaneous: PreConstructionMiscellaneous;
-}
+        {PRECONSTRUCTION_SECTION_DEFINITIONS.map((section) => (
+          <CostingCard
+            key={section.name}
+            ref={costingCardRefs.current[section.name]}
+            definition={section}
+            data={data[section.name as keyof PreConstructionData]}
+          />
+        ))}
 
-
-function PreConstruction({data}:{data:PreConstructionData}) {
-  return (
-    <>
-    <div>
-    <h2 className="p-6 text-2xl font-semibold text-gray-500 capitalize w-3/5 h-12">Pre-Construction</h2>
-      {PRECONSTRUCTION_SECTION_DEFINITIONS.map((section) => (
-        <CostingCard definition={section} data={data[section.name as keyof PreConstructionData]} key={section.name}/>
-      ))}
-    </div>
-    </>
-    
-  );
-}
+        {/* Optional test button inside component */}
+        {/* <button onClick={() => console.log(getAllData())}>Get All Form Data</button> */}
+      </div>
+    );
+  }
+);
 
 export default PreConstruction;

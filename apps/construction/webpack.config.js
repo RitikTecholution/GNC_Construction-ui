@@ -11,7 +11,7 @@ module.exports = {
   output: {
     path: path.resolve(__dirname, "dist"),
     filename: "bundle.js",
-    publicPath: "auto",
+    publicPath: "/",
   },
 
   plugins: [
@@ -34,6 +34,7 @@ module.exports = {
     // Add DefinePlugin to inject environment variables
     new webpack.DefinePlugin({
       'process.env.VITE_CS_MODE_BASE_NAME': JSON.stringify(process.env.VITE_CS_MODE_BASE_NAME),
+      'process.env.VITE_ESTIMATION_SERVICE_BASE_URL': JSON.stringify(process.env.VITE_ESTIMATION_SERVICE_BASE_URL),
       // Add other environment variables as needed
       'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'development'),
     }),
@@ -45,7 +46,9 @@ module.exports = {
     alias: {
       "@libs/ui": path.resolve(__dirname, "../../libs/ui/src"),
       "@libs/auth": path.resolve(__dirname, "../../libs/auth/src"),
-      '@libs/store': path.resolve(__dirname, "../../libs/store/src")
+      '@libs/store': path.resolve(__dirname, "../../libs/store/src"),
+      '@libs/services': path.resolve(__dirname, "../../libs/services/index.ts"),
+      '@libs/utils': path.resolve(__dirname, "../../libs/utils")
     },
   },
 
@@ -106,5 +109,6 @@ module.exports = {
     port: 8080,
     historyApiFallback: true,
     open: true,
+    hot: false,
   },
 };
