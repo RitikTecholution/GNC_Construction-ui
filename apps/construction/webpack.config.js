@@ -19,7 +19,10 @@ module.exports = {
       name: "remote",
       filename: "remoteEntry.js",
       exposes: {
-        "./ProjectCostEstimator": "./app/bootstrap.tsx",
+        // Component-level render (no router)
+        // "./ProjectCostEstimator": "./app/remote.tsx",
+        // Full app with router inside remote (supports navigate)
+        "./ProjectCostEstimator": "./app/remote-app.tsx",
           // "./app/components/project-cost-estimator/edit/index.tsx",
       },
       shared: {
@@ -65,6 +68,7 @@ module.exports = {
         test: /\.css$/i,
         include: [
           path.resolve(__dirname, "src"),
+          path.resolve(__dirname, "app"),
           path.resolve(__dirname, "../../styles"),
           path.resolve(__dirname, "../../libs/ui/src"),
           path.resolve(__dirname, "../../libs/auth/src"),
