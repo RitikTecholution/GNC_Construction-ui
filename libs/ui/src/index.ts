@@ -12,3 +12,4 @@ export * from './lib/common-ui/BackNavigation'
 export * from './lib/common-ui/ComponentHeaderTitle'
 export * from './lib/data/globalMacro'
 export * from "./lib/common-ui/TabSwitch"
+export * from "./lib/format-decimals"

@@ -76,7 +76,6 @@ function ProjectCostEstimatorEdit() {
   const submitButtonText = "Save Changes";
 
   useEffect(() => {
-    console.log(data)
     if(data && data.data){
       setEstimation(data.data as Estimation)
     }
@@ -92,7 +91,7 @@ function ProjectCostEstimatorEdit() {
       ) : (
         <div className="p-6 space-y-5">
           <div>
-            <Navbar submitButtonText={submitButtonText} form={form} data={estimation} onSave={handleSubmit}/>
+            <Navbar submitButtonText={submitButtonText} form={form} data={data} onSave={handleSubmit}/>
           </div>
 
           <ProjectDetails ref={projectDetailsRef} data={estimation.projectDetails} />

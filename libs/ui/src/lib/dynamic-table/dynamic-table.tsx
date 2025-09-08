@@ -8,6 +8,7 @@ import { Column } from "primereact/column";
 import CommonButton from "../common-ui/CommonButon";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
+import  {formatToTwoDecimal} from "../format-decimals"
 
 interface TableState {
   search: string;
@@ -77,7 +78,6 @@ export function TableWrapper<TData extends Record<string, any>>({
   // Trigger parent when table state changes
   useEffect(() => {
     const { search, filters, pagination } = tableState;
-    console.log("here", search, pagination.pageSize, pagination.pageIndex);
 
     onTableStateChange?.({
       search,
@@ -158,12 +158,6 @@ export function TableWrapper<TData extends Record<string, any>>({
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="flex flex-col sm:flex-row gap-3">
               <span className="p-input-icon-left">
-                {/* <InputText
-                  placeholder="Search by name, city, state"
-                  value={tableState.search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="w-64"
-                /> */}
                 <IconField iconPosition="left">
                   <InputIcon className="pi pi-search"> </InputIcon>
                   <InputText
@@ -200,12 +194,16 @@ export function TableWrapper<TData extends Record<string, any>>({
           </div>
         }
       >
-        <Column field="siteNumber" header="Project ID" />
+        <Column field="estimationNumber" header="Project ID" />
         <Column field="siteName" header="Site Name" />
         <Column field="city" header="City" />
         <Column field="state" header="State" />
         <Column field="projectManager" header="Project Manager" />
-        <Column field="totalCost" header="Total Cost" />
+        <Column
+          field="totalCost"
+          header="Total Cost"
+          body={(rowData) => formatToTwoDecimal(rowData.totalCost)}
+        />
 
         {tableOptions?.actions?.length && (
           <Column

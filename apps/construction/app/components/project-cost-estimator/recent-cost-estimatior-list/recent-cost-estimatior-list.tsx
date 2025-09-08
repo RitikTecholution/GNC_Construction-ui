@@ -14,7 +14,7 @@ type TableState = {
 };
 
 const columns: ColumnDef<EstimationListItem>[] = [
-  { accessorKey: "siteNumber", header: "Site" },
+  { accessorKey: "estimationNumber", header: "Site" },
   { accessorKey: "siteName", header: "Site Name" },
   { accessorKey: "city", header: "City" },
   { accessorKey: "state", header: "State" },
@@ -31,7 +31,7 @@ export default function EstimationsPage() {
       className:
         "text-black bg-transparent px-2 py-2 border-gray-900 rounded-lg shadow-sm cursor-pointer dark:hover:bg-gray-700",
       onClick: (row: EstimationListItem) => {
-        navigate(`/edit/${row.siteNumber}`);
+        navigate(`/edit/${row.estimationNumber}`);
       },
     },
   ];
