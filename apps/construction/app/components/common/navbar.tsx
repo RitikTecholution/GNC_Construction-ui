@@ -4,13 +4,9 @@ import { useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 
 const Navbar = ({
-  submitButtonText,
-  form,
   data,
   onSave,
 }: {
-  submitButtonText: string;
-  form: any;
   data: any;
   onSave: any;
 }) => {
@@ -32,7 +28,8 @@ const Navbar = ({
   };
 
   // Use system date if no ID is present
-  const createdAt = id ? data.createdAt : new Date().toISOString();
+  const createdAt = id ? data.data.createdAt : new Date().toISOString();
+  const updatedAt = id ? data.data.updatedAt : new Date().toISOString();
 
   const downloadPdf = () => {
     console.log("pdf");
@@ -53,11 +50,11 @@ const Navbar = ({
 
         <div>
           <h2 className="text-lg font-semibold text-gray-800">
-            New Estimation
+            { data && data.data && data.data.projectDetails.siteName || "New Estimation"} 
           </h2>
           <p className="text-sm text-gray-500">
             {formatDateString(createdAt)} &bull;{" "}
-            <i>Updated: {formatDateString(createdAt)}</i>
+            <i>Updated: {formatDateString(updatedAt)}</i>
           </p>
         </div>
       </div>
@@ -81,7 +78,7 @@ const Navbar = ({
         <CommonButton
           className="flex items-center gap-2 rounded-md bg-dark-red text-white border-none hover:bg-[#c2152e] px-4 py-2 cursor-pointer"
           icon="pi pi-check"
-          value={submitButtonText}
+          value="Save Changes"
           onClick={onSave}
         />
 

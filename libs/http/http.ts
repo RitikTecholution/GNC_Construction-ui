@@ -33,8 +33,8 @@ export class ApiWrapper<T> {
   }
 
   // Create a new resource
-  async create(data: Partial<T>): Promise<ApiResponse<T>> {
-    const response: AxiosResponse<ApiResponse<T>> =
+  async create(data: Partial<T>): Promise<ApiResponse<any>> {
+    const response: AxiosResponse<ApiResponse<any>> =
       await this.axiosInstance.post(`/${this.resource}`, data);
     return response.data;
   }

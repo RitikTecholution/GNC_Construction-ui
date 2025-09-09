@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { TableWrapper } from "@libs/ui";
 import { ColumnDef } from "@tanstack/react-table";
@@ -10,6 +10,7 @@ import {useDebounce} from '@libs/utils'
 
 type TableState = {
   search: string;
+  searchField: string;
   pagination: { pageIndex: number; pageSize: number };
 };
 
@@ -38,6 +39,7 @@ export default function EstimationsPage() {
 
   const [tableState, setTableState] = useState<TableState>({
     search: "",
+    searchField: "", // Initially empty
     pagination: { pageIndex: 0, pageSize: 5 },
   });
 
@@ -53,12 +55,14 @@ export default function EstimationsPage() {
       debouncedSearch,
       tableState.pagination.pageIndex,
       tableState.pagination.pageSize,
+      tableState.searchField,
     ],
     queryFn: () => {
       const params = {
         PageNumber: tableState.pagination.pageIndex + 1,
         PageSize: tableState.pagination.pageSize,
         searchParams: tableState.search,
+        searchType: tableState.searchField,
       };
       return estimationService.findAllEstimations(params);
     },
@@ -69,10 +73,9 @@ export default function EstimationsPage() {
     refetchOnWindowFocus: false,
     structuralSharing: false
   });
-
-  const handleTableStateChange = (state: TableState) => {
+  const handleTableStateChange = useCallback((state: TableState) => {
     setTableState(state);
-  };
+  }, []);
 
   if (isError) {
     return (
