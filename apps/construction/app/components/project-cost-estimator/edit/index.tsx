@@ -11,42 +11,60 @@ import { Estimation } from "@libs/services";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { BLANK_TEMPLATE } from "../../../utils/data/blank-estimation";
 import { useLocation } from "react-router-dom";
-import { useApi } from "./api";
+import { useApi, useUpdateEstimation } from "./api";
+import toast from "react-hot-toast";
 
 function ProjectCostEstimatorEdit() {
   const [estimation, setEstimation] = useState(BLANK_TEMPLATE);
   const [unlockSegments, setUnlockSegments] = useState(false);
-  const { data, mutation, isLoading,  dropdownsData, isDropdownLoading, } = useApi();
+  const { data, mutation, isLoading, dropdownsData, isDropdownLoading } =
+    useApi();
+    const { mutate: updateEstimation, isPending } = useUpdateEstimation();
 
   // check /create is present in URL then disable all the blue section
   const location = useLocation();
-
   // refs for all components
   const projectDetailsRef = useRef<ProjectDetailsRef>(null);
   const preConstructionRef = useRef<PreConstructionRef>(null);
   const constructionRef = useRef<ConstructionRef>(null);
   const documentsProvidedSectionRef = useRef<DocumentsProvidedRef>(null);
+  // const total = useRef<>
+  // const constructionCostInclusions = useRef<>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
+    const projectDetailsData = projectDetailsRef.current?.getFormData();
     console.log("projectDetailsRef", projectDetailsRef.current?.getFormData());
     console.log("preconstructionRef", preConstructionRef.current?.getAllData());
     console.log("constructionRef", constructionRef.current?.getAllData());
-    console.log("documentsProvidedSectionRef",documentsProvidedSectionRef.current?.getAllData());
-    console.log("projectDirtFieldsDetailsRef", projectDetailsRef.current?.getDirtyFields());
-    console.log("projectDirtFieldsDetailsRefObject", projectDetailsRef.current?.getChangedValues());
-
-
+    console.log(
+      "documentsProvidedSectionRef",
+      documentsProvidedSectionRef.current?.getAllData()
+    );
 
     e.preventDefault();
+    if (projectDetailsData.estimationNumber !== "") {
+      const data = {
+        estimationNumber: projectDetailsRef.current?.getFormData().estimationNumber,
+        projectDetails: projectDetailsRef.current?.getFormData(),
+        preConstruction: preConstructionRef.current?.getAllData(),
+        construction: constructionRef.current?.getAllData(),
+        documentsProvided: documentsProvidedSectionRef.current?.getAllData().documentsProvided,
+        constructionCostInclusions: documentsProvidedSectionRef.current?.getAllData().constructionCostInclusions,
+        totals: {},
+        unlockSegments: unlockSegments,
+      };
+      updateEstimation(data);
+    } else {
+      mutation.mutate(projectDetailsRef.current?.getChangedValues());
+    }
     // mutation.mutate(projectDetailsRef.current?.getFormData()); // pass your payload here
-    mutation.mutate(projectDetailsRef.current?.getChangedValues()); // pass your payload here
-
+    // mutation.mutate(projectDetailsRef.current?.getChangedValues()); // pass your payload here
   };
 
   useEffect(() => {
     if (data && data.data) {
       setEstimation(data.data as Estimation);
-      setUnlockSegments(data.data.unlockSegments)
+      setUnlockSegments(data.data.unlockSegments);
     }
   }, [data]);
 
@@ -64,13 +82,17 @@ function ProjectCostEstimatorEdit() {
       ) : (
         <div className="p-6 space-y-5">
           <div>
-            <Navbar data={data} onSave={handleSubmit} dirtyData={projectDetailsRef.current?.getChangedValues()}/>
+            <Navbar
+              data={data}
+              onSave={handleSubmit}
+              dirtyData={projectDetailsRef.current?.getChangedValues()}
+            />
           </div>
 
           <ProjectDetails
             ref={projectDetailsRef}
             data={estimation.projectDetails}
-            dropdownsData = {dropdownsData?.data}
+            dropdownsData={dropdownsData?.data}
           />
 
           <div
