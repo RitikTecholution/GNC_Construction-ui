@@ -5,31 +5,23 @@ import Navbar from "../../common/navbar";
 import PreConstruction, { PreConstructionRef } from "./pre-construction";
 import ProjectDetails, { ProjectDetailsRef } from "./project-details";
 import TotalCostEstimation from "./total-cost-estimation";
-import { useForm } from "@tanstack/react-form";
-// import { formMockData } from "../../mock-data";
 import { Estimation } from "@libs/services";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { BLANK_TEMPLATE } from "../../../utils/data/blank-estimation";
-import { useLocation } from "react-router-dom";
 import { useApi, useUpdateEstimation } from "./api";
-import toast from "react-hot-toast";
 
 function ProjectCostEstimatorEdit() {
   const [estimation, setEstimation] = useState(BLANK_TEMPLATE);
   const [unlockSegments, setUnlockSegments] = useState(false);
   const { data, mutation, isLoading, dropdownsData, isDropdownLoading } =
     useApi();
-    const { mutate: updateEstimation, isPending } = useUpdateEstimation();
+    const { mutate: updateEstimation } = useUpdateEstimation();
 
-  // check /create is present in URL then disable all the blue section
-  const location = useLocation();
   // refs for all components
   const projectDetailsRef = useRef<ProjectDetailsRef>(null);
   const preConstructionRef = useRef<PreConstructionRef>(null);
   const constructionRef = useRef<ConstructionRef>(null);
   const documentsProvidedSectionRef = useRef<DocumentsProvidedRef>(null);
-  // const total = useRef<>
-  // const constructionCostInclusions = useRef<>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     const projectDetailsData = projectDetailsRef.current?.getFormData();
