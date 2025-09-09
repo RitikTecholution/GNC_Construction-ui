@@ -6,9 +6,11 @@ import { useNavigate } from "react-router-dom";
 const Navbar = ({
   data,
   onSave,
+  dirtyData
 }: {
   data: any;
   onSave: any;
+  dirtyData:any;
 }) => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -26,7 +28,6 @@ const Navbar = ({
       day: "numeric",
     });
   };
-
   // Use system date if no ID is present
   const createdAt = id ? data.data.createdAt : new Date().toISOString();
   const updatedAt = id ? data.data.updatedAt : new Date().toISOString();
@@ -54,7 +55,7 @@ const Navbar = ({
           </h2>
           <p className="text-sm text-gray-500">
             {formatDateString(createdAt)} &bull;{" "}
-            <i>Updated: {formatDateString(updatedAt)}</i>
+            {data?.data?.updatedAt ? <i>Updated: {formatDateString(updatedAt)}</i> : null}
           </p>
         </div>
       </div>

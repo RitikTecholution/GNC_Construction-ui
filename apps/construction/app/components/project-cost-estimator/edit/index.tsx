@@ -16,7 +16,7 @@ import { useApi } from "./api";
 function ProjectCostEstimatorEdit() {
   const [estimation, setEstimation] = useState(BLANK_TEMPLATE);
   const [unlockSegments, setUnlockSegments] = useState(false);
-  const { data, mutation, isLoading } = useApi();
+  const { data, mutation, isLoading,  dropdownsData, isDropdownLoading, } = useApi();
 
   // check /create is present in URL then disable all the blue section
   const location = useLocation();
@@ -31,13 +31,16 @@ function ProjectCostEstimatorEdit() {
     console.log("projectDetailsRef", projectDetailsRef.current?.getFormData());
     console.log("preconstructionRef", preConstructionRef.current?.getAllData());
     console.log("constructionRef", constructionRef.current?.getAllData());
-    console.log(
-      "documentsProvidedSectionRef",
-      documentsProvidedSectionRef.current?.getAllData()
-    );
+    console.log("documentsProvidedSectionRef",documentsProvidedSectionRef.current?.getAllData());
+    console.log("projectDirtFieldsDetailsRef", projectDetailsRef.current?.getDirtyFields());
+    console.log("projectDirtFieldsDetailsRefObject", projectDetailsRef.current?.getChangedValues());
+
+
 
     e.preventDefault();
-    mutation.mutate(projectDetailsRef.current?.getFormData()); // pass your payload here
+    // mutation.mutate(projectDetailsRef.current?.getFormData()); // pass your payload here
+    mutation.mutate(projectDetailsRef.current?.getChangedValues()); // pass your payload here
+
   };
 
   useEffect(() => {
@@ -61,12 +64,13 @@ function ProjectCostEstimatorEdit() {
       ) : (
         <div className="p-6 space-y-5">
           <div>
-            <Navbar data={data} onSave={handleSubmit} />
+            <Navbar data={data} onSave={handleSubmit} dirtyData={projectDetailsRef.current?.getChangedValues()}/>
           </div>
 
           <ProjectDetails
             ref={projectDetailsRef}
             data={estimation.projectDetails}
+            dropdownsData = {dropdownsData?.data}
           />
 
           <div

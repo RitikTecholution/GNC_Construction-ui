@@ -104,7 +104,7 @@ export default function EstimationsPage() {
         tableOptions={{
           pagination: {
             pageSizeOptions: [5, 10, 20],
-            defaultPageSize: 5,
+            defaultPageSize: 10,
           },
           actions: actions,
         }}

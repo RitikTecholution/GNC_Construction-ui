@@ -1,4 +1,9 @@
-import React, { forwardRef, useImperativeHandle } from "react";
+import React, {
+  forwardRef,
+  useImperativeHandle,
+  useState,
+  useEffect,
+} from "react";
 import { useForm } from "@tanstack/react-form";
 import CommonButton from "../common-ui/CommonButon";
 import { InputText } from "primereact/inputtext";
@@ -6,16 +11,12 @@ import { Dropdown } from "primereact/dropdown";
 
 export type FieldType = "text" | "select" | "number";
 
-export type SelectAction = {
-  label: string;
-  icon: string;
-  iconClickCallback?: () => void;
-};
-
 export type SelectOption = {
   label?: string;
   value: string;
-  icon: string;
+  icon?: string;
+  name?: string;
+  code?: string;
   iconClickCalback?: (value: string) => void;
 };
 
@@ -57,34 +58,79 @@ export interface ProjectDetailsData {
   exitLights: number;
 }
 
-
 type DynamicFormProps = {
   fields: FormFieldConfig[];
   onSubmit: (values: Record<string, string>) => void;
   submitButtonText?: string;
   data: ProjectDetailsData | any;
+  dropdownsData: any;
 };
 
 export const DynamicForm = forwardRef(function DynamicForm(
-  { fields, data, onSubmit, submitButtonText = "Submit" }: DynamicFormProps,
+  { fields, data, onSubmit, submitButtonText = "Submit", dropdownsData }: DynamicFormProps,
   ref
 ) {
+  const [dirtyFields, setDirtyFields] = useState<Set<string>>(new Set());
+
   const form = useForm({
     defaultValues: fields.reduce((acc, field) => {
-      acc[field.name] = data[field.name];
+      const fieldValue = data?.[field.name] ?? "";
+    
+      // Special handling for project managers
+      if (field.name === "projectManagerFullName" && dropdownsData?.projectManagers) {
+        const matched = dropdownsData.projectManagers.find(
+          (pm: any) => pm.fullName === fieldValue
+        );
+        acc[field.name] = matched?.initials ?? fieldValue;
+      }
+    
+      // Generic select handling
+      else if (field.type === "select" && Array.isArray(field.options)) {
+        const matchedOption = field.options.find((opt) =>
+          typeof opt === "string"
+            ? opt === fieldValue
+            : opt.code === fieldValue || opt.name === fieldValue
+        );
+        acc[field.name] = typeof matchedOption === "string"
+          ? matchedOption
+          : matchedOption?.code ?? fieldValue;
+      }
+    
+      // Non-select fields
+      else {
+        acc[field.name] = fieldValue;
+      }
+    
       return acc;
-    }, {} as Record<string, string>),
-
-    onSubmit: async ({ value }) => {
-      onSubmit(value);
-    },
+    }, {} as Record<string, string>)
+    
+    
   });
 
-  // ✅ Expose getFormData to parent
+  // Expose functions to parent via ref
   useImperativeHandle(ref, () => ({
     getFormData: () => {
       return form.state.values;
     },
+    getDirtyFields: () => {
+      return Array.from(dirtyFields);
+    },
+    getChangedValues: () => {
+      const values = form.state.values;
+      const changed: Record<string, string> = {};
+    
+      Object.entries(values).forEach(([key, value]) => {
+        if (
+          value !== undefined &&
+          value !== null &&
+          value !== ""
+        ) {
+          changed[key] = value;
+        }
+      });
+    
+      return changed;
+    }
   }));
 
   return (
@@ -102,7 +148,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
           const colSpan = Math.min(Math.max(field.colSpan ?? 2, 1), 8);
           const fieldHeight = field.rowSpan === 2 ? "h-16" : "h-12";
           const fieldDisabled = !!field.disabled;
-          const projectNumberField = field.marginBottom === 2 ? "mb-2" : "";
+          const marginBottom = field.marginBottom === 2 ? "mb-2" : "";
 
           return (
             <form.Field
@@ -117,9 +163,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
                   : undefined,
               }}
               children={(fieldState) => (
-                <div
-                  className={`col-span-${colSpan} ${projectNumberField ?? ""}`}
-                >
+                <div className={`col-span-${colSpan} ${marginBottom}`}>
                   <label
                     className="block text-sm font-medium mb-1"
                     htmlFor={field.name}
@@ -131,18 +175,26 @@ export const DynamicForm = forwardRef(function DynamicForm(
                     <Dropdown
                       id={field.name}
                       value={fieldState.state.value}
-                      onChange={(e) => fieldState.handleChange(e.value)}
+                      onChange={(e) => {
+                        fieldState.handleChange(e.value);
+                        setDirtyFields((prev) => {
+                          const updated = new Set(prev);
+                          updated.add(field.name);
+                          return updated;
+                        });
+                      }}
                       options={
                         field.options?.map((opt) =>
                           typeof opt === "string"
                             ? { label: opt, value: opt }
-                            : { label: opt.label, value: opt.value }
+                            : { label: opt.name, value: opt.code }
                         ) || []
                       }
                       className={
                         "flex items-center w-full text-sm py-2 px-3 " +
                         fieldHeight
                       }
+                      disabled={fieldDisabled}
                     />
                   ) : (
                     <InputText
@@ -153,7 +205,14 @@ export const DynamicForm = forwardRef(function DynamicForm(
                         fieldHeight
                       }
                       value={fieldState.state.value}
-                      onChange={(e) => fieldState.handleChange(e.target.value)}
+                      onChange={(e) => {
+                        fieldState.handleChange(e.target.value);
+                        setDirtyFields((prev) => {
+                          const updated = new Set(prev);
+                          updated.add(field.name);
+                          return updated;
+                        });
+                      }}
                       placeholder={field.placeholder || ""}
                     />
                   )}
@@ -176,8 +235,10 @@ export const DynamicForm = forwardRef(function DynamicForm(
         })}
 
         {/* Submit button (optional) */}
-        <div className="col-span-2 md:col-span-4 lg:col-span-8 text-right mt-4">
-        </div>
+        {submitButtonText && (
+          <div className="col-span-2 md:col-span-4 lg:col-span-8 text-right mt-4">
+          </div>
+        )}
       </form>
     </div>
   );
