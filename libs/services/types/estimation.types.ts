@@ -174,3 +174,14 @@ export interface ConstructionCostInclusions {
   unionWages: documentsProvideSection;
   lvtFlooring: documentsProvideSection;
 }
+export interface updateEstimationPayload {
+  estimationNumber: number | null;
+  projectDetails: ProjectDetailsData;
+  preConstruction: PreConstructionData;
+  construction: any;
+  documentsProvided: DocumentsProvided;
+  constructionCostInclusions: ConstructionCostInclusions;
+  comments: string;
+  totals: ProjectTotals;
+  unlockSegments: boolean;
+}

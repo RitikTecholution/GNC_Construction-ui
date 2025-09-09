@@ -3,7 +3,7 @@
 // services/EstimationService.ts
 
 import { ApiResponse, ApiWrapper, PaginationList } from "../http/http";
-import { Estimation, EstimationListItem } from "./types/estimation.types";
+import { Estimation, EstimationListItem, updateEstimationPayload } from "./types/estimation.types";
 
 type EstimationId = string | number;
 
@@ -25,8 +25,8 @@ export class EstimationService {
   };
 
   // Update an existing estimation
-  updateEstimation = (id: EstimationId, data: Partial<Estimation | any> = { payload: "John Updated" }) => {
-    return this.estimationApi.update(id, data);
+  updateEstimation = (updateEstimationPayload: updateEstimationPayload) => {
+    return this.estimationApi.update(updateEstimationPayload);
   };
 
   // Get a specific estimation by ID

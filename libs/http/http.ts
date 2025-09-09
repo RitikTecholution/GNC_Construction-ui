@@ -1,4 +1,5 @@
 import axios, { AxiosInstance, AxiosResponse } from "axios";
+import toast from "react-hot-toast";
 
 interface ApiWrapperConfig {
   baseURL: string;
@@ -40,11 +41,25 @@ export class ApiWrapper<T> {
   }
 
   // Update a resource by id
-  async update(id: string | number, data: Partial<T>): Promise<ApiResponse<T>> {
+  async update(data: Partial<T>): Promise<ApiResponse<T>> {
+  // Show loading toast
+  const toastId = toast.loading("Updating estimation...");
+
+  try {
     const response: AxiosResponse<ApiResponse<T>> =
-      await this.axiosInstance.put(`/${this.resource}/${id}`, data);
+      await this.axiosInstance.patch(`/${this.resource}`, data);
+
+    // Update toast on success
+    toast.success("Estimation updated successfully!", { id: toastId });
+
     return response.data;
+  } catch (error) {
+    // Update toast on error
+    toast.error("Failed to update estimation", { id: toastId });
+    throw error;
   }
+}
+
 
   // Find a resource by id
   async find(id: string | number): Promise<ApiResponse<T>> {
