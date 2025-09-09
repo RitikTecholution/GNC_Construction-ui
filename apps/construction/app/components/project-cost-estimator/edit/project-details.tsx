@@ -4,29 +4,39 @@ import React, {
   forwardRef,
 } from "react";
 import { DynamicForm } from "@libs/ui";
-import { PROJECT_DETAILS_DEFINITION } from "../../../utils/data/project-details";
+import {
+  PROJECT_DETAILS_DEFINITION,
+  injectDropdownOptions,
+} from "../../../utils/data/project-details";
 import { ProjectDetailsData } from "@libs/services";
 
 export type ProjectDetailsRef = {
   getFormData: () => any;
+  getDirtyFields: () => any;
+  getChangedValues: () => any;
 };
 
 type ProjectDetailsProps = {
   data: ProjectDetailsData;
+  dropdownsData: any;
 };
 
 const ProjectDetails = forwardRef<ProjectDetailsRef, ProjectDetailsProps>(
-  ({ data }, ref) => {
+  ({ data, dropdownsData }, ref) => {
     const formRef = useRef<any>(null);
 
     useImperativeHandle(ref, () => ({
-      getFormData: () => {
-        if (formRef.current) {
-          return formRef.current.getFormData();
-        }
-        return null;
-      },
+      getFormData: () => formRef.current?.getFormData() ?? null,
+      getDirtyFields: () => formRef.current?.getDirtyFields() ?? null,
+      getChangedValues: () => formRef.current?.getChangedValues() ?? null,
     }));
+
+    // Don't call injectDropdownOptions unless dropdownsData is defined
+    if (!dropdownsData) {
+      return <div>Loading dropdowns...</div>;
+    }
+
+    const formFields = injectDropdownOptions(PROJECT_DETAILS_DEFINITION, dropdownsData);
 
     return (
       <div className="bg-white rounded-md p-4">
@@ -37,7 +47,8 @@ const ProjectDetails = forwardRef<ProjectDetailsRef, ProjectDetailsProps>(
         <DynamicForm
           ref={formRef}
           data={data}
-          fields={PROJECT_DETAILS_DEFINITION}
+          dropdownsData={dropdownsData}
+          fields={formFields}
           onSubmit={(formData) => {
             console.log("Form submitted:", formData);
           }}

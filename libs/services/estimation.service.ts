@@ -1,3 +1,5 @@
+
+
 // services/EstimationService.ts
 
 import { ApiResponse, ApiWrapper, PaginationList } from "../http/http";
@@ -6,36 +8,45 @@ import { Estimation, EstimationListItem } from "./types/estimation.types";
 type EstimationId = string | number;
 
 export class EstimationService {
-  private api: ApiWrapper<Estimation | EstimationListItem>;
+  private estimationApi: ApiWrapper<Estimation | EstimationListItem>;
+  private optionsApi: ApiWrapper<any>;
 
   constructor(baseURL: string) {
-    this.api = new ApiWrapper<Estimation | EstimationListItem>("estimations", { baseURL });
+    // Base API for estimation operations
+    this.estimationApi = new ApiWrapper<Estimation | EstimationListItem>("estimations", { baseURL });
+
+    // Separate API for project detail options
+    this.optionsApi = new ApiWrapper<any>("estimations/project-details/options", { baseURL });
   }
 
   // Create a new estimation
   createEstimation = (estimation: Partial<Estimation>) => {
-    return this.api.create(estimation);
+    return this.estimationApi.create(estimation);
   };
 
   // Update an existing estimation
   updateEstimation = (id: EstimationId, data: Partial<Estimation | any> = { payload: "John Updated" }) => {
-    return this.api.update(id, data);
+    return this.estimationApi.update(id, data);
   };
 
   // Get a specific estimation by ID
   findEstimation = (id: EstimationId) => {
-   
-    return this.api.find(id) as  Promise<ApiResponse<Estimation>>;
+    return this.estimationApi.find(id) as Promise<ApiResponse<Estimation>>;
   };
 
   // Get all estimations
-  findAllEstimations = (params:any) => {
-    return this.api.findAll(params) as Promise<ApiResponse<PaginationList<EstimationListItem>>>;
+  findAllEstimations = (params?: any) => {
+    return this.estimationApi.findAll(params) as Promise<ApiResponse<PaginationList<EstimationListItem>>>;
   };
 
   // Delete a specific estimation by ID
   deleteEstimation = (id: EstimationId) => {
-    return this.api.delete(id);
+    return this.estimationApi.delete(id);
+  };
+
+  // Get project detail dropdown options
+  getProjectDetailOptions = () => {
+    return this.optionsApi.findAll() as Promise<ApiResponse<any>>;
   };
 }
 

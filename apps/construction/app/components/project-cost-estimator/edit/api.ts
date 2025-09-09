@@ -10,6 +10,7 @@ export const useApi = () => {
   const { id } = useParams();
   const navigate = useNavigate();
 
+  // create API
   const mutation = useMutation({
     mutationFn: estimationService.createEstimation,
     onSuccess: (data) => {
@@ -37,5 +38,30 @@ export const useApi = () => {
     refetchOnWindowFocus: false, // Don't refetch when window regains focus
   });
 
-  return { data, isLoading, mutation };
+  const {
+    data: dropdownsData,
+    isLoading: isDropdownLoading,
+    isError: isDropdownError,
+    error: dropdownsError,
+  } = useQuery({
+    queryKey: ["dropdowns"],
+    queryFn: () => {
+      return estimationService.getProjectDetailOptions();
+    },
+    enabled: true,
+    staleTime: 5 * 60 * 1000, // Data stays fresh for 5 minutes
+    gcTime: 10 * 60 * 1000, // Cache for 10 minutes
+    retry: 2, // Retry failed requests twice
+    refetchOnWindowFocus: false, // Don't refetch when window regains focus
+  });
+
+  return {
+    data,
+    isLoading,
+    mutation,
+    dropdownsData,
+    isDropdownLoading,
+    isDropdownError,
+    dropdownsError
+  };
 };
