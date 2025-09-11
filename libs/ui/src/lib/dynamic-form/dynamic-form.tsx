@@ -12,6 +12,7 @@ import { Dropdown } from "primereact/dropdown";
 export type FieldType = "text" | "select" | "number";
 
 export type SelectOption = {
+  countryName: any;
   label?: string;
   value: string;
   icon?: string;
@@ -32,6 +33,8 @@ export type FormFieldConfig = {
   rowSpan?: 1 | 2;
   disabled?: boolean;
   marginBottom?: 2;
+  countryName?: string; 
+  countryCode?: string | number; // Optional
 };
 
 export interface ProjectDetailsData {
@@ -173,29 +176,46 @@ export const DynamicForm = forwardRef(function DynamicForm(
 
                   {field.type === "select" ? (
                     <Dropdown
-                      id={field.name}
-                      value={fieldState.state.value}
-                      onChange={(e) => {
-                        fieldState.handleChange(e.value);
-                        setDirtyFields((prev) => {
-                          const updated = new Set(prev);
-                          updated.add(field.name);
-                          return updated;
-                        });
-                      }}
-                      options={
-                        field.options?.map((opt) =>
-                          typeof opt === "string"
-                            ? { label: opt, value: opt }
-                            : { label: opt.name, value: opt.code }
-                        ) || []
+                    id={field.name}
+                    value={fieldState.state.value}
+                    onChange={(e) => {
+                      const selectedValue = e.value;
+                      fieldState.handleChange(selectedValue);
+                      setDirtyFields((prev) => {
+                        const updated = new Set(prev);
+                        updated.add(field.name);
+                        return updated;
+                      });
+                  
+                      // Auto-populate country if state is selected
+                      if (field.name === "stateCode") {
+                        const selectedOption = field.options?.find(
+                          (opt) => typeof opt !== "string" && opt.code === selectedValue
+                        ) as SelectOption;
+                  
+                        if (selectedOption?.countryName) {
+                          form.setFieldValue("country", selectedOption.countryName);
+                        }
                       }
-                      className={
-                        "flex items-center w-full text-sm py-2 px-3 " +
-                        fieldHeight
-                      }
-                      disabled={fieldDisabled}
-                    />
+                    }}
+                    options={
+                      field.options?.map((opt) =>
+                        typeof opt === "string"
+                          ? { label: opt, value: opt }
+                          : {
+                              label: opt.name,
+                              value: opt.code,
+                              countryName: (opt as any).countryName, // For auto-fill
+                            }
+                      ) || []
+                    }
+                    virtualScrollerOptions={{ itemSize: 56 }} 
+                    className={
+                      "flex items-center w-full text-sm py-2 px-3 " + fieldHeight
+                    }
+                    disabled={fieldDisabled}
+                  />
+                  
                   ) : (
                     <InputText
                       disabled={fieldDisabled}
