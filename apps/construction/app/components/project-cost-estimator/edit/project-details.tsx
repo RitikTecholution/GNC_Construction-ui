@@ -24,7 +24,6 @@ type ProjectDetailsProps = {
 const ProjectDetails = forwardRef<ProjectDetailsRef, ProjectDetailsProps>(
   ({ data, dropdownsData }, ref) => {
     const formRef = useRef<any>(null);
-
     useImperativeHandle(ref, () => ({
       getFormData: () => formRef.current?.getFormData() ?? null,
       getDirtyFields: () => formRef.current?.getDirtyFields() ?? null,
@@ -36,7 +35,7 @@ const ProjectDetails = forwardRef<ProjectDetailsRef, ProjectDetailsProps>(
       return <div>Loading dropdowns...</div>;
     }
 
-    const formFields = injectDropdownOptions(PROJECT_DETAILS_DEFINITION, dropdownsData);
+    const formFields = injectDropdownOptions(PROJECT_DETAILS_DEFINITION, dropdownsData,  data);
 
     return (
       <div className="bg-white rounded-md p-4">

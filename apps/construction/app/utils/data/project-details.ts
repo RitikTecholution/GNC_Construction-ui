@@ -56,6 +56,7 @@ export const PROJECT_DETAILS_DEFINITION: FormFieldConfig[] = [
     required: true,
     type: "text",
     colSpan: 2,
+    disabled: true,
   },
   {
     name: "projectManagerInitials",
@@ -136,28 +137,48 @@ export const PROJECT_DETAILS_DEFINITION: FormFieldConfig[] = [
 
 export function injectDropdownOptions(
   fields: FormFieldConfig[],
-  dropdownsData: Record<string, any>
+  dropdownsData: Record<string, any>,
+  initialData?: Record<string, any> //
 ): FormFieldConfig[] {
   const mapping: Record<string, string> = {
     stateCode: "states",
     projectManagerInitials: "projectManagers",
     locationCode: "locations",
     spaceConditionCode: "spaceConditions",
-    categoryCode:"categories"
-
+    categoryCode: "categories"
   };
 
   return fields.map((field) => {
     if (field.type === "select" && mapping[field.name]) {
       let options = dropdownsData[mapping[field.name]] || [];
 
-      // Special case for project managers
+      // Get existing value from API data
+      const existingValue = initialData?.[field.name];
+
+      // Handle project manager dropdown
       if (field.name === "projectManagerInitials") {
-        console.log("projectManagerInitials", options)
         options = options.map((pm: any) => ({
           name: pm.fullName,
           code: pm.initials,
         }));
+
+        // Add missing option from API response
+        const exists = options.some((opt: { code: any; }) => opt.code === existingValue);
+        if (!exists && initialData?.projectManagerFullName) {
+          options.unshift({
+            name: initialData.projectManagerFullName,
+            code: existingValue,
+          });
+        }
+      } else {
+        // For other dropdowns
+        const exists = options.some((opt: any) => opt.code === existingValue);
+        if (!exists && existingValue) {
+          options.unshift({
+            name: initialData?.[field.name.replace("Code", "Name")] || existingValue,
+            code: existingValue,
+          });
+        }
       }
 
       return {
