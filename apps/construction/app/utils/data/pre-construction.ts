@@ -66,7 +66,7 @@ const DESIGN_SECTION_DEFINITION: CostingFormData = {
     name: "fixtures",
     fields: [
       {
-        name: "RefacePackageMisc",
+        name: "refacePackageMisc",
         label: "Reface Package - MISC",
       },
       {
@@ -150,7 +150,7 @@ const DESIGN_SECTION_DEFINITION: CostingFormData = {
         label: "Main Frame",
       },
       {
-        name: "FranchisePos",
+        name: "franchisePos",
         label: "Franchise POS",
       },
     ],
