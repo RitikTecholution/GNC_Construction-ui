@@ -14,6 +14,7 @@ export function TabSwitch (props: ITabSwitchProps) {
                 <div 
                     key={index}
                     onClick={() => props.onTabChange(tab)}
+                    style={{width: `${100/props.tabs.length}%`}}
                     className={`cursor-pointer text-center px-1 w-[33vw] py-2 ${props.activeTab === tab ? ' bg-[#fff] rounded-b-lg border-primary-500 text-primary-500 font-semibold' : 'text-surface-700 hover:text-primary-500'}`}
                 >
                     {tab}
