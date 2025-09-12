@@ -121,7 +121,7 @@ const PLUMBING_SECTION_DEFINITION: CostingFormData = {
       label: "Mop Sink",
     },
     {
-      name: "Misc",
+      name: "misc",
       label: "MISC",
     },
     {
@@ -185,7 +185,7 @@ const WALLS_SECTION_DEFINITION: CostingFormData = {
       label: "Demising Wall Drywall and Finishing",
     },
     {
-      name: "StockRoomWallDoor",
+      name: "stockroomWallDoor",
       label: "Stockroom Wall / Door",
     },
   ],
