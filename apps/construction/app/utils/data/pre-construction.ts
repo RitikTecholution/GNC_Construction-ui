@@ -6,7 +6,7 @@ const DESIGN_SECTION_DEFINITION: CostingFormData = {
     name: "design",
     fields: [
       {
-        name: "architectEngineer",
+        name: "architectOrEngineer",
         label: "Architect or Engineer",
       },
       {
@@ -35,10 +35,10 @@ const DESIGN_SECTION_DEFINITION: CostingFormData = {
   // Signage Section
   const SIGNAGE_SECTION_DEFINITION: CostingFormData = {
     label: "Signage",
-    name: "Pre-Construction",
+    name: "signage",
     fields: [
       {
-        name: "firstStorefrontSite",
+        name: "firstStorefrontSign",
         label: "First Storefront Site",
       },
       {
@@ -54,7 +54,7 @@ const DESIGN_SECTION_DEFINITION: CostingFormData = {
         label: "Blade Sign",
       },
       {
-        name: "pylonMonumentSign",
+        name: "pylonOrMonumentSign",
         label: "Pylon / Monument Sign",
       },
     ],
@@ -63,11 +63,11 @@ const DESIGN_SECTION_DEFINITION: CostingFormData = {
   // Fixtures Section
   const FIXTURES_SECTION_DEFINITION: CostingFormData = {
     label: "Fixtures",
-    name: "Pre-Construction",
+    name: "fixtures",
     fields: [
       {
-        name: "refacePackage",
-        label: "Reface Package",
+        name: "refacePackageMisc",
+        label: "Reface Package - MISC",
       },
       {
         name: "fullFixturesPackage",
@@ -79,7 +79,7 @@ const DESIGN_SECTION_DEFINITION: CostingFormData = {
   // Lighting Materials Section
   const LIGHTING_MATERIALS_SECTION_DEFINITION: CostingFormData = { 
     label: "Lighting Materials",
-    name: "Pre-Construction",
+    name: "lightingMaterials",
     fields: [
       {
         name: "accentLightingPackage",
@@ -95,7 +95,7 @@ const DESIGN_SECTION_DEFINITION: CostingFormData = {
   // Flooring Materials Section
   const FLOORING_MATERIALS_SECTION_DEFINITION: CostingFormData = { 
     label: "Flooring Materials",
-    name: "Pre-Construction",
+    name: "flooringMaterials",
     fields: [
       {
         name: "flooringTile",
@@ -111,11 +111,31 @@ const DESIGN_SECTION_DEFINITION: CostingFormData = {
   // Miscellaneous Section
   const MISCELLANEOUS_SECTION_DEFINITION: CostingFormData = { 
     label: "Miscellaneous",
-    name: "Pre-Construction",
+    name: "miscellaneous",
     fields: [
       {
-        name: "firstStorefrontSiteMisc",
-        label: "First Storefront Site",
+        name: "plexiOpenSupply",
+        label: "Plexi open Supply",
+      },
+      {
+        name: "bawPlastics",
+        label: "Baw Plastics",
+      },
+      {
+        name: "firstGrille",
+        label: "First Grille",
+      },
+      {
+        name: "medecoLock",
+        label: "Medeco Lock",
+      },
+      {
+        name: "freezerAndIceMachine",
+        label: "Freezer and Ice Machine",
+      },
+      {
+        name: "secondCrille",
+        label: "Second Crille",
       },
       {
         name: "cooler",
@@ -127,7 +147,11 @@ const DESIGN_SECTION_DEFINITION: CostingFormData = {
       },
       {
         name: "mainframe",
-        label: "Mainframe",
+        label: "Main Frame",
+      },
+      {
+        name: "franchisePos",
+        label: "Franchise POS",
       },
     ],
   };

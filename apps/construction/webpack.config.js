@@ -1,7 +1,8 @@
 const path = require("path");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const { ModuleFederationPlugin } = require("webpack").container;
-
+const webpack = require("webpack");
+require("dotenv").config({ path: path.resolve(__dirname, ".env.dev") });
 module.exports = {
   mode: "development",
 
@@ -15,11 +16,14 @@ module.exports = {
 
   plugins: [
     new ModuleFederationPlugin({
-      name: "construction_app",
+      name: "remote",
       filename: "remoteEntry.js",
       exposes: {
-        "./ProjectCostEstimator":
-          "./app/components/project-cost-estimator/project-cost-estimator.tsx",
+        // Component-level render (no router)
+        // "./ProjectCostEstimator": "./app/remote.tsx",
+        // Full app with router inside remote (supports navigate)
+        "./ProjectCostEstimator": "./app/remote-app.tsx",
+          // "./app/components/project-cost-estimator/edit/index.tsx",
       },
       shared: {
         react: { singleton: true, requiredVersion: "^18.2.0" },
@@ -30,14 +34,24 @@ module.exports = {
     new HtmlWebpackPlugin({
       template: "./app/index.html",
     }),
+    // Add DefinePlugin to inject environment variables
+    new webpack.DefinePlugin({
+      'process.env.VITE_CS_MODE_BASE_NAME': JSON.stringify(process.env.VITE_CS_MODE_BASE_NAME),
+      'process.env.VITE_ESTIMATION_SERVICE_BASE_URL': JSON.stringify(process.env.VITE_ESTIMATION_SERVICE_BASE_URL),
+      // Add other environment variables as needed
+      'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'development'),
+    }),
   ],
+
 
   resolve: {
     extensions: [".tsx", ".ts", ".js"],
     alias: {
       "@libs/ui": path.resolve(__dirname, "../../libs/ui/src"),
       "@libs/auth": path.resolve(__dirname, "../../libs/auth/src"),
-      '@libs/store': path.resolve(__dirname, "../../libs/store/src")
+      '@libs/store': path.resolve(__dirname, "../../libs/store/src"),
+      '@libs/services': path.resolve(__dirname, "../../libs/services/index.ts"),
+      '@libs/utils': path.resolve(__dirname, "../../libs/utils")
     },
   },
 
@@ -54,6 +68,7 @@ module.exports = {
         test: /\.css$/i,
         include: [
           path.resolve(__dirname, "src"),
+          path.resolve(__dirname, "app"),
           path.resolve(__dirname, "../../styles"),
           path.resolve(__dirname, "../../libs/ui/src"),
           path.resolve(__dirname, "../../libs/auth/src"),
@@ -98,5 +113,6 @@ module.exports = {
     port: 8080,
     historyApiFallback: true,
     open: true,
+    hot: false,
   },
 };

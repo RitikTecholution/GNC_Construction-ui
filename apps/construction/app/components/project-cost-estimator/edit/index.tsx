@@ -1,47 +1,123 @@
-import React from "react";
-import Construction from "./construction";
-import DocumentsProvided from "./documents-provided";
+import React, { useEffect, useState, useRef } from "react";
+import Construction, { ConstructionRef } from "./construction";
+import DocumentsProvided, { DocumentsProvidedRef } from "./documents-provided";
 import Navbar from "../../common/navbar";
-import PreConstruction from "./pre-construction";
-import ProjectDetails from "./project-details";
+import PreConstruction, { PreConstructionRef } from "./pre-construction";
+import ProjectDetails, { ProjectDetailsRef } from "./project-details";
 import TotalCostEstimation from "./total-cost-estimation";
-import { useForm } from "@tanstack/react-form"; // Make sure it's imported
+import { Estimation } from "@libs/services";
+import { ProgressSpinner } from "primereact/progressspinner";
+import { BLANK_TEMPLATE } from "../../../utils/data/blank-estimation";
+import { useApi, useUpdateEstimation } from "./api";
 
 function ProjectCostEstimatorEdit() {
-  // ✅ Initialize form (stub for now; replace with your real config)
-  const form = useForm({
-    defaultValues: {}, // Set up your actual default values
-    onSubmit: async ({ value }) => {
-      console.log("Form submitted:", value);
-    },
-  });
+  const [estimation, setEstimation] = useState(BLANK_TEMPLATE);
+  const [unlockSegments, setUnlockSegments] = useState(false);
+  const { data, mutation, isLoading, dropdownsData, isDropdownLoading } =
+    useApi();
+    const { mutate: updateEstimation } = useUpdateEstimation();
 
-  const submitButtonText = "Save Changes";
+  // refs for all components
+  const projectDetailsRef = useRef<ProjectDetailsRef>(null);
+  const preConstructionRef = useRef<PreConstructionRef>(null);
+  const constructionRef = useRef<ConstructionRef>(null);
+  const documentsProvidedSectionRef = useRef<DocumentsProvidedRef>(null);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    const projectDetailsData = projectDetailsRef.current?.getFormData();
+    console.log("projectDetailsRef", projectDetailsRef.current?.getFormData());
+    console.log("preconstructionRef", preConstructionRef.current?.getAllData());
+    console.log("constructionRef", constructionRef.current?.getAllData());
+    console.log(
+      "documentsProvidedSectionRef",
+      documentsProvidedSectionRef.current?.getAllData()
+    );
+
+    e.preventDefault();
+    if (projectDetailsData.estimationNumber !== "") {
+      const data = {
+        estimationNumber: projectDetailsRef.current?.getFormData().estimationNumber,
+        projectDetails: projectDetailsRef.current?.getFormData(),
+        preConstruction: preConstructionRef.current?.getAllData(),
+        construction: constructionRef.current?.getAllData(),
+        documentsProvided: documentsProvidedSectionRef.current?.getAllData().documentsProvided,
+        constructionCostInclusions: documentsProvidedSectionRef.current?.getAllData().constructionCostInclusions,
+        totals: {},
+        unlockSegments: unlockSegments,
+      };
+      updateEstimation(data);
+    } else {
+      mutation.mutate(projectDetailsRef.current?.getChangedValues());
+    }
+    // mutation.mutate(projectDetailsRef.current?.getFormData()); // pass your payload here
+    // mutation.mutate(projectDetailsRef.current?.getChangedValues()); // pass your payload here
+  };
+
+  useEffect(() => {
+    if (data && data.data) {
+      setEstimation(data.data as Estimation);
+      setUnlockSegments(data.data.unlockSegments);
+    }
+  }, [data]);
 
   return (
-    <div className="p-6 space-y-5">
-      <div>
-        <Navbar submitButtonText={submitButtonText} form={form} />
-      </div>
-
-      <ProjectDetails />
-
-      <div className="flex rounded-lg">
-        <div className="flex flex-col w-1/2 mr-5">
-          <div className="bg-blue-50 mb-5 rounded-lg">
-            <PreConstruction />
-          </div>
-          <div className="bg-green-50 rounded-lg">
-            <DocumentsProvided />
-          </div>
+    <div>
+      {isLoading ? (
+        <div className="flex items-center justify-center h-screen w-screen bg-white">
+          <ProgressSpinner
+            style={{ width: "40px", height: "250px" }}
+            strokeWidth="8"
+            className="text-[#E31837]"
+            animationDuration=".5s"
+          />
         </div>
+      ) : (
+        <div className="p-6 space-y-5">
+          <div>
+            <Navbar
+              data={data}
+              onSave={handleSubmit}
+              dirtyData={projectDetailsRef.current?.getChangedValues()}
+            />
+          </div>
 
-        <div className="w-1/2 mr-5 bg-blue-50 rounded-lg">
-          <Construction />
+          <ProjectDetails
+            ref={projectDetailsRef}
+            data={estimation.projectDetails}
+            dropdownsData={dropdownsData?.data}
+          />
+
+          <div
+            className={`flex rounded-lg ${
+              unlockSegments ? "" : "pointer-events-none opacity-80 select-none"
+            }`}
+          >
+            <div className="flex flex-col w-1/2 mr-5">
+              <div className="bg-blue-50 mb-5 rounded-lg">
+                <PreConstruction
+                  data={estimation.preConstruction}
+                  ref={preConstructionRef}
+                />
+              </div>
+              <div className="bg-green-50 rounded-lg">
+                <DocumentsProvided
+                  data={estimation}
+                  ref={documentsProvidedSectionRef}
+                />
+              </div>
+            </div>
+
+            <div className="w-1/2  bg-blue-50 rounded-lg">
+              <Construction
+                data={estimation.construction}
+                ref={constructionRef}
+              />
+            </div>
+          </div>
+
+          <TotalCostEstimation data={estimation.totals} />
         </div>
-      </div>
-
-      <TotalCostEstimation />
+      )}
     </div>
   );
 }

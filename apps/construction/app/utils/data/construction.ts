@@ -1,289 +1,274 @@
-import {  CostingFormData } from "@libs/ui";
+import { CostingFormData } from "@libs/ui";
 
-const ELECTRICAL_SECTION_DEFINITION: CostingFormData = { 
-    label: "Electrical",
-    name: "electrical",
-    fields: [
-      {
-        name: "accentLighting",
-        label: "Accent Lighting",
-      },
-      {
-        name: "gateways",
-        label: "Gateways",
-      },
-      {
-        name: "electricalPanel",
-        label: "Electrical Panel and Transformer",
-      },
-      {
-        name: "exitLighting",
-        label: "Exit Lighting",
-      },
-      {
-        name: "lighting",
-        label: "Lighting",
-      },
-      {
-        name: "outlets",
-        label: "Outlets",
-      },
-      {
-        name: "gfiTile",
-        label: "GFI Tile #1",
-      },
-    ],
-  };
+const ELECTRICAL_SECTION_DEFINITION: CostingFormData = {
+  label: "Electrical",
+  name: "electrical",
+  fields: [
+    {
+      name: "accentLighting",
+      label: "Accent Lighting",
+    },
+    {
+      name: "cashwrap",
+      label: "Cashwarp",
+    },
+    {
+      name: "electricalPanelAndTransformer",
+      label: "Electrical Panel and Transformer",
+    },
+    {
+      name: "exitLighting",
+      label: "Exit Lighting",
+    },
+    {
+      name: "lighting",
+      label: "Lighting",
+    },
+    {
+      name: "outlets",
+      label: "Outlets",
+    },
+    {
+      name: "caTitle24",
+      label: "CA Title 24",
+    },
+  ],
+};
+
+// Fire Suppression Section
+const FIRE_SUPPRESION_SECTION_DEFINITION: CostingFormData = {
+  label: "Fire Suppression",
+  name: "fireSuppression",
+  fields: [
+    {
+      name: "fireAlarm",
+      label: "Fire Alarm",
+    },
+    {
+      name: "existingSprinklersModification",
+      label: "Existing Sprinklers Modification",
+    },
+    {
+      name: "newSprinklers",
+      label: "New Sprinklers",
+    },
+  ],
+};
+
+// Flooring Section
+const FLOORING_SECTION_DEFINITION: CostingFormData = {
+  label: "Flooring",
+  name: "flooring",
+  fields: [
+    { name: "concreteSlab", label: "Concrete Flooring" },
+    { name: "compositeSlab", label: "Composite Slab" },
+    { name: "floorPreparation", label: "Floor Preparation" },
+    { name: "floorcuts", label: "Floorcuts" },
+    { name: "salesAreaFlooring", label: "Sales Area Flooring" },
+    { name: "stockroomFlooring", label: "Stockroom Flooring" },
+  ],
+};
+
+// HVAC Section
+const HVAC_SECTION_DEFINITION: CostingFormData = {
+  label: "HVAC",
+  name: "hvac",
+  fields: [
+    {
+      name: "ductWork",
+      label: "Duct Work",
+    },
+    {
+      name: "hvac",
+      label: "HVAC",
+    },
+    {
+      name: "lightstat",
+      label: "Lightstat",
+    },
+  ],
+};
+
+// Storefront Section
+const STORE_FRONT_SECTION_DEFINITION: CostingFormData = {
+  label: "Storefront",
+  name: "storefront",
+  fields: [
+    { name: "barricade", label: "Barricade" },
+    { name: "bulkhead", label: "Bulkhead" },
+    { name: "glass", label: "Glass" },
+    { name: "storefrontDrywall", label: "Storefront Drywall" },
+    { name: "storefrontSign", label: "Storefront Sign" },
+    { name: "storefrontTile", label: "Storefront Tile" },
+  ],
+};
+
+// Plumbing Section
+const PLUMBING_SECTION_DEFINITION: CostingFormData = {
+  label: "Plumbing",
+  name: "plumbing",
+  fields: [
+    {
+      name: "drinkingFountain",
+      label: "Drinking Fountain",
+    },
+    {
+      name: "hotWaterTank",
+      label: "Hot Water Tank",
+    },
+    {
+      name: "mopSink",
+      label: "Mop Sink",
+    },
+    {
+      name: "misc",
+      label: "MISC",
+    },
+    {
+      name: "toiletRoom",
+      label: "Toilet Room",
+    },
+  ],
+};
+
+// Demolition Section
+const DEMOLITION_SECTION_DEFINITION: CostingFormData = {
+  label: "Demolition",
+  name: "demolition",
+  fields: [
+    {
+      name: "minorDemolition",
+      label: "Minor Demolition",
+    },
+    {
+      name: "partialDemolition",
+      label: "Partial Demolition",
+    },
+    {
+      name: "fullDemolition",
+      label: "Full Demolition",
+    },
+    {
+      name: "dumpster",
+      label: "Dumpster",
+    },
+  ],
+};
+
+// Ceiling Section
+const CEILING_SECTION_DEFINITION: CostingFormData = {
+  label: "Ceiling",
+  name: "ceiling",
+  fields: [
+    {
+      name: "existingCeilingRepadding",
+      label: "Existing Ceiling Repading",
+    },
+    {
+      name: "newCeiling",
+      label: "New Ceiling",
+    },
+  ],
+};
+
+// Walls Section
+const WALLS_SECTION_DEFINITION: CostingFormData = {
+  label: "Walls",
+  name: "walls",
+  fields: [
+    {
+      name: "demisingWallStuds",
+      label: "Demising Wall Studs",
+    },
+    {
+      name: "demisingWallDrywallAndFinishing",
+      label: "Demising Wall Drywall and Finishing",
+    },
+    {
+      name: "stockroomWallDoor",
+      label: "Stockroom Wall / Door",
+    },
+  ],
+};
+
+// Paint Section
+const PAINT_SECTION_DEFINITION: CostingFormData = {
+  label: "Paint",
+  name: "paint",
+  fields: [
   
-  // Fire Suppression Section
-  const FIRE_SUPPRESION_SECTION_DEFINITION: CostingFormData = { 
-    label: "Fire Suppression",
-    name: "fireSuppression",
-    fields: [
-      {
-        name: "fireAlarm",
-        label: "Fire Alarm",
-      },
-      {
-        name: "existingSprinklersModification",
-        label: "Existing Sprinklers Modification",
-      },
-      {
-        name: "newSprinklers",
-        label: "New Sprinklers",
-      },
-    ],
-  };
-  
-  // Flooring Section
-  const FLOORING_SECTION_DEFINITION: CostingFormData = { 
-    label: "Flooring",
-    name: "flooring",
-    fields: [
-      {
-        name: "compositeSlab",
-        label: "Composite Slab",
-      },
-      {
-        name: "floorPreparation",
-        label: "Floor Preparation",
-      },
-      {
-        name: "flooring",
-        label: "Flooring",
-      },
-    ],
-  };
-  
-  // HVAC Section
-  const HVAC_SECTION_DEFINITION: CostingFormData = { 
-    label: "HVAC",
-    name: "hvac",
-    fields: [
-      {
-        name: "hvacCompositeSlab",
-        label: "Composite Slab",
-      },
-      {
-        name: "hvacFloorPreparation",
-        label: "Floor Preparation",
-      },
-      {
-        name: "hvacFlooring",
-        label: "Flooring",
-      },
-    ],
-  };
-  
-  // Storefront Section
-  const STORE_FRONT_SECTION_DEFINITION: CostingFormData = { 
-    label: "Storefront",
-    name: "storefront",
-    fields: [
-      {
-        name: "storefrontCompositeSlab",
-        label: "Composite Slab",
-      },
-      {
-        name: "storefrontFloorPreparation",
-        label: "Floor Preparation",
-      },
-      {
-        name: "storefrontFlooring",
-        label: "Flooring",
-      },
-    ],
-  };
-  
-  // Plumbing Section
-  const PLUMBING_SECTION_DEFINITION: CostingFormData = { 
-    label: "Plumbing",
-    name: "plumbing",
-    fields: [
-      {
-        name: "plumbingFireAlarm",
-        label: "Fire Alarm",
-      },
-      {
-        name: "plumbingExistingSprinklersModification",
-        label: "Existing Sprinklers Modification",
-      },
-      {
-        name: "plumbingGateways",
-        label: "Gateways",
-      },
-    ],
-  };
-  
-  // Demolition Section
-  const DEMOLITION_SECTION_DEFINITION: CostingFormData = { 
-    label: "Demolition",
-    name: "demolition",
-    fields: [
-      {
-        name: "demolitionFireAlarm",
-        label: "Fire Alarm",
-      },
-      {
-        name: "demolitionExistingSprinklersModification",
-        label: "Existing Sprinklers Modification",
-      },
-      {
-        name: "demolitionGateways",
-        label: "Gateways",
-      },
-    ],
-  };
-  
-  // Ceiling Section
-  const CEILING_SECTION_DEFINITION: CostingFormData = { 
-    label: "Ceiling",
-    name: "ceiling",
-    fields: [
-      {
-        name: "ceilingFireAlarm",
-        label: "Fire Alarm",
-      },
-      {
-        name: "ceilingExistingSprinklersModification",
-        label: "Existing Sprinklers Modification",
-      },
-      {
-        name: "ceilingGateways",
-        label: "Gateways",
-      },
-    ],
-  };
-  
-  // Walls Section
-  const WALLS_SECTION_DEFINITION: CostingFormData = { 
-    label: "Walls",
-    name: "walls",
-    fields: [
-      {
-        name: "wallsFireAlarm",
-        label: "Fire Alarm",
-      },
-      {
-        name: "wallsExistingSprinklersModification",
-        label: "Existing Sprinklers Modification",
-      },
-      {
-        name: "wallsGateways",
-        label: "Gateways",
-      },
-    ],
-  };
-  
-  // Paint Section
-  const PAINT_SECTION_DEFINITION: CostingFormData = { 
-    label: "Paint",
-    name: "paint",
-    fields: [
-      {
-        name: "paintFireAlarm",
-        label: "Fire Alarm",
-      },
-      {
-        name: "paintExistingSprinklersModification",
-        label: "Existing Sprinklers Modification",
-      },
-      {
-        name: "paintGateways",
-        label: "Gateways",
-      },
-    ],
-  };
-  
-  // Fixture Installation Section
-  const FIXTURE_INSTALLATION_SECTION_DEFINITION: CostingFormData = { 
-    label: "Fixture Installation",
-    name: "fixtureInstallation",
-    fields: [
-      {
-        name: "fixtureInstallationFireAlarm",
-        label: "Fire Alarm",
-      },
-      {
-        name: "fixtureInstallationExistingSprinklersModification",
-        label: "Existing Sprinklers Modification",
-      },
-      {
-        name: "fixtureInstallationGateways",
-        label: "Gateways",
-      },
-    ],
-  };
-  
-  // Equipment Section
-  const EQUIPMENT_SECTION_DEFINITION: CostingFormData = { 
-    label: "Equipment",
-    name: "equipment",
-    fields: [
-      {
-        name: "equipmentFireAlarm",
-        label: "Fire Alarm",
-      },
-      {
-        name: "equipmentExistingSprinklersModification",
-        label: "Existing Sprinklers Modification",
-      },
-      {
-        name: "equipmentGateways",
-        label: "Gateways",
-      },
-    ],
-  };
-  
-  // Cleaning Section
-  const CLEANINIG_SECTION_DEFINITION: CostingFormData = { 
-    label: "Cleaning",
-    name: "cleaning",
-    fields: [
-      {
-        name: "cleaningExistingSprinklersModification",
-        label: "Existing Sprinklers Modification",
-      },
-      {
-        name: "cleaningGateways",
-        label: "Gateways",
-      },
-    ],
-  };
-  
-  // All construction sections array
- export const CONSTRUCTION_SECTION_DEFINITIONS: CostingFormData[] = [
-    ELECTRICAL_SECTION_DEFINITION,
-    FIRE_SUPPRESION_SECTION_DEFINITION,
-    FLOORING_SECTION_DEFINITION,
-    HVAC_SECTION_DEFINITION,
-    STORE_FRONT_SECTION_DEFINITION,
-    PLUMBING_SECTION_DEFINITION,
-    DEMOLITION_SECTION_DEFINITION,
-    CEILING_SECTION_DEFINITION,
-    WALLS_SECTION_DEFINITION,
-    PAINT_SECTION_DEFINITION,
-    FIXTURE_INSTALLATION_SECTION_DEFINITION,
-    EQUIPMENT_SECTION_DEFINITION,
-    CLEANINIG_SECTION_DEFINITION,
-  ];
+    {
+      name: "paint",
+      label: "Paint",
+    },
+  ],
+};
+
+// Fixture Installation Section
+const FIXTURE_INSTALLATION_SECTION_DEFINITION: CostingFormData = {
+  label: "Fixture Installation",
+  name: "fixtureInstallationDto",
+  fields: [
+    {
+      name: "fixtureInstallation",
+      label: "Fixture Installation",
+    },
+    { name: "fixtureReloOrTempSpace", label: "Fixture Relo/Temp Space" },
+    { name: "finishCarpentry", label: "Finish Carpentry" },
+    { name: "labor", label: "Labor" }, 
+  ],
+};
+
+// Contractor Section (new)
+ const CONTRACTOR_SECTION_DEFINITION: CostingFormData = {
+  label: "Contractor",
+  name: "contractor",
+  fields: [
+    { name: "supervision", label: "Supervision" },
+    { name: "perDiem", label: "Per Diem" },
+  ],
+};
+
+// Cleaning Section
+const CLEANINIG_SECTION_DEFINITION: CostingFormData = {
+  label: "Cleaning",
+  name: "cleaning",
+  fields: [
+    { name: "cleaning", label: "Cleaning" },
+  ],
+};
+
+//city factor
+const CITY_FACTOR_SECTION_DEFINITION: CostingFormData = {
+  label: "",
+  name: "cityFactor",
+  fields: [
+    { name: "cityFactor", label: "City Factor" },
+  ],
+};
+
+// Overhead and Profit (new section)
+export const OVERHEAD_PROFIT_SECTION_DEFINITION: CostingFormData = {
+  label: "Overhead and Profit",
+  name: "overheadAndProfit",
+  fields: [],
+};
+
+// All construction sections array
+export const CONSTRUCTION_SECTION_DEFINITIONS: CostingFormData[] = [
+  ELECTRICAL_SECTION_DEFINITION,
+  FIRE_SUPPRESION_SECTION_DEFINITION,
+  FLOORING_SECTION_DEFINITION,
+  HVAC_SECTION_DEFINITION,
+  STORE_FRONT_SECTION_DEFINITION,
+  PLUMBING_SECTION_DEFINITION,
+  DEMOLITION_SECTION_DEFINITION,
+  CEILING_SECTION_DEFINITION,
+  WALLS_SECTION_DEFINITION,
+  PAINT_SECTION_DEFINITION,
+  FIXTURE_INSTALLATION_SECTION_DEFINITION,
+  // EQUIPMENT_SECTION_DEFINITION,
+  CONTRACTOR_SECTION_DEFINITION,
+  CLEANINIG_SECTION_DEFINITION,
+  CITY_FACTOR_SECTION_DEFINITION,
+];

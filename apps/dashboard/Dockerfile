@@ -1,0 +1,35 @@
+# Stage 1: Build
+FROM node:20-alpine AS builder
+
+WORKDIR /workspace
+
+# Enable pnpm via corepack
+RUN corepack enable
+
+# Copy root-level manifests first for better layer caching
+COPY pnpm-workspace.yaml ./
+COPY package.json ./
+COPY pnpm-lock.yaml ./
+
+# Copy the rest of the repository (Nx workspace)
+COPY . .
+
+# Install dependencies at the workspace root
+RUN pnpm install --frozen-lockfile
+
+# Build the dashboard app
+WORKDIR /workspace/apps/dashboard
+RUN pnpm run build
+
+# Stage 2: Serve static files with Nginx on port 8080
+FROM nginx:alpine AS runner
+
+# Copy custom Nginx config to listen on 8080 and SPA fallback
+COPY apps/dashboard/nginx.conf /etc/nginx/conf.d/default.conf
+
+# Copy built assets from the builder stage
+COPY --from=builder /workspace/apps/dashboard/dist /usr/share/nginx/html
+
+EXPOSE 8081
+
+CMD ["nginx", "-g", "daemon off;"] 
