@@ -5,12 +5,18 @@ import { PrimeProvider } from '@libs/ui';
 import { RouterProvider } from 'react-router-dom';
 import { router } from './routes';
 // import "tailwindcss/tailwind.css";
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Toaster } from 'react-hot-toast';
 
 export default function RemoteProjectCostEstimatorApp(): JSX.Element {
+  const queryClient = new QueryClient();
   return (
-    <PrimeProvider>
-      <RouterProvider router={router} />
-    </PrimeProvider>
+    <QueryClientProvider client={queryClient}>
+      <PrimeProvider>
+        <RouterProvider router={router} />
+      </PrimeProvider>
+      <Toaster/>
+    </QueryClientProvider>
   );
 }
 
