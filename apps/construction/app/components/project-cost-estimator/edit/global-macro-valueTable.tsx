@@ -20,7 +20,7 @@ export interface IAppProps {
 
 export function GloablMacroValueTable(props: IAppProps) {
   const navigate = useNavigate();
-  const [currentTab, setCurrentTab] = useState("Construction");
+  const [currentTab, setCurrentTab] = useState("Pre-Construction");
   const [macroData, setMacroData] = useState(globalMacro);
   const [isEditActive, setIsEditActive] = useState(false);
   const [editedRowKey, setEditedRowKey] = useState<string | null>(null);
@@ -110,7 +110,7 @@ export function GloablMacroValueTable(props: IAppProps) {
       />
       <div className="card">
         <TabSwitch
-          tabs={["Construction", "Pre-Construction"]}
+          tabs={["Pre-Construction","Construction"]}
           activeTab={currentTab}
           onTabChange={(value: string) => setCurrentTab(value)}
         />
