@@ -9,12 +9,14 @@ import toast from "react-hot-toast";
 
 export const useApi = () => {
   const { id } = useParams();
-
+  const navigate = useNavigate();
+  
   // create API
   const mutation = useMutation({
     mutationFn: estimationService.createEstimation,
     onSuccess: (data) => {
       toast.success("Estimation form created successfully!");
+      navigate(`/edit/${data.data.estimationNumber}`);
     },
     onError: (error) => {
       console.error("Create failed:", error);
