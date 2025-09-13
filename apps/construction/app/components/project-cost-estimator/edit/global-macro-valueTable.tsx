@@ -10,10 +10,10 @@ import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
 import { useNavigate } from "react-router-dom";
 import { globalMacro } from "@libs/ui";
-
+import { ProgressSpinner } from "primereact/progressspinner";
 import { TabSwitch } from "@libs/ui";
 import { Accordion, AccordionTab } from "primereact/accordion";
-import { InputNumber } from "primereact/inputnumber";
+import { useDefaultValues } from "./api";
 export interface IAppProps {
   string?: string;
 }
@@ -21,18 +21,38 @@ export interface IAppProps {
 export function GloablMacroValueTable(props: IAppProps) {
   const navigate = useNavigate();
   const [currentTab, setCurrentTab] = useState("Pre-Construction");
-  const [macroData, setMacroData] = useState(globalMacro);
+  const [macroData, setMacroData] = useState([{}] as any);
   const [isEditActive, setIsEditActive] = useState(false);
   const [editedRowKey, setEditedRowKey] = useState<string | null>(null);
+  const { data, isLoading, error } = useDefaultValues(
+    currentTab === "Pre-Construction" ? "PRECON" : "CON"
+  );
 
   const [globalFilter, setGlobalFilter] = useState("");
   const [selectedPhase, setSelectedPhase] = useState(null);
-
+  React.useEffect(() => {
+    if (data && data.data) {
+      setMacroData(data.data.macros.items);
+    }
+  }, [data]);
   const phases = [
     { label: "Construction", value: "construction" },
     { label: "Pre-Construction", value: "pre-construction" },
     { label: "Post-Construction", value: "post-construction" },
   ];
+  if (isLoading) {
+    return (
+      <div className="card w-full h-screen flex items-center justify-center">
+        <ProgressSpinner
+          style={{ width: "50px", height: "50px" }}
+          strokeWidth="8"
+          fill="var(--surface-ground)"
+          animationDuration=".5s"
+        />
+      </div>
+    );
+  }
+  console.log("hcheck", macroData);
   const renderHeader = () => {
     return (
       <div className="flex justify-between items-center w-full bg-white">
@@ -110,7 +130,7 @@ export function GloablMacroValueTable(props: IAppProps) {
       />
       <div className="card">
         <TabSwitch
-          tabs={["Pre-Construction","Construction"]}
+          tabs={["Pre-Construction", "Construction"]}
           activeTab={currentTab}
           onTabChange={(value: string) => setCurrentTab(value)}
         />
@@ -120,9 +140,9 @@ export function GloablMacroValueTable(props: IAppProps) {
         <div className="w-full">{renderHeader()}</div>
         <div className="w-full space-y-2 mt-4">
           {macroData.length > 0 &&
-            macroData.map((data, index) => (
+            macroData.map((data: any, index:number) => (
               <Accordion activeIndex={index} key={index}>
-                <AccordionTab header={data.MacroName}>
+                <AccordionTab header={data?.name as any}>
                   {/* Header */}
                   <div className="grid grid-cols-3 text-surface-500 font-medium text-lg pb-2">
                     <div className="text-left">IF LOCATION IS</div>
@@ -132,30 +152,40 @@ export function GloablMacroValueTable(props: IAppProps) {
 
                   {/* Rows */}
                   <div>
-                    {data.MacroInfo.map((info, idx) => (
+                    { data?.rules?.length > 0 && data.rules.map((info: any, idx: number) => (
                       <div
                         key={idx}
                         className="grid border-b-1 border-b-gray-300 grid-cols-3 text-[#64748B] text-base font-semibold py-4"
                       >
-                        <div className="text-left text-surface-900">{info.Location}</div>
+                        <div className="text-left text-surface-900">
+                          {info.keyLabel}
+                        </div>
                         <div className="text-center flex items-center justify-center gap-2">
-                          {info.Unit} *
+                          {/* {info.Unit} * */}
                           <span>
                             <InputText
                               className="w-[4rem]"
-                              value={info.DefaultCost}
+                              value={info.rateOrValue}
                             />
                           </span>
                         </div>
                         <div className="text-right flex justify-end border-gray-300 text-sm text-black cursor-pointer">
-                          {editedRowKey === info.Location ? (
+                          {editedRowKey === info.keyLabel ? (
                             <div className="flex items-center gap-4">
-                              <i onClick={()=> setEditedRowKey(null)} className="pi pi-check border-1 rounded-md border-gray-300 p-2" style={{ color: 'green' }}></i>
-                              <i onClick={()=> setEditedRowKey(null)} className="pi pi-times border-1 rounded-md border-gray-300 p-2" style={{ color: 'red' }}></i>
+                              <i
+                                onClick={() => setEditedRowKey(null)}
+                                className="pi pi-check border-1 rounded-md border-gray-300 p-2"
+                                style={{ color: "green" }}
+                              ></i>
+                              <i
+                                onClick={() => setEditedRowKey(null)}
+                                className="pi pi-times border-1 rounded-md border-gray-300 p-2"
+                                style={{ color: "red" }}
+                              ></i>
                             </div>
                           ) : (
                             <span
-                              onClick={() => setEditedRowKey(info.Location)}
+                              onClick={() => setEditedRowKey(info.keyLabel)}
                               className="w-14 bg-blue-300 text-black h-8 font-semibold rounded-md flex justify-center items-center"
                             >
                               Edit
