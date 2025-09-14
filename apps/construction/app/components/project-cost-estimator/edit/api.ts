@@ -79,21 +79,22 @@ export const useUpdateEstimation = () => {
   });
 };
 
+
 // Global Macro APis
- const fetchDefaultValues = async (segmentCode: string) => {
+ const fetchDefaultValues = async (segmentCode: string, searchValue: string) => {
   const res = await apiConnector(
      "GET",
      `${apiBaseUrl}/admin/default-values`,
      null,
      undefined,
-     { segmentCode } // query params
+     {search: searchValue, segmentCode } // query params
    );
    return res.data; // unwrap response
 };
-export const useDefaultValues = (segmentCode: string) => {
+export const useDefaultValues = (segmentCode: string, searchValue: string) => {
   return useQuery({
-    queryKey: ["defaultValues", segmentCode],
-    queryFn: () => fetchDefaultValues(segmentCode),
+    queryKey: ["defaultValues", segmentCode, searchValue],
+    queryFn: () => fetchDefaultValues(segmentCode,searchValue),
     enabled: !!segmentCode, // only call if segmentCode exists
     staleTime: 5 * 60 * 1000, // 5 mins
     gcTime: 10 * 60 * 1000,   // 10 mins
