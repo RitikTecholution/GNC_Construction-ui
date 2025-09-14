@@ -14,6 +14,7 @@ import { ProgressSpinner } from "primereact/progressspinner";
 import { TabSwitch } from "@libs/ui";
 import { Accordion, AccordionTab } from "primereact/accordion";
 import { useDefaultValues } from "./api";
+import { useDebounce } from "@libs/utils";
 export interface IAppProps {
   string?: string;
 }
@@ -24,12 +25,13 @@ export function GloablMacroValueTable(props: IAppProps) {
   const [macroData, setMacroData] = useState([{}] as any);
   const [isEditActive, setIsEditActive] = useState(false);
   const [editedRowKey, setEditedRowKey] = useState<string | null>(null);
-  const { data, isLoading, error } = useDefaultValues(
-    currentTab === "Pre-Construction" ? "PRECON" : "CON"
-  );
 
   const [globalFilter, setGlobalFilter] = useState("");
   const [selectedPhase, setSelectedPhase] = useState(null);
+  const debounceSearch = useDebounce(globalFilter, 500);
+  const { data, isLoading, error } = useDefaultValues(
+    currentTab === "Pre-Construction" ? "PRECON" : "CON", debounceSearch
+  );
   React.useEffect(() => {
     if (data && data.data) {
       setMacroData(data.data.macros.items);
@@ -40,9 +42,8 @@ export function GloablMacroValueTable(props: IAppProps) {
     { label: "Pre-Construction", value: "pre-construction" },
     { label: "Post-Construction", value: "post-construction" },
   ];
-  if (isLoading) {
-    return (
-      <div className="card w-full h-screen flex items-center justify-center">
+  const Loader = () => (
+    <div className="card w-full h-screen flex items-center justify-center">
         <ProgressSpinner
           style={{ width: "50px", height: "50px" }}
           strokeWidth="8"
@@ -50,8 +51,7 @@ export function GloablMacroValueTable(props: IAppProps) {
           animationDuration=".5s"
         />
       </div>
-    );
-  }
+  )
   console.log("hcheck", macroData);
   const renderHeader = () => {
     return (
@@ -65,6 +65,7 @@ export function GloablMacroValueTable(props: IAppProps) {
               <InputText
                 type="search"
                 placeholder="Search"
+                value={globalFilter}
                 onInput={(e) => setGlobalFilter(e.currentTarget.value)}
                 className="w-96"
               />
@@ -72,13 +73,13 @@ export function GloablMacroValueTable(props: IAppProps) {
           </span>
 
           {/* Dropdown Filter */}
-          <Dropdown
+          {/* <Dropdown
             value={selectedPhase}
             options={phases}
             onChange={(e) => setSelectedPhase(e.value)}
             placeholder="Electrical"
             className="w-52"
-          />
+          /> */}
         </div>
       </div>
     );
@@ -114,7 +115,24 @@ export function GloablMacroValueTable(props: IAppProps) {
     }
     return null; // no buttons for parent rows
   };
-  console.log(macroData.length, "macroData");
+
+  const handleValueChange = (macroIndex: number, ruleIndex: number, newValue: string) => {
+  setMacroData((prev: any[]) =>
+    prev.map((macro, mIdx) =>
+      mIdx === macroIndex
+        ? {
+            ...macro,
+            rules: macro.rules.map((rule: any, rIdx: number) =>
+              rIdx === ruleIndex
+                ? { ...rule, rateOrValue: newValue }
+                : rule
+            ),
+          }
+        : macro
+    )
+  );
+};
+
 
   return (
     <div className="w-11/12 m-auto mt-5">
@@ -139,7 +157,7 @@ export function GloablMacroValueTable(props: IAppProps) {
       <div className="flex w-full flex-col gap-2 justify-between items-center mt-4 border-gray-200 rounded-2xl p-4 bg-white shadow-sm">
         <div className="w-full">{renderHeader()}</div>
         <div className="w-full space-y-2 mt-4">
-          {macroData.length > 0 &&
+          { isLoading? Loader() :macroData.length > 0 &&
             macroData.map((data: any, index:number) => (
               <Accordion activeIndex={index} key={index}>
                 <AccordionTab header={data?.name as any}>
@@ -164,7 +182,9 @@ export function GloablMacroValueTable(props: IAppProps) {
                           {/* {info.Unit} * */}
                           <span>
                             <InputText
-                              className="w-[4rem]"
+                              className="w-[6rem] text-center"
+                              readOnly={editedRowKey !== info.keyLabel}
+                              onChange={(e) => handleValueChange(index, idx, e.target.value)}
                               value={info.rateOrValue}
                             />
                           </span>
