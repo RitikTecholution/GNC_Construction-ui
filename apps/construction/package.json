@@ -4,6 +4,9 @@
   "private": true,
   "scripts": {
     "start": "pnpm exec webpack serve --config webpack.config.js",
+    "start:local": "cross-env ENV=local pnpm exec webpack serve --config webpack.config.js --mode=development",
+    "start:dev": "cross-env ENV=dev pnpm exec webpack serve --config webpack.config.js --mode=development",
+    "start:qa": "cross-env ENV=qa pnpm exec webpack serve --config webpack.config.js --mode=development",
     "build": "pnpm exec webpack --config webpack.config.js --mode=production",
     "build:dev": "pnpm exec webpack --config webpack.config.js --mode=development",
     "preview": "pnpm exec serve -s dist -p 3000"
