@@ -14,7 +14,7 @@ import { ProgressSpinner } from "primereact/progressspinner";
 import { BLANK_TEMPLATE } from "../../../utils/data/blank-estimation";
 import { useApi } from "./api";
 import { ProjectDetailsData } from "@libs/ui";
-import {  useDebouncedCallback } from "@libs/utils";
+import { replaceEmptyStringWithNull, useDebouncedCallback } from "@libs/utils";
 
 function ProjectCostEstimatorEdit() {
   const [estimation, setEstimation] = useState(BLANK_TEMPLATE);
@@ -76,6 +76,10 @@ function ProjectCostEstimatorEdit() {
 
   const onChangeCallback = () => {
     // TODO: onChange changes 
+    if(unlockSegments){
+      setPreConstructionEvaluatedData(estimation.preConstruction);
+      setConstructionEvaluatedData(estimation.construction);
+    }
   };
 
   useEffect(() => {
@@ -111,24 +115,33 @@ function ProjectCostEstimatorEdit() {
     const projectDetailsData = projectDetailsRef.current?.getFormData();
 
     if (projectDetailsData?.estimationNumber !== "") {
-      const data = {
-        estimationNumber: projectDetailsData.estimationNumber,
-        projectDetails: projectDetailsData,
-        preConstruction: preConstructionRef.current?.getAllData(),
-        construction: constructionRef.current?.getAllData(),
-        documentsProvided:
-          documentsProvidedSectionRef.current?.getAllData().documentsProvided,
-        constructionCostInclusions:
-          documentsProvidedSectionRef.current?.getAllData()
-            .constructionCostInclusions,
-        totals: {},
-        unlockSegments: unlockSegments,
-      };
-      updateMutation.mutate(data);
+      let data;
+    
+      if (!unlockSegments) {
+        // Minimal update before segments are unlocked
+        data = {
+          estimationNumber: projectDetailsData.estimationNumber,
+          projectDetails: projectDetailsData,
+        };
+      } else {
+        data = {
+          estimationNumber: projectDetailsData.estimationNumber,
+          projectDetails: projectDetailsData,
+          preConstruction: preConstructionRef.current?.getAllData(),
+          construction: constructionRef.current?.getAllData(),
+          documentsProvided:documentsProvidedSectionRef.current?.getAllData().documentsProvided,
+          constructionCostInclusions: documentsProvidedSectionRef.current?.getAllData().constructionCostInclusions,
+          totals: null,
+          unlockSegments: unlockSegments,
+        };
+      }
+    
+      console.log("update");
+      updateMutation.mutate(replaceEmptyStringWithNull(data));
     } else {
+      console.log("create");
       createMutation.mutate(projectDetailsRef.current?.getChangedValues());
     }
-
     // Call evaluation with full payload on submit as well
     // evaluationMethod(evaluationPayLoad as any);
   };
