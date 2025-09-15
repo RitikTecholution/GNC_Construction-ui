@@ -16,10 +16,15 @@ spec:
       labels:
         app: construction-app
     spec:
-      containers:
+      containers: 
       - name: construction-app
         image: {{IMAGE_TAG}}
-        ports:
+        env:
+        - name: VITE_CS_MODE_BASE_NAME
+          value: mode/GNC%20Mode
+        - name: VITE_ESTIMATION_SERVICE_BASE_URL
+          value: https://dev-pce.gcp.gnc-hq.com//api/pce
+        ports:  
         - containerPort: 8080
         resources:
           requests:
