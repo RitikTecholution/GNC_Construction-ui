@@ -1,10 +1,18 @@
-import React, { useRef, forwardRef, useImperativeHandle } from "react";
-import { CostingCard } from "@libs/ui";
+import React, {
+  useRef,
+  forwardRef,
+  useImperativeHandle,
+  useCallback,
+  useState,
+  useEffect,
+} from "react";
+import { CostingCard, ProjectDetailsData } from "@libs/ui";
 import {
   CONSTRUCTION_SECTION_DEFINITIONS,
   OVERHEAD_PROFIT_SECTION_DEFINITION,
 } from "../../../utils/data/construction";
 import { InputText } from "primereact/inputtext";
+import { ConstructionData, PreConstructionData } from "@libs/services";
 
 export type ConstructionRef = {
   getAllData: () => Record<string, any>;
@@ -12,10 +20,16 @@ export type ConstructionRef = {
 
 type ConstructionProps = {
   data: Record<string, any>;
+  onCheckboxToggle: (
+    sectionName: keyof ConstructionData,
+    fieldName: string,
+    value: { isChecked: boolean; value: number }
+  ) => void;
+  evaluatedData?: PreConstructionData | null;
 };
 
 const Construction = forwardRef<ConstructionRef, ConstructionProps>(
-  ({ data }, ref) => {
+  ({ data, onCheckboxToggle}, ref) => {
     const costingCardRefs = useRef<Record<string, React.RefObject<any>>>(
       Object.fromEntries(
         CONSTRUCTION_SECTION_DEFINITIONS.map((section) => [
@@ -59,29 +73,26 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
             ref={costingCardRefs.current[section.name]}
             definition={section}
             data={data[section.name]}
+            onCheckboxToggle={(fieldName, value) =>
+              onCheckboxToggle(section.name as keyof PreConstructionData, fieldName, value)
+            }
           />
         ))}
         <div className="w-full p-6">
-        {OVERHEAD_PROFIT_SECTION_DEFINITION.label && (
-          <div className="flex py-5">
-            <h2 className="text-2xl font-bold capitalize w-3/5 text-form-sub-heading-black">
-              {OVERHEAD_PROFIT_SECTION_DEFINITION.label}
-            </h2>
-            <InputText
-              disabled
-              id={OVERHEAD_PROFIT_SECTION_DEFINITION.name}
-              className="w-2/5 px-3 py-2 border border-gray-300 rounded-md bg-white text-disabled-input-text"
-              value={
-                data.overheadAndProfit 
-              }
-            />
-          </div>
-        )}
+          {OVERHEAD_PROFIT_SECTION_DEFINITION.label && (
+            <div className="flex py-5">
+              <h2 className="text-2xl font-bold capitalize w-3/5 text-form-sub-heading-black">
+                {OVERHEAD_PROFIT_SECTION_DEFINITION.label}
+              </h2>
+              <InputText
+                disabled
+                id={OVERHEAD_PROFIT_SECTION_DEFINITION.name}
+                className="w-2/5 px-3 py-2 border border-gray-300 rounded-md bg-white text-disabled-input-text"
+                value={data.overheadAndProfit}
+              />
+            </div>
+          )}
         </div>
-        
-
-        {/* Optional internal test button */}
-        {/* <button onClick={() => console.log(getAllData())}>Get All Form Data</button> */}
       </div>
     );
   }

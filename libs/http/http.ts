@@ -1,5 +1,4 @@
 import axios, { AxiosInstance, AxiosResponse } from "axios";
-import toast from "react-hot-toast";
 
 interface ApiWrapperConfig {
   baseURL: string;
@@ -34,32 +33,19 @@ export class ApiWrapper<T> {
   }
 
   // Create a new resource
-  async create(data: Partial<T>): Promise<ApiResponse<any>> {
-    const response: AxiosResponse<ApiResponse<any>> =
-      await this.axiosInstance.post(`/${this.resource}`, data);
+  async create(
+    data: Partial<T>
+  ): Promise<ApiResponse<any>> {
+    const response: AxiosResponse<ApiResponse<any>> = await this.axiosInstance.post(`/${this.resource}`, data);
     return response.data;
   }
 
   // Update a resource by id
   async update(data: Partial<T>): Promise<ApiResponse<T>> {
-  // Show loading toast
-  const toastId = toast.loading("Updating estimation...");
-
-  try {
-    const response: AxiosResponse<ApiResponse<T>> =
-      await this.axiosInstance.patch(`/${this.resource}`, data);
-
-    // Update toast on success
-    toast.success("Estimation updated successfully!", { id: toastId });
+    const response = await this.axiosInstance.patch(`/${this.resource}`, data);
 
     return response.data;
-  } catch (error) {
-    // Update toast on error
-    toast.error("Failed to update estimation", { id: toastId });
-    throw error;
   }
-}
-
 
   // Find a resource by id
   async find(id: string | number): Promise<ApiResponse<T>> {
@@ -78,5 +64,20 @@ export class ApiWrapper<T> {
   // Delete a resource by id
   async delete(id: string | number): Promise<void> {
     await this.axiosInstance.delete(`/${this.resource}/${id}`);
+  }
+
+  // Download pdf file (e.g., PDF)
+  async getFile(endpoint: string): Promise<Blob> {
+    const response = await this.axiosInstance.get(
+      `/${this.resource}/${endpoint}`,
+      {
+        responseType: "blob",
+        headers: {
+          Accept: "application/pdf",
+        },
+      }
+    );
+
+    return response.data; // This is the Blob
   }
 }

@@ -19,10 +19,11 @@ export type ProjectDetailsRef = {
 type ProjectDetailsProps = {
   data: ProjectDetailsData;
   dropdownsData: any;
+  onChangeCallback:any;
 };
 
 const ProjectDetails = forwardRef<ProjectDetailsRef, ProjectDetailsProps>(
-  ({ data, dropdownsData }, ref) => {
+  ({ data, dropdownsData, onChangeCallback }, ref) => {
     const formRef = useRef<any>(null);
     useImperativeHandle(ref, () => ({
       getFormData: () => formRef.current?.getFormData() ?? null,
@@ -48,9 +49,7 @@ const ProjectDetails = forwardRef<ProjectDetailsRef, ProjectDetailsProps>(
           data={data}
           dropdownsData={dropdownsData}
           fields={formFields}
-          onSubmit={(formData) => {
-            console.log("Form submitted:", formData);
-          }}
+          onChangeCallback={onChangeCallback}
         />
       </div>
     );

@@ -2,15 +2,18 @@ import React from "react";
 import { CommonButton } from "@libs/ui";
 import { useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
+import { useApi } from "../project-cost-estimator/edit/api";
+import { estimationService } from "../../service.instances";
+import { Tooltip } from 'primereact/tooltip';
 
 const Navbar = ({
   data,
   onSave,
-  dirtyData
+  dirtyData,
 }: {
   data: any;
   onSave: any;
-  dirtyData:any;
+  dirtyData: any;
 }) => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -32,8 +35,27 @@ const Navbar = ({
   const createdAt = id ? data.data.createdAt : new Date().toISOString();
   const updatedAt = id ? data.data.updatedAt : new Date().toISOString();
 
-  const downloadPdf = () => {
-    console.log("pdf");
+
+  const downloadPdf = async () => {
+    if (!id) {
+      console.error("Estimation ID is missing.");
+      return;
+    }
+    try {
+      const blob = await estimationService.downloadPdf(id);
+      const url = window.URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `estimation-${id}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Failed to download PDF", err);
+    }
   };
 
   const showErrorOnrefreshPage = () => {
@@ -45,17 +67,31 @@ const Navbar = ({
       {/* Left Side - Title and Dates */}
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2 border-border-gray">
-        <CommonButton onClick={()=> navigate('/recent-estimations')} className="hover:cursor-pointer" icon="pi pi-chevron-left"  />
+          <CommonButton
+            onClick={() => navigate("/recent-estimations")}
+            className="hover:cursor-pointer"
+            icon="pi pi-chevron-left"
+          />
           {/* <CommonButton icon="pi pi-chevron-right" /> */}
         </div>
 
         <div>
           <h2 className="text-lg font-semibold text-gray-800">
-            { data && data.data && data.data.projectDetails.siteName || "New Estimation"} 
+            {(data && data.data && data.data.projectDetails.siteName) ||
+              "New Estimation"}
           </h2>
           <p className="text-sm text-gray-500">
-            {formatDateString(createdAt)} &bull;{" "}
-            {data?.data?.updatedAt ? <i>Updated: {formatDateString(updatedAt)}</i> : null}
+            <span
+              data-pr-tooltip="Created At"
+              data-pr-position="bottom"
+              className="inline-block"
+            >
+              {formatDateString(createdAt)}
+            </span>{" "}
+            &bull;{" "}
+            {data?.data?.updatedAt ? (
+              <i>Updated: {formatDateString(updatedAt)}</i>
+            ) : null}
           </p>
         </div>
       </div>
@@ -85,10 +121,18 @@ const Navbar = ({
 
         <div className="h-6 border-l mx-2" />
 
-        <CommonButton className="hover:cursor-pointer" onClick={() => navigate('/macroTable')} icon="pi pi-external-link" />
+        <CommonButton
+          className="hover:cursor-pointer"
+          onClick={() => navigate("/macroTable")}
+          icon="pi pi-external-link"
+        />
       </div>
+      {/* Tooltip Component */}
+      <Tooltip target="[data-pr-tooltip]" position="bottom" />
     </div>
   );
 };
 
 export default Navbar;
+<Tooltip target="[data-pr-tooltip]" />
+
