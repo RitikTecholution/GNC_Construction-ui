@@ -63,14 +63,14 @@ export interface ProjectDetailsData {
 
 type DynamicFormProps = {
   fields: FormFieldConfig[];
-  onSubmit: (values: Record<string, string>) => void;
   submitButtonText?: string;
   data: ProjectDetailsData | any;
   dropdownsData: any;
+  onChangeCallback:any;
 };
 
 export const DynamicForm = forwardRef(function DynamicForm(
-  { fields, data, onSubmit, submitButtonText = "Submit", dropdownsData }: DynamicFormProps,
+  { fields, data, submitButtonText = "Submit", dropdownsData, onChangeCallback }: DynamicFormProps,
   ref
 ) {
   const [dirtyFields, setDirtyFields] = useState<Set<string>>(new Set());
@@ -197,6 +197,9 @@ export const DynamicForm = forwardRef(function DynamicForm(
                           form.setFieldValue("country", selectedOption.countryName);
                         }
                       }
+                      
+                      onChangeCallback()
+                      
                     }}
                     options={
                       field.options?.map((opt) =>

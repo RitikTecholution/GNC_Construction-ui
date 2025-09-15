@@ -2,8 +2,9 @@ import React, {
   useRef,
   forwardRef,
   useImperativeHandle,
+  useEffect,
 } from "react";
-import { CostingCard } from "@libs/ui";
+import { CostingCard, ProjectDetailsData } from "@libs/ui";
 import { PRECONSTRUCTION_SECTION_DEFINITIONS } from "../../../utils/data/pre-construction";
 import { PreConstructionData } from "@libs/services";
 
@@ -13,10 +14,17 @@ export type PreConstructionRef = {
 
 type PreConstructionProps = {
   data: PreConstructionData;
+  onCheckboxToggle: (
+    sectionName: keyof PreConstructionData,
+    fieldName: string,
+    value: { isChecked: boolean; value: number }
+  ) => void;
+  evaluatedData?: PreConstructionData | null;
 };
 
+
 const PreConstruction = forwardRef<PreConstructionRef, PreConstructionProps>(
-  ({ data }, ref) => {
+  ({ data, onCheckboxToggle}, ref) => {
     // Store refs for each section
     const costingCardRefs = useRef<Record<string, React.RefObject<any>>>(
       Object.fromEntries(
@@ -46,10 +54,11 @@ const PreConstruction = forwardRef<PreConstructionRef, PreConstructionProps>(
       return allData;
     };
 
-    // Expose methods to parent via ref
+    // Expose ref to parent
     useImperativeHandle(ref, () => ({
       getAllData,
     }));
+
 
     return (
       <div>
@@ -63,11 +72,11 @@ const PreConstruction = forwardRef<PreConstructionRef, PreConstructionProps>(
             ref={costingCardRefs.current[section.name]}
             definition={section}
             data={data[section.name as keyof PreConstructionData]}
+            onCheckboxToggle={(fieldName, value) =>
+              onCheckboxToggle(section.name as keyof PreConstructionData, fieldName, value)
+            }
           />
         ))}
-
-        {/* Optional test button inside component */}
-        {/* <button onClick={() => console.log(getAllData())}>Get All Form Data</button> */}
       </div>
     );
   }

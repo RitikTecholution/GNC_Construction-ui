@@ -5,17 +5,25 @@ import Navbar from "../../common/navbar";
 import PreConstruction, { PreConstructionRef } from "./pre-construction";
 import ProjectDetails, { ProjectDetailsRef } from "./project-details";
 import TotalCostEstimation from "./total-cost-estimation";
-import { Estimation } from "@libs/services";
+import {
+  ConstructionData,
+  Estimation,
+  PreConstructionData,
+} from "@libs/services";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { BLANK_TEMPLATE } from "../../../utils/data/blank-estimation";
-import { useApi, useUpdateEstimation } from "./api";
+import { useApi } from "./api";
+import { ProjectDetailsData } from "@libs/ui";
+import { replaceEmptyStringWithNull, useDebouncedCallback } from "@libs/utils";
 
 function ProjectCostEstimatorEdit() {
   const [estimation, setEstimation] = useState(BLANK_TEMPLATE);
   const [unlockSegments, setUnlockSegments] = useState(false);
-  const { data, mutation, isLoading, dropdownsData, isDropdownLoading } =
-    useApi();
-    const { mutate: updateEstimation } = useUpdateEstimation();
+  
+  const [evaluatedPreConstructionData, setPreConstructionEvaluatedData] =
+    useState<PreConstructionData>({} as PreConstructionData);
+  const [evaluatedConstructionData, setConstructionEvaluatedData] =
+    useState<any>({});
 
   // refs for all components
   const projectDetailsRef = useRef<ProjectDetailsRef>(null);
@@ -23,34 +31,106 @@ function ProjectCostEstimatorEdit() {
   const constructionRef = useRef<ConstructionRef>(null);
   const documentsProvidedSectionRef = useRef<DocumentsProvidedRef>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    const projectDetailsData = projectDetailsRef.current?.getFormData();
-    console.log("projectDetailsRef", projectDetailsRef.current?.getFormData());
-    console.log("preconstructionRef", preConstructionRef.current?.getAllData());
-    console.log("constructionRef", constructionRef.current?.getAllData());
-    console.log(
-      "documentsProvidedSectionRef",
-      documentsProvidedSectionRef.current?.getAllData()
-    );
+  const resetConstrutionAndPreConstructionData = () => {
+    setPreConstructionEvaluatedData({} as PreConstructionData);
+    setConstructionEvaluatedData({} as ConstructionData);
+  };
 
+  const {
+    data,
+    createMutation,
+    evaluateMutation,
+    updateMutation,
+    isLoading,
+    dropdownsData,
+  } = useApi(setEstimation, resetConstrutionAndPreConstructionData);
+
+  const handleCheckBoxDataChange = (
+    section: "preConstruction" | "construction",
+    sectionName: keyof PreConstructionData | keyof ConstructionData,
+    fieldName: string,
+    value: { isChecked: boolean; value: number }
+  ) => {
+    if (section === "construction") {
+      setConstructionEvaluatedData((prev: any) => {
+        return {
+          ...prev,
+          [sectionName]: {
+            ...(prev[sectionName] || {}),
+            [fieldName]: value,
+          },
+        };
+      });
+    } else if (section === "preConstruction") {
+      setPreConstructionEvaluatedData((prev: any) => {
+        return {
+          ...prev,
+          [sectionName]: {
+            ...(prev[sectionName as keyof PreConstructionData] || {}),
+            [fieldName]: value,
+          },
+        };
+      });
+    }
+  };
+
+  const onChangeCallback = () => {
+    // TODO: onChange changes 
+  };
+
+  useEffect(() => {
+    if (
+      Object.keys(evaluatedPreConstructionData).length ||
+      Object.keys(evaluatedConstructionData).length
+    ) {
+      debouncedMutate();
+    }
+  }, [evaluatedPreConstructionData, evaluatedConstructionData]);
+
+  const [debouncedMutate] = useDebouncedCallback(() => {
+    const projectDetailsData = projectDetailsRef.current?.getFormData();
+    const payload: any = {
+      projectDetails: projectDetailsData,
+    };
+
+    // Only include if not empty
+    if (Object.keys(evaluatedPreConstructionData || {}).length > 0) {
+      payload.preConstruction = evaluatedPreConstructionData;
+    }
+
+    if (Object.keys(evaluatedConstructionData || {}).length > 0) {
+      payload.construction = evaluatedConstructionData;
+    }
+
+    evaluateMutation.mutate(payload);
+  }, 2000);
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (projectDetailsData.estimationNumber !== "") {
+
+    const projectDetailsData = projectDetailsRef.current?.getFormData();
+
+    if (projectDetailsData?.estimationNumber !== "") {
       const data = {
-        estimationNumber: projectDetailsRef.current?.getFormData().estimationNumber,
-        projectDetails: projectDetailsRef.current?.getFormData(),
+        estimationNumber: projectDetailsData.estimationNumber,
+        projectDetails: projectDetailsData,
         preConstruction: preConstructionRef.current?.getAllData(),
         construction: constructionRef.current?.getAllData(),
-        documentsProvided: documentsProvidedSectionRef.current?.getAllData().documentsProvided,
-        constructionCostInclusions: documentsProvidedSectionRef.current?.getAllData().constructionCostInclusions,
+        documentsProvided:
+          documentsProvidedSectionRef.current?.getAllData().documentsProvided,
+        constructionCostInclusions:
+          documentsProvidedSectionRef.current?.getAllData()
+            .constructionCostInclusions,
         totals: {},
         unlockSegments: unlockSegments,
       };
-      updateEstimation(data);
+      updateMutation.mutate(data);
     } else {
-      mutation.mutate(projectDetailsRef.current?.getChangedValues());
+      createMutation.mutate(projectDetailsRef.current?.getChangedValues());
     }
-    // mutation.mutate(projectDetailsRef.current?.getFormData()); // pass your payload here
-    // mutation.mutate(projectDetailsRef.current?.getChangedValues()); // pass your payload here
+
+    // Call evaluation with full payload on submit as well
+    // evaluationMethod(evaluationPayLoad as any);
   };
 
   useEffect(() => {
@@ -85,6 +165,7 @@ function ProjectCostEstimatorEdit() {
             ref={projectDetailsRef}
             data={estimation.projectDetails}
             dropdownsData={dropdownsData?.data}
+            onChangeCallback={onChangeCallback}
           />
 
           <div
@@ -97,6 +178,14 @@ function ProjectCostEstimatorEdit() {
                 <PreConstruction
                   data={estimation.preConstruction}
                   ref={preConstructionRef}
+                  onCheckboxToggle={(section, field, value: any) =>
+                    handleCheckBoxDataChange(
+                      "preConstruction",
+                      section,
+                      field,
+                      value
+                    )
+                  }
                 />
               </div>
               <div className="bg-green-50 rounded-lg">
@@ -111,6 +200,14 @@ function ProjectCostEstimatorEdit() {
               <Construction
                 data={estimation.construction}
                 ref={constructionRef}
+                onCheckboxToggle={(section, field, value: any) =>
+                  handleCheckBoxDataChange(
+                    "construction",
+                    section,
+                    field,
+                    value
+                  )
+                }
               />
             </div>
           </div>
