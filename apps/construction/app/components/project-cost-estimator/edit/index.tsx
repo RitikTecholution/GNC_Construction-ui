@@ -14,7 +14,7 @@ import { ProgressSpinner } from "primereact/progressspinner";
 import { BLANK_TEMPLATE } from "../../../utils/data/blank-estimation";
 import { useApi } from "./api";
 import { ProjectDetailsData } from "@libs/ui";
-import { replaceEmptyStringWithNull, useDebouncedCallback } from "@libs/utils";
+import {  useDebouncedCallback } from "@libs/utils";
 
 function ProjectCostEstimatorEdit() {
   const [estimation, setEstimation] = useState(BLANK_TEMPLATE);
