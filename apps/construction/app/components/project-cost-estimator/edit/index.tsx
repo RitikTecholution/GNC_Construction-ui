@@ -15,8 +15,12 @@ import { BLANK_TEMPLATE } from "../../../utils/data/blank-estimation";
 import { useApi } from "./api";
 import { ProjectDetailsData } from "@libs/ui";
 import { replaceEmptyStringWithNull, useDebouncedCallback } from "@libs/utils";
+import { BreadCrumb } from 'primereact/breadcrumb';
+import { useParams, useNavigate } from "react-router-dom";
+
 
 function ProjectCostEstimatorEdit() {
+  const navigate = useNavigate();
   const [estimation, setEstimation] = useState(BLANK_TEMPLATE);
   const [unlockSegments, setUnlockSegments] = useState(false);
   
@@ -89,6 +93,24 @@ function ProjectCostEstimatorEdit() {
     }
   };
 
+  const params = new URLSearchParams(window.location.search);
+  const search = params.get("search") || "";
+  const searchField = params.get("searchField") || "";
+  const page = parseInt(params.get("page") || "0", 10);
+  const queryString = `?search=${encodeURIComponent(search)}&searchField=${encodeURIComponent(searchField)}&page=${page}`;
+
+  // Build breadcrumb items
+  const recentEstimations = {
+    label: "Recent Estimations",
+    command: () => navigate(`/recent-estimations${queryString}`)
+  };
+
+  const siteName = [
+    {
+      label: data?.data?.projectDetails?.siteName || "New Estimation",
+    },
+  ];
+
   useEffect(() => {
     if (
       Object.keys(evaluatedPreConstructionData).length ||
@@ -138,7 +160,7 @@ function ProjectCostEstimatorEdit() {
           construction: constructionRef.current?.getAllData(),
           documentsProvided:documentsProvidedSectionRef.current?.getAllData().documentsProvided,
           constructionCostInclusions: documentsProvidedSectionRef.current?.getAllData().constructionCostInclusions,
-          totals: null,
+          totals: estimation.totals,
           unlockSegments: unlockSegments,
         };
       }
@@ -208,6 +230,9 @@ function ProjectCostEstimatorEdit() {
               onSave={handleSubmit}
               dirtyData={projectDetailsRef.current?.getChangedValues()}
             />
+          </div>
+          <div className="mb-0">
+            <BreadCrumb model={siteName} home={recentEstimations} style={{ border: "none", boxShadow: "none" }} className="border-none shadow-none p-0"/>
           </div>
 
           <ProjectDetails

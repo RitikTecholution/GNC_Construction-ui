@@ -1,10 +1,10 @@
-import React from "react";
+
+import React, { useEffect } from "react";
 import { CommonButton } from "@libs/ui";
-import { useParams } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
-import { useApi } from "../project-cost-estimator/edit/api";
+import { useParams, useNavigate } from "react-router-dom";
 import { estimationService } from "../../service.instances";
-import { Tooltip } from 'primereact/tooltip';
+import { Tooltip } from "primereact/tooltip";
+import { BreadCrumb } from 'primereact/breadcrumb';
 
 const Navbar = ({
   data,
@@ -18,10 +18,20 @@ const Navbar = ({
   const { id } = useParams();
   const navigate = useNavigate();
 
-  // Format date function
+  const numericId = parseInt(id ?? "", 10) || 0;
+
+  //  Automatically redirect to /edit/1 if data is undefined and current ID is not 1
+  useEffect(() => {
+    const isEditRoute = !isNaN(Number(id)); // if id is a number, it's an /edit/:id route
+    if (isEditRoute && data === undefined && id !== "1") {
+      navigate("/edit/1", { replace: true });
+    }
+  }, [data, id, navigate]);
+  
+
   const formatDateString = (dateString: string): string => {
     if (!dateString || dateString.startsWith("0001-01-01")) {
-      return ""; // or "Not available"
+      return "";
     }
 
     const date = new Date(dateString);
@@ -31,27 +41,23 @@ const Navbar = ({
       day: "numeric",
     });
   };
-  // Use system date if no ID is present
-  const createdAt = id ? data.data.createdAt : new Date().toISOString();
-  const updatedAt = id ? data.data.updatedAt : new Date().toISOString();
 
+   // Use system date if no ID is present
+   const createdAt = id ? data.data.createdAt : new Date().toISOString();
+   const updatedAt = id ? data.data.updatedAt : new Date().toISOString();
 
   const downloadPdf = async () => {
-    if (!id) {
-      console.error("Estimation ID is missing.");
-      return;
-    }
+    if (!id) return;
+
     try {
       const blob = await estimationService.downloadPdf(id);
       const url = window.URL.createObjectURL(blob);
-
       const link = document.createElement("a");
       link.href = url;
       link.download = `estimation-${id}.pdf`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error("Failed to download PDF", err);
@@ -60,25 +66,49 @@ const Navbar = ({
 
   const showErrorOnrefreshPage = () => {
     console.log("show error on page refresh");
+  }; 
+
+  const params = new URLSearchParams(window.location.search);
+  const search = params.get("search") || "";
+  const searchField = params.get("searchField") || "";
+  const page = parseInt(params.get("page") || "0", 10);
+
+  const goToNext = () => {
+    if (!id) {
+      // You're on /create — don't do anything
+      return;
+    }
+  
+    const numericId = parseInt(id, 10);
+    if (data !== undefined) {
+      navigate(`/edit/${numericId + 1}?search=${search}&searchField=${searchField}&page=${page}`);
+    } else {
+      navigate("/edit/1");
+    }
+  };
+
+  const goToPrevious = () => {
+    if (numericId > 1) {
+      navigate(`/edit/${numericId - 1}?search=${search}&searchField=${searchField}&page=${page}`);
+
+    }
   };
 
   return (
     <div className="flex items-center justify-between px-6 py-4 border-gray-500 shadow-sm bg-white">
-      {/* Left Side - Title and Dates */}
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2 border-border-gray">
           <CommonButton
-            onClick={() => navigate("/recent-estimations")}
-            className="hover:cursor-pointer"
             icon="pi pi-chevron-left"
+            onClick={goToPrevious}
+            disabled={numericId <= 1}
           />
-          {/* <CommonButton icon="pi pi-chevron-right" /> */}
+          <CommonButton icon="pi pi-chevron-right" onClick={goToNext} disabled={!id}/>
         </div>
 
         <div>
           <h2 className="text-lg font-semibold text-gray-800">
-            {(data && data.data && data.data.projectDetails.siteName) ||
-              "New Estimation"}
+            {data?.data?.projectDetails?.siteName || "New Estimation"}
           </h2>
           <p className="text-sm text-gray-500">
             <span
@@ -134,5 +164,5 @@ const Navbar = ({
 };
 
 export default Navbar;
-<Tooltip target="[data-pr-tooltip]" />
+
 
