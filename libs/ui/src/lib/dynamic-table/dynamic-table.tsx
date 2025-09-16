@@ -79,7 +79,7 @@ export function TableWrapper<TData extends Record<string, any>>({
       pageIndex: params.get("page") ? parseInt(params.get("page") || "0", 10) : 0,
       pageSize: defaultPageSize,
     },
-    searchField: params.get("searchField") ||  "Site Name", // Initially no search field selected
+    searchField: params.get("searchField") ||  "Site Name",
   });
 
   // Notify parent on table state change
