@@ -16,6 +16,7 @@ import { ConstructionData, PreConstructionData } from "@libs/services";
 
 export type ConstructionRef = {
   getAllData: () => Record<string, any>;
+  getConstrcutionSubSectionTotal: any
 };
 
 type ConstructionProps = {
@@ -57,8 +58,20 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
       return allData;
     };
 
+    const getConstrcutionSubSectionTotal = () => {
+      return CONSTRUCTION_SECTION_DEFINITIONS.reduce((total, section) => {
+        const ref = costingCardRefs.current[section.name];
+        if (ref?.current?.getSubSectionTotal) {
+          const sectionTotal = ref.current.getSubSectionTotal();
+          return total + (typeof sectionTotal === "number" ? sectionTotal : 0);
+        }
+        return total;
+      }, 0);
+    };
+
     useImperativeHandle(ref, () => ({
       getAllData,
+      getConstrcutionSubSectionTotal
     }));
 
     return (

@@ -31,6 +31,13 @@ function ProjectCostEstimatorEdit() {
   const constructionRef = useRef<ConstructionRef>(null);
   const documentsProvidedSectionRef = useRef<DocumentsProvidedRef>(null);
 
+  // for totals
+  const [computedTotals, setComputedTotals] = useState({
+    preConstructionTotal: 0,
+    constructionTotal: 0,
+    grandTotal: 0,
+  });
+
   const resetConstrutionAndPreConstructionData = () => {
     setPreConstructionEvaluatedData({} as PreConstructionData);
     setConstructionEvaluatedData({} as ConstructionData);
@@ -107,7 +114,7 @@ function ProjectCostEstimatorEdit() {
     }
 
     evaluateMutation.mutate(payload);
-  }, 2000);
+  }, 10);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -152,6 +159,35 @@ function ProjectCostEstimatorEdit() {
       setUnlockSegments(data.data.unlockSegments);
     }
   }, [data]);
+
+  // code for total calucluations
+  const calculateTotals = () => {
+    const preTotal = preConstructionRef.current?.getPreConstrcutionSubSectionTotal?.() ?? 0;
+    const constructionTotal = constructionRef.current?.getConstrcutionSubSectionTotal?.() ?? 0;
+  
+    const existingTotals = estimation.totals || {};
+  
+    const preTotalNum = typeof preTotal === "string" ? parseFloat(preTotal) : preTotal;
+    const constructionTotalNum = typeof constructionTotal === "string"
+        ? parseFloat(constructionTotal)
+        : constructionTotal;
+  
+    const grandTotal = preTotalNum + constructionTotalNum;
+  
+    setComputedTotals({
+      ...existingTotals, // Spread first
+      preConstructionTotal: preTotalNum, // Override after
+      constructionTotal: constructionTotalNum,
+      grandTotal,
+    });
+  };
+  
+  useEffect(() => {
+    if (estimation && estimation.preConstruction && estimation.construction) {
+      calculateTotals();
+    }
+  }, [estimation]);
+
 
   return (
     <div>
@@ -225,7 +261,7 @@ function ProjectCostEstimatorEdit() {
             </div>
           </div>
 
-          <TotalCostEstimation data={estimation.totals} />
+          <TotalCostEstimation data={computedTotals} />
         </div>
       )}
     </div>
