@@ -160,7 +160,7 @@ function ProjectCostEstimatorEdit() {
           construction: constructionRef.current?.getAllData(),
           documentsProvided:documentsProvidedSectionRef.current?.getAllData().documentsProvided,
           constructionCostInclusions: documentsProvidedSectionRef.current?.getAllData().constructionCostInclusions,
-          totals: estimation.totals,
+          totals: computedTotals,
           unlockSegments: unlockSegments,
         };
       }
