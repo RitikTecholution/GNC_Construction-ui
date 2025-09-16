@@ -68,6 +68,11 @@ const Navbar = ({
     console.log("show error on page refresh");
   }; 
 
+  const params = new URLSearchParams(window.location.search);
+  const search = params.get("search") || "";
+  const searchField = params.get("searchField") || "";
+  const page = parseInt(params.get("page") || "0", 10);
+
   const goToNext = () => {
     if (!id) {
       // You're on /create — don't do anything
@@ -76,7 +81,7 @@ const Navbar = ({
   
     const numericId = parseInt(id, 10);
     if (data !== undefined) {
-      navigate(`/edit/${numericId + 1}`);
+      navigate(`/edit/${numericId + 1}?search=${search}&searchField=${searchField}&page=${page}`);
     } else {
       navigate("/edit/1");
     }
@@ -84,7 +89,8 @@ const Navbar = ({
 
   const goToPrevious = () => {
     if (numericId > 1) {
-      navigate(`/edit/${numericId - 1}`);
+      navigate(`/edit/${numericId - 1}?search=${search}&searchField=${searchField}&page=${page}`);
+
     }
   };
 

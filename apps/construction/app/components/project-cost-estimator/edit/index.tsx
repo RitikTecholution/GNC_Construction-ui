@@ -93,10 +93,16 @@ function ProjectCostEstimatorEdit() {
     }
   };
 
+  const params = new URLSearchParams(window.location.search);
+  const search = params.get("search") || "";
+  const searchField = params.get("searchField") || "";
+  const page = parseInt(params.get("page") || "0", 10);
+  const queryString = `?search=${encodeURIComponent(search)}&searchField=${encodeURIComponent(searchField)}&page=${page}`;
+
   // Build breadcrumb items
   const recentEstimations = {
     label: "Recent Estimations",
-    command: () => navigate("/recent-estimations"),
+    command: () => navigate(`/recent-estimations${queryString}`)
   };
 
   const siteName = [
@@ -154,7 +160,7 @@ function ProjectCostEstimatorEdit() {
           construction: constructionRef.current?.getAllData(),
           documentsProvided:documentsProvidedSectionRef.current?.getAllData().documentsProvided,
           constructionCostInclusions: documentsProvidedSectionRef.current?.getAllData().constructionCostInclusions,
-          totals: null,
+          totals: estimation.totals,
           unlockSegments: unlockSegments,
         };
       }
