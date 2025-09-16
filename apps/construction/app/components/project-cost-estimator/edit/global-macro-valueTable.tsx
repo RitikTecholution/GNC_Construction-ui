@@ -30,7 +30,8 @@ export function GloablMacroValueTable(props: IAppProps) {
   const [editedRowKey, setEditedRowKey] = useState<string | null>(null);
 
   const [globalFilter, setGlobalFilter] = useState("");
-  const [selectedPhase, setSelectedPhase] = useState(null);
+  const [selectedEditVariableValue, setSelectedEditVariableValue] =
+    useState("");
   const debounceSearch = useDebounce(globalFilter, 500);
   const { data, isLoading, error } = useDefaultValues(
     currentTab === "Pre-Construction" ? "PRECON" : "CON",
@@ -73,7 +74,6 @@ export function GloablMacroValueTable(props: IAppProps) {
       />
     </div>
   );
-  console.log("hcheck", macroData);
   const renderHeader = () => {
     return (
       <div className="flex justify-between items-center w-full bg-white">
@@ -106,35 +106,16 @@ export function GloablMacroValueTable(props: IAppProps) {
     );
   };
 
-  const actionTemplate = (rowData: any, { rowNode }: any) => {
-    // show only for leaf nodes (no children)
-    if (!rowData?.children) {
-      return (
-        <div className="flex gap-2">
-          {isEditActive ? (
-            <>
-              <Button
-                icon="pi pi-check"
-                className="p-button-sm p-button-success p-button-text"
-              />
-              <Button
-                onClick={() => setIsEditActive(false)}
-                icon="pi pi-times"
-                className="p-button-sm p-button-danger p-button-text"
-              />
-            </>
-          ) : (
-            <button
-              className="bg-transparent border-[1px] border-gray-400 py-1 px-4 text-black hover:bg-gray-200 rounded-lg"
-              onClick={() => setIsEditActive(true)}
-            >
-              Edit
-            </button>
-          )}
-        </div>
-      );
-    }
-    return null; // no buttons for parent rows
+  const handleMacroUpdate = (ruleId: string, rateOrValue:string) => {
+    const toastId = toast.loading("Updating value...");
+    updateMacroValue(ruleId, rateOrValue)
+      .then(() => {
+        toast.success("Value updated successfully", { id: toastId });
+        setEditedRowKey(null);
+      })
+      .catch(() => {
+        toast.error("Error updating value", { id: toastId });
+      });
   };
 
   const handleValueChange = (
@@ -209,7 +190,8 @@ export function GloablMacroValueTable(props: IAppProps) {
                                 : null}
                               <span>
                                 <InputText
-                                  className="w-[6rem] text-center"
+                                  type="number"
+                                  className="w-[8rem] text-center"
                                   readOnly={editedRowKey !== info.keyLabel}
                                   onChange={(e) =>
                                     handleValueChange(
@@ -226,27 +208,27 @@ export function GloablMacroValueTable(props: IAppProps) {
                               {editedRowKey === info.keyLabel ? (
                                 <div className="flex items-center gap-4">
                                   <i
-                                    onClick={() =>
-                                      updateMacroValue(
-                                        info.ruleId,
-                                        info.rateOrValue
-                                      ).then(() => {
-                                        toast.success("Value updated successfully");
-                                        setEditedRowKey(null);
-                                      })
-                                    }
+                                    onClick={() => handleMacroUpdate(info.ruleId, info.rateOrValue)}
                                     className="pi pi-check border-1 rounded-md border-gray-300 p-2"
                                     style={{ color: "green" }}
                                   ></i>
                                   <i
-                                    onClick={() => setEditedRowKey(null)}
+                                    onClick={() => {
+                                      setEditedRowKey(null)
+                                      handleValueChange(index, idx, selectedEditVariableValue);
+                                    }}
                                     className="pi pi-times border-1 rounded-md border-gray-300 p-2"
                                     style={{ color: "red" }}
                                   ></i>
                                 </div>
                               ) : (
                                 <span
-                                  onClick={() => setEditedRowKey(info.keyLabel)}
+                                  onClick={() => {
+                                    setEditedRowKey(info.keyLabel);
+                                    setSelectedEditVariableValue(
+                                      info.rateOrValue
+                                    );
+                                  }}
                                   className="w-14 bg-blue-300 text-black h-8 font-semibold rounded-md flex justify-center items-center"
                                 >
                                   Edit
