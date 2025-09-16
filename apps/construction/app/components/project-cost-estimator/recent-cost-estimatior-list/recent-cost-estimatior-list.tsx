@@ -25,14 +25,17 @@ const columns: ColumnDef<EstimationListItem>[] = [
 
 export default function EstimationsPage() {
   const navigate = useNavigate();
-
+  const params = new URLSearchParams(window.location.search);
+  const search = params.get("search") || "";
+  const searchField = params.get("searchField") || "";
+  const page = parseInt(params.get("page") || "0", 10);
   const actions = [
     {
       label: "View",
       className:
-        "text-black bg-transparent px-2 py-2 border-gray-900 rounded-lg shadow-sm cursor-pointer hover:text-white dark:hover:bg-blue-400",
+        "text-black bg-transparent px-2 py-2 border-gray-900 rounded-lg shadow-sm cursor-pointer hover:text-white hover:bg-blue-400",
       onClick: (row: EstimationListItem) => {
-        navigate(`/edit/${row.estimationNumber}`);
+        navigate(`/edit/${row.estimationNumber}?search=${search}&searchField=${searchField}&page=${page}`);
       },
     },
   ];
