@@ -117,6 +117,18 @@ export const CostingCard = forwardRef(function CostingCard(
 
       return transformed;
     },
+    getSubSectionTotal: () => {
+      const total = form.state.values.fields.reduce((sum, field) => {
+        if (!field?.isChecked) return sum;
+  
+        const cleanedValue = String(field.value).replace(/[^0-9.]/g, "");
+        const numericValue = parseFloat(cleanedValue);
+  
+        return sum + (isNaN(numericValue) ? 0 : numericValue);
+      }, 0);
+  
+      return total;
+    }
   }));
 
   return (

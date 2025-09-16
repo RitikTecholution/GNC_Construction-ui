@@ -66,11 +66,17 @@ type DynamicFormProps = {
   submitButtonText?: string;
   data: ProjectDetailsData | any;
   dropdownsData: any;
-  onChangeCallback:any;
+  onChangeCallback: any;
 };
 
 export const DynamicForm = forwardRef(function DynamicForm(
-  { fields, data, submitButtonText = "Submit", dropdownsData, onChangeCallback }: DynamicFormProps,
+  {
+    fields,
+    data,
+    submitButtonText = "Submit",
+    dropdownsData,
+    onChangeCallback,
+  }: DynamicFormProps,
   ref
 ) {
   const [dirtyFields, setDirtyFields] = useState<Set<string>>(new Set());
@@ -78,15 +84,18 @@ export const DynamicForm = forwardRef(function DynamicForm(
   const form = useForm({
     defaultValues: fields.reduce((acc, field) => {
       const fieldValue = data?.[field.name] ?? "";
-    
+
       // Special handling for project managers
-      if (field.name === "projectManagerFullName" && dropdownsData?.projectManagers) {
+      if (
+        field.name === "projectManagerFullName" &&
+        dropdownsData?.projectManagers
+      ) {
         const matched = dropdownsData.projectManagers.find(
           (pm: any) => pm.fullName === fieldValue
         );
         acc[field.name] = matched?.initials ?? fieldValue;
       }
-    
+
       // Generic select handling
       else if (field.type === "select" && Array.isArray(field.options)) {
         const matchedOption = field.options.find((opt) =>
@@ -94,20 +103,19 @@ export const DynamicForm = forwardRef(function DynamicForm(
             ? opt === fieldValue
             : opt.code === fieldValue || opt.name === fieldValue
         );
-        acc[field.name] = typeof matchedOption === "string"
-          ? matchedOption
-          : matchedOption?.code ?? fieldValue;
+        acc[field.name] =
+          typeof matchedOption === "string"
+            ? matchedOption
+            : matchedOption?.code ?? fieldValue;
       }
-    
+
       // Non-select fields
       else {
         acc[field.name] = fieldValue;
       }
-    
+
       return acc;
-    }, {} as Record<string, string>)
-    
-    
+    }, {} as Record<string, string>),
   });
 
   // Expose functions to parent via ref
@@ -121,19 +129,15 @@ export const DynamicForm = forwardRef(function DynamicForm(
     getChangedValues: () => {
       const values = form.state.values;
       const changed: Record<string, string> = {};
-    
+
       Object.entries(values).forEach(([key, value]) => {
-        if (
-          value !== undefined &&
-          value !== null &&
-          value !== ""
-        ) {
+        if (value !== undefined && value !== null && value !== "") {
           changed[key] = value;
         }
       });
-    
+
       return changed;
-    }
+    },
   }));
 
   return (
@@ -152,6 +156,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
           const fieldHeight = field.rowSpan === 2 ? "h-16" : "h-12";
           const fieldDisabled = !!field.disabled;
           const marginBottom = field.marginBottom === 2 ? "mb-2" : "";
+          const isNumberField = (field: FormFieldConfig) => field.type === "number";
 
           return (
             <form.Field
@@ -176,66 +181,87 @@ export const DynamicForm = forwardRef(function DynamicForm(
 
                   {field.type === "select" ? (
                     <Dropdown
-                    id={field.name}
-                    value={fieldState.state.value}
-                    onChange={(e) => {
-                      const selectedValue = e.value;
-                      fieldState.handleChange(selectedValue);
-                      setDirtyFields((prev) => {
-                        const updated = new Set(prev);
-                        updated.add(field.name);
-                        return updated;
-                      });
-                  
-                      // Auto-populate country if state is selected
-                      if (field.name === "stateCode") {
-                        const selectedOption = field.options?.find(
-                          (opt) => typeof opt !== "string" && opt.code === selectedValue
-                        ) as SelectOption;
-                  
-                        if (selectedOption?.countryName) {
-                          form.setFieldValue("country", selectedOption.countryName);
-                        }
-                      }
-                      
-                      onChangeCallback()
-                      
-                    }}
-                    options={
-                      field.options?.map((opt) =>
-                        typeof opt === "string"
-                          ? { label: opt, value: opt }
-                          : {
-                              label: opt.name,
-                              value: opt.code,
-                              countryName: (opt as any).countryName, // For auto-fill
-                            }
-                      ) || []
-                    }
-                    virtualScrollerOptions={{ itemSize: 56 }} 
-                    className={
-                      "flex items-center w-full text-sm py-2 px-3 " + fieldHeight
-                    }
-                    disabled={fieldDisabled}
-                  />
-                  
-                  ) : (
-                    <InputText
-                      disabled={fieldDisabled}
                       id={field.name}
-                      className={
-                        "p-inputtext-sm w-full bg-white border border-gray-300 rounded-md px-3 py-2 " +
-                        fieldHeight
-                      }
                       value={fieldState.state.value}
                       onChange={(e) => {
-                        fieldState.handleChange(e.target.value);
+                        const selectedValue = e.value;
+                        fieldState.handleChange(selectedValue);
                         setDirtyFields((prev) => {
                           const updated = new Set(prev);
                           updated.add(field.name);
                           return updated;
                         });
+
+                        // Auto-populate country if state is selected
+                        if (field.name === "stateCode") {
+                          const selectedOption = field.options?.find(
+                            (opt) =>
+                              typeof opt !== "string" &&
+                              opt.code === selectedValue
+                          ) as SelectOption;
+
+                          if (selectedOption?.countryName) {
+                            form.setFieldValue(
+                              "country",
+                              selectedOption.countryName
+                            );
+                          }
+                        }
+
+                        onChangeCallback();
                       }}
+                      options={
+                        field.options?.map((opt) =>
+                          typeof opt === "string"
+                            ? { label: opt, value: opt }
+                            : {
+                                label: opt.name,
+                                value: opt.code,
+                                countryName: (opt as any).countryName, // For auto-fill
+                              }
+                        ) || []
+                      }
+                      virtualScrollerOptions={{ itemSize: 56 }}
+                      className={
+                        "flex items-center w-full text-sm py-2 px-3 " +
+                        fieldHeight
+                      }
+                      disabled={fieldDisabled}
+                    />
+                  ) : (
+                    <InputText
+                      disabled={field.disabled}
+                      id={field.name}
+                      className={`p-inputtext-sm w-full bg-white border border-gray-300 rounded-md px-3 py-2 ${fieldHeight}`}
+                      value={fieldState.state.value}
+                      onChange={(e) => {
+                        fieldState.handleChange(e.target.value);
+                        setDirtyFields((prev) => new Set(prev).add(field.name));
+                      }}
+                      onKeyDown={(e) => {
+                        if (isNumberField(field)) {
+                          const allowed = [
+                            "Backspace",
+                            "Tab",
+                            "ArrowLeft",
+                            "ArrowRight",
+                            "Delete",
+                          ];
+                          if (
+                            !/^[0-9]$/.test(e.key) &&
+                            !allowed.includes(e.key)
+                          ) {
+                            e.preventDefault();
+                          }
+                        }
+                      }}
+                      onPaste={(e) => {
+                        if (isNumberField(field)) {
+                          const pasted = e.clipboardData.getData("Text");
+                          if (!/^\d+$/.test(pasted)) e.preventDefault();
+                        }
+                      }}
+                      inputMode={isNumberField(field) ? "numeric" : undefined}
                       placeholder={field.placeholder || ""}
                     />
                   )}
@@ -259,8 +285,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
 
         {/* Submit button (optional) */}
         {submitButtonText && (
-          <div className="col-span-2 md:col-span-4 lg:col-span-8 text-right mt-4">
-          </div>
+          <div className="col-span-2 md:col-span-4 lg:col-span-8 text-right mt-4"></div>
         )}
       </form>
     </div>

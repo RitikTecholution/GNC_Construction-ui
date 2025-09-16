@@ -10,6 +10,7 @@ import { PreConstructionData } from "@libs/services";
 
 export type PreConstructionRef = {
   getAllData: () => Record<string, any>;
+  getPreConstrcutionSubSectionTotal: any
 };
 
 type PreConstructionProps = {
@@ -54,9 +55,21 @@ const PreConstruction = forwardRef<PreConstructionRef, PreConstructionProps>(
       return allData;
     };
 
+    const getPreConstrcutionSubSectionTotal = () => {
+      return PRECONSTRUCTION_SECTION_DEFINITIONS.reduce((total, section) => {
+        const ref = costingCardRefs.current[section.name];
+        if (ref?.current?.getSubSectionTotal) {
+          const sectionTotal = ref.current.getSubSectionTotal();
+          return total + (typeof sectionTotal === "number" ? sectionTotal : 0);
+        }
+        return total;
+      }, 0);
+    };
+
     // Expose ref to parent
     useImperativeHandle(ref, () => ({
       getAllData,
+      getPreConstrcutionSubSectionTotal
     }));
 
 

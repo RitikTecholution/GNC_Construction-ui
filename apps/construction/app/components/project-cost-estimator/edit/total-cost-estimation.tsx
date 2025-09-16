@@ -46,7 +46,7 @@ function TotalCostEstimation({ data, evaluationTotal}: TotalCostEstimationProps 
         {/* Total */}
         <div className="flex justify-between items-center font-bold text-lg">
           <span>Total Project Cost Estimation</span>
-          <span>{formatCurrency(totalsToShow.totalProjectCostEstimation) || '$0'}</span>
+          <span>{formatCurrency(totalsToShow.grandTotal) || '$0'}</span>
         </div>
       </div>
 
