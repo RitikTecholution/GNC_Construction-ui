@@ -99,7 +99,7 @@ function ProjectCostEstimatorEdit() {
   }, [evaluatedPreConstructionData, evaluatedConstructionData]);
 
   const [debouncedMutate] = useDebouncedCallback(() => {
-    const projectDetailsData = projectDetailsRef.current?.getFormData();
+    const projectDetailsData = replaceEmptyStringWithNull(projectDetailsRef.current?.getFormData());
     const payload: any = {
       projectDetails: projectDetailsData,
     };
