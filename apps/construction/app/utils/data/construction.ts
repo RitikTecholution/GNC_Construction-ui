@@ -10,7 +10,7 @@ const ELECTRICAL_SECTION_DEFINITION: CostingFormData = {
     },
     {
       name: "cashwrap",
-      label: "Cashwarp",
+      label: "Cashwrap",
     },
     {
       name: "electricalPanelAndTransformer",
@@ -29,7 +29,7 @@ const ELECTRICAL_SECTION_DEFINITION: CostingFormData = {
       label: "Outlets",
     },
     {
-      name: "caTitle24",
+      name: "caTitleTwentyFour",
       label: "CA Title 24",
     },
   ],
@@ -61,7 +61,7 @@ const FLOORING_SECTION_DEFINITION: CostingFormData = {
   name: "flooring",
   fields: [
     { name: "concreteSlab", label: "Concrete Flooring" },
-    { name: "compositeSlab", label: "Composite Slab" },
+    // { name: "compositeSlab", label: "Composite Slab" }, // removed this field as it is not there on UX
     { name: "floorPreparation", label: "Floor Preparation" },
     { name: "floorcuts", label: "Floorcuts" },
     { name: "salesAreaFlooring", label: "Sales Area Flooring" },
@@ -213,7 +213,7 @@ const FIXTURE_INSTALLATION_SECTION_DEFINITION: CostingFormData = {
       name: "fixtureInstallation",
       label: "Fixture Installation",
     },
-    { name: "fixtureReloOrTempSpace", label: "Fixture Relo/Temp Space" },
+    { name: "fixtureReloTempSpace", label: "Fixture Relo/Temp Space" },
     { name: "finishCarpentry", label: "Finish Carpentry" },
     { name: "labor", label: "Labor" }, 
   ],

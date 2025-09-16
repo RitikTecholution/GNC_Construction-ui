@@ -40,7 +40,7 @@ export const BLANK_TEMPLATE: Estimation = {
       secondStorefrontSign: { isChecked: false, value: 0 },
       awning: { isChecked: false, value: 0 },
       bladeSign: { isChecked: false, value: 0 },
-      pylonOrMonumentSign: { isChecked: false, value: 0 },
+      pylonMonumentSign: { isChecked: false, value: 0 },
     },
     fixtures: {
       fixturesTotal: 0,
@@ -64,7 +64,7 @@ export const BLANK_TEMPLATE: Estimation = {
       firstGrille: { isChecked: false, value: 0 },
       medecoLock: { isChecked: false, value: 0 },
       freezerAndIceMachine: { isChecked: false, value: 0 },
-      secondCrille: { isChecked: false, value: 0 },
+      secondGrille: { isChecked: false, value: 0 },
       cooler: { isChecked: false, value: 0 },
       graphics: { isChecked: false, value: 0 },
       mainframe: { isChecked: false, value: 0 },
@@ -79,7 +79,7 @@ export const BLANK_TEMPLATE: Estimation = {
       exitLighting: { isChecked: false, value: 0 },
       lighting: { isChecked: false, value: 0 },
       outlets: { isChecked: false, value: 0 },
-      caTitle24: { isChecked: false, value: 0 },
+      caTitleTwentyFour: { isChecked: false, value: 0 },
     },
     fireSuppression: {
       fireSuppressionTotal: 0,
@@ -143,7 +143,7 @@ export const BLANK_TEMPLATE: Estimation = {
     fixtureInstallationDto: {
       fixtureInstallationTotal: 0,
       fixtureInstallation: { isChecked: false, value: 0 },
-      fixtureReloOrTempSpace: { isChecked: false, value: 0 },
+      fixtureReloTempSpace: { isChecked: false, value: 0 },
       finishCarpentry: { isChecked: false, value: 0 },
       labor: { isChecked: false, value: 0 },
     },

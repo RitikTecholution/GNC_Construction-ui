@@ -53,7 +53,7 @@ export interface PreConstructionSignage {
   secondStorefrontSign: CostingItem;
   awning: CostingItem;
   bladeSign: CostingItem;
-  pylonOrMonumentSign: CostingItem;
+  pylonMonumentSign: CostingItem;
   signageTotal: number;
 }
 
@@ -81,7 +81,7 @@ export interface PreConstructionMiscellaneous {
   firstGrille: CostingItem;
   medecoLock: CostingItem;
   freezerAndIceMachine: CostingItem;
-  secondCrille: CostingItem;
+  secondGrille: CostingItem;
   cooler: CostingItem;
   graphics: CostingItem;
   mainframe: CostingItem;

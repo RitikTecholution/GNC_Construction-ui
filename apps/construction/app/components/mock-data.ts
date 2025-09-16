@@ -70,7 +70,7 @@ export const formMockData:Estimation = {
           "isChecked": false,
           "value": 0
         },
-        "pylonOrMonumentSign": {
+        "pylonMonumentSign": {
           "isChecked": true,
           "value": 900
         }
@@ -130,7 +130,7 @@ export const formMockData:Estimation = {
           "isChecked": false,
           "value": 0
         },
-        "secondCrille": {
+        "secondGrille": {
           "isChecked": false,
           "value": 0
         },
@@ -175,7 +175,7 @@ export const formMockData:Estimation = {
           "isChecked": true,
           "value": 3600
         },
-        "caTitle24": {
+        "caTitleTwentyFour": {
           "isChecked": false,
           "value": 0
         }
@@ -341,7 +341,7 @@ export const formMockData:Estimation = {
           "isChecked": true,
           "value": 4400
         },
-        "fixtureReloOrTempSpace": {
+        "fixtureReloTempSpace": {
           "isChecked": false,
           "value": 0
         },
