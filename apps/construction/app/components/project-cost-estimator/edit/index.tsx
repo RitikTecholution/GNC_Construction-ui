@@ -15,8 +15,12 @@ import { BLANK_TEMPLATE } from "../../../utils/data/blank-estimation";
 import { useApi } from "./api";
 import { ProjectDetailsData } from "@libs/ui";
 import { replaceEmptyStringWithNull, useDebouncedCallback } from "@libs/utils";
+import { BreadCrumb } from 'primereact/breadcrumb';
+import { useParams, useNavigate } from "react-router-dom";
+
 
 function ProjectCostEstimatorEdit() {
+  const navigate = useNavigate();
   const [estimation, setEstimation] = useState(BLANK_TEMPLATE);
   const [unlockSegments, setUnlockSegments] = useState(false);
   
@@ -88,6 +92,18 @@ function ProjectCostEstimatorEdit() {
       setConstructionEvaluatedData(estimation.construction);
     }
   };
+
+  // Build breadcrumb items
+  const recentEstimations = {
+    label: "Recent Estimations",
+    command: () => navigate("/recent-estimations"),
+  };
+
+  const siteName = [
+    {
+      label: data?.data?.projectDetails?.siteName || "New Estimation",
+    },
+  ];
 
   useEffect(() => {
     if (
@@ -208,6 +224,9 @@ function ProjectCostEstimatorEdit() {
               onSave={handleSubmit}
               dirtyData={projectDetailsRef.current?.getChangedValues()}
             />
+          </div>
+          <div className="mb-0">
+            <BreadCrumb model={siteName} home={recentEstimations} style={{ border: "none", boxShadow: "none" }} className="border-none shadow-none p-0"/>
           </div>
 
           <ProjectDetails
