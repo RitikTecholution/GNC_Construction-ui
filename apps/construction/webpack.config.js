@@ -9,7 +9,7 @@ require("dotenv").config({
 });
 // require("dotenv").config({ path: path.resolve(__dirname, `.env.${ENV}`) });
 module.exports = {
-  mode: ENV === "local" ? "local" : "development",
+  mode: ENV === "prod" ? "production" : "development",
 
   entry: path.resolve(__dirname, "./app/entry.client.tsx"),
 
