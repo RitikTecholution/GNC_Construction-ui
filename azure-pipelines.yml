@@ -56,8 +56,11 @@ stages:
         gcloud config set project $(gcpProjectId)
         gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
         
-        # Build the Docker image from repository root (for Nx monorepo context)
-        docker build -f apps/construction/Dockerfile \
+        # Build the Docker image with build arguments
+        docker build --no-cache -f apps/construction/Dockerfile \
+          --build-arg ENV="dev" \
+          --build-arg VITE_CS_MODE_BASE_NAME="mode/GNC%20Mode" \
+          --build-arg VITE_ESTIMATION_SERVICE_BASE_URL="https://dev.gcp.gnc-hq.com/api/pce" \
           -t $(dockerRegistryPath)/construction-app:$(semanticVersion) \
           -t $(dockerRegistryPath)/construction-app:latest \
           .
@@ -94,8 +97,11 @@ stages:
   #       gcloud config set project $(gcpProjectId)
   #       gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
         
-  #       # Build the Docker image from repository root (for Nx monorepo context)
-  #       docker build -f apps/dashboard/Dockerfile \
+  #       # Build the Docker image with build arguments
+  #       docker build --no-cache -f apps/dashboard/Dockerfile \
+  #         --build-arg ENV="dev" \
+  #         --build-arg VITE_DASHBOARD_BASE_URL="value_here" \
+  #         --build-arg VITE_OTHER_VARIABLE="value_here" \
   #         -t $(dockerRegistryPath)/dashboard-app:$(semanticVersion) \
   #         -t $(dockerRegistryPath)/dashboard-app:latest \
   #         .
@@ -180,7 +186,7 @@ stages:
             #     echo "ERROR: apps/dashboard/deployment.yaml not found!"
             #     exit 1
             #   fi
-            # displayName: 'Update Deployment Files with Build Values'
+            displayName: 'Update Deployment Files with Build Values'
 
           - script: |
               # Deploy Construction App
