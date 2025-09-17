@@ -57,7 +57,7 @@ stages:
         gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
         
         # Build the Docker image from repository root (for Nx monorepo context)
-        docker build -f apps/construction/Dockerfile \
+        docker build --no-cache -f apps/construction/Dockerfile \
           -t $(dockerRegistryPath)/construction-app:$(semanticVersion) \
           -t $(dockerRegistryPath)/construction-app:latest \
           .
@@ -95,7 +95,7 @@ stages:
   #       gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
         
   #       # Build the Docker image from repository root (for Nx monorepo context)
-  #       docker build -f apps/dashboard/Dockerfile \
+  #       docker build --no-cache -f apps/dashboard/Dockerfile \
   #         -t $(dockerRegistryPath)/dashboard-app:$(semanticVersion) \
   #         -t $(dockerRegistryPath)/dashboard-app:latest \
   #         .
