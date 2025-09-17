@@ -23,6 +23,7 @@ function ProjectCostEstimatorEdit() {
   const navigate = useNavigate();
   const [estimation, setEstimation] = useState(BLANK_TEMPLATE);
   const [unlockSegments, setUnlockSegments] = useState(false);
+  const [cityFactorValue, setCityFactorValue] = useState(0);
   
   const [evaluatedPreConstructionData, setPreConstructionEvaluatedData] =
     useState<PreConstructionData>({} as PreConstructionData);
@@ -130,6 +131,12 @@ function ProjectCostEstimatorEdit() {
     }
   }, [evaluatedPreConstructionData, evaluatedConstructionData]);
 
+  useEffect(() => {
+    if (estimation && estimation.preConstruction && estimation.construction) {
+      calculateTotals();
+    }
+  }, [estimation]);
+
   const [debouncedMutate] = useDebouncedCallback(() => {
     const projectDetailsData = replaceEmptyStringWithNull(projectDetailsRef.current?.getFormData());
     const payload: any = {
@@ -163,7 +170,7 @@ function ProjectCostEstimatorEdit() {
           projectDetails: projectDetailsData,
         };
       } else {
-          let constructionData = constructionRef.current?.getAllData() || {};
+          const constructionData = constructionRef.current?.getAllData() || {};
           console.log("constructionData, ", constructionData)
     
           // Fix cityFactor nesting if needed
@@ -217,19 +224,20 @@ function ProjectCostEstimatorEdit() {
   const rawFactor = estimation.projectDetails?.factor;
   const factor = isNaN(Number(rawFactor)) ? 0 : Number(rawFactor);
 
-  // Get construction total safely
-  const constructionTotal =
-    constructionRef.current?.getConstrcutionSubSectionTotal?.() ?? 0;
-  const constructionTotalNum =
-    typeof constructionTotal === "string"
-      ? parseFloat(constructionTotal)
-      : constructionTotal;
+  // Get base construction total (excludes City Factor) safely
+  const constructionBaseTotal =
+    constructionRef.current?.getBaseConstructionTotal?.() ?? 0;
+  const constructionBaseTotalNum =
+    typeof constructionBaseTotal === "string"
+      ? parseFloat(constructionBaseTotal)
+      : constructionBaseTotal;
 
   // Calculate totals
-  console.log("constructionTotalNum", constructionTotalNum)
-  const cityFactorCostValue = constructionTotalNum * (factor / 100);
+  console.log("constructionBaseTotalNum", constructionBaseTotalNum)
+  const cityFactorCostValue = (constructionBaseTotalNum * factor) / 100;
+  // setCityFactorValue(cityFactorCostValue);
   const overheadAndProfit = parseFloat(
-    ((constructionTotalNum + cityFactorCostValue) * 0.15).toFixed(2)
+    ((constructionBaseTotalNum + cityFactorCostValue) * 0.15).toFixed(2)
   );
   console.log("index", overheadAndProfit);
 
@@ -237,35 +245,36 @@ function ProjectCostEstimatorEdit() {
 
   const calculateTotals = () => {
     const preTotal = preConstructionRef.current?.getPreConstrcutionSubSectionTotal?.() ?? 0;
-    const constructionTotal = constructionRef.current?.getConstrcutionSubSectionTotal?.() ?? 0;
-    console.log("Arrr", constructionTotal)
+    // Use base construction total (excludes City Factor)
+    const constructionBaseTotal = constructionRef.current?.getBaseConstructionTotal?.() ?? 0;
+    console.log("Arrr base", constructionBaseTotal)
     // const existingTotals = estimation.totals || {};
   
     const preTotalNum = typeof preTotal === "string" ? parseFloat(preTotal) : preTotal;
-    const constructionTotalNum = typeof constructionTotal === "string"
-      ? parseFloat(constructionTotal)
-      : constructionTotal;
+    const constructionBaseTotalNum = typeof constructionBaseTotal === "string"
+      ? parseFloat(constructionBaseTotal)
+      : constructionBaseTotal;
   
     // Check if city factor is enabled
     const isCityFactorChecked = evaluatedConstructionData?.cityFactor?.cityFactor?.isChecked ?? false;
     console.log("isCityFactorChecked",isCityFactorChecked)
 
 
-    const cityFactorCostValue = (constructionTotalNum * factor) / 100;
-    console.log("ritik",constructionTotalNum, cityFactorCostValue)
+    const cityFactorCostValue = (constructionBaseTotalNum * factor) / 100;
+    console.log("ritik",constructionBaseTotalNum, cityFactorCostValue)
     //  Recalculate overhead only if city factor is enabled
     const overheadAndProfit = parseFloat(
-      ((constructionTotalNum + cityFactorCostValue) * 0.15).toFixed(7)
+      ((constructionBaseTotalNum + cityFactorCostValue) * 0.15).toFixed(7)
     );
     //  Total construction cost including cityFactor and overhead
     const totalConstructionWithExtras =
-      constructionTotalNum + (isCityFactorChecked ? cityFactorCostValue : 0) + overheadAndProfit;
+      constructionBaseTotalNum + (isCityFactorChecked ? cityFactorCostValue : 0) + overheadAndProfit;
   
     const grandTotal = preTotalNum + totalConstructionWithExtras;
   
     console.log("🔍 Totals breakdown", {
       preTotalNum,
-      constructionTotalNum,
+      constructionBaseTotalNum,
       cityFactorCostValue,
       isCityFactorChecked,
       overheadAndProfit,
@@ -284,13 +293,6 @@ function ProjectCostEstimatorEdit() {
     });
   };
   
-  
-  
-  useEffect(() => {
-    if (estimation && estimation.preConstruction && estimation.construction) {
-      calculateTotals();
-    }
-  }, [estimation]);
 
 
   return (
