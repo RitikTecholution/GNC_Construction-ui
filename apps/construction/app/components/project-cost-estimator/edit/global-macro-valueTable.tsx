@@ -78,7 +78,7 @@ export function GloablMacroValueTable(props: IAppProps) {
     return (
       <div className="flex justify-between items-center w-full bg-white">
         {/* Search box */}
-        <h2 className="text-2xl text-[#020617]">Construction</h2>
+        <h2 className="text-2xl text-[#020617]">{currentTab}</h2>
         <div className="flex gap-4">
           <span className="p-input-icon-left flex gap-2">
             <IconField iconPosition="left">

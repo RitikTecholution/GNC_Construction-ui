@@ -2,9 +2,14 @@ const path = require("path");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const { ModuleFederationPlugin } = require("webpack").container;
 const webpack = require("webpack");
-require("dotenv").config({ path: path.resolve(__dirname, ".env.dev") });
+const ENV = process.env.APP_ENV || "dev"; // dev | qa | prod
+
+require("dotenv").config({
+  path: path.resolve(__dirname, `.env.${ENV}`),
+});
+// require("dotenv").config({ path: path.resolve(__dirname, `.env.${ENV}`) });
 module.exports = {
-  mode: "development",
+  mode: ENV === "local" ? "local" : "development",
 
   entry: path.resolve(__dirname, "./app/entry.client.tsx"),
 
