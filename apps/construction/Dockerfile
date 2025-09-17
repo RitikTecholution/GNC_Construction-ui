@@ -17,7 +17,10 @@ COPY . .
 # Install dependencies at the workspace root
 RUN pnpm install --frozen-lockfile
 
-# Build the construction app
+# Copy the .env.dev file to the construction app directory
+COPY .env.dev /workspace/apps/construction/.env.local
+
+# Build the construction app (Vite will automatically load .env.local)
 WORKDIR /workspace/apps/construction
 RUN pnpm run build
 
@@ -32,4 +35,4 @@ COPY --from=builder /workspace/apps/construction/dist /usr/share/nginx/html
 
 EXPOSE 8080
 
-CMD ["nginx", "-g", "daemon off;"] 
+CMD ["nginx", "-g", "daemon off;"]
