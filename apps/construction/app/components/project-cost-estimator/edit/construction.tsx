@@ -6,17 +6,18 @@ import React, {
   useState,
   useEffect,
 } from "react";
-import { CostingCard, ProjectDetailsData } from "@libs/ui";
+import { CostingCard, CostingFormData, ProjectDetailsData } from "@libs/ui";
 import {
   CONSTRUCTION_SECTION_DEFINITIONS,
   OVERHEAD_PROFIT_SECTION_DEFINITION,
 } from "../../../utils/data/construction";
 import { InputText } from "primereact/inputtext";
 import { ConstructionData, PreConstructionData } from "@libs/services";
+import { Checkbox } from "primereact/checkbox";
 
 export type ConstructionRef = {
   getAllData: () => Record<string, any>;
-  getConstrcutionSubSectionTotal: any
+  getConstrcutionSubSectionTotal: any;
 };
 
 type ConstructionProps = {
@@ -27,13 +28,23 @@ type ConstructionProps = {
     value: { isChecked: boolean; value: number }
   ) => void;
   evaluatedData?: PreConstructionData | null;
+  overheadAndProfit?: any;
+  cityFactorCostValue?: any;
 };
 
+//city factor
+ const CITY_FACTOR_SECTION_DEFINITION: CostingFormData = {
+  label: "",
+  name: "cityFactor",
+  fields: [
+    { name: "cityFactor", label: "City Factor" },
+  ],
+};
 const Construction = forwardRef<ConstructionRef, ConstructionProps>(
-  ({ data, onCheckboxToggle}, ref) => {
+  ({ data, onCheckboxToggle, overheadAndProfit, cityFactorCostValue }, ref) => {
     const costingCardRefs = useRef<Record<string, React.RefObject<any>>>(
       Object.fromEntries(
-        CONSTRUCTION_SECTION_DEFINITIONS.map((section) => [
+        [...CONSTRUCTION_SECTION_DEFINITIONS, CITY_FACTOR_SECTION_DEFINITION].map((section) => [
           section.name,
           React.createRef(),
         ])
@@ -41,26 +52,26 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
     );
 
     const getAllData = () => {
-      const allData = CONSTRUCTION_SECTION_DEFINITIONS.reduce(
-        (acc, section) => {
-          const ref = costingCardRefs.current[section.name];
-          if (ref?.current) {
-            return {
-              ...acc,
-              [section.name]: ref.current.getFormData(),
-            };
-          }
-          return acc;
-        },
-        {} as Record<string, any>
-      );
-
-      return allData;
-    };
-
-    const getConstrcutionSubSectionTotal = () => {
-      return CONSTRUCTION_SECTION_DEFINITIONS.reduce((total, section) => {
+      const allSections = [...CONSTRUCTION_SECTION_DEFINITIONS, CITY_FACTOR_SECTION_DEFINITION];
+    
+      return allSections.reduce((acc, section) => {
         const ref = costingCardRefs.current[section.name];
+        if (ref?.current) {
+          return {
+            ...acc,
+            [section.name]: ref.current.getFormData(),
+          };
+        }
+        return acc;
+      }, {});
+    };
+    
+    const getConstrcutionSubSectionTotal = () => {
+      const allSections = [...CONSTRUCTION_SECTION_DEFINITIONS, CITY_FACTOR_SECTION_DEFINITION];
+    
+      return allSections.reduce((total, section) => {
+        const ref = costingCardRefs.current[section.name];
+        console.log("2222", ref)
         if (ref?.current?.getSubSectionTotal) {
           const sectionTotal = ref.current.getSubSectionTotal();
           return total + (typeof sectionTotal === "number" ? sectionTotal : 0);
@@ -68,11 +79,14 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
         return total;
       }, 0);
     };
+    
 
     useImperativeHandle(ref, () => ({
       getAllData,
-      getConstrcutionSubSectionTotal
+      getConstrcutionSubSectionTotal,
     }));
+
+    console.log("cityFactorCostValue", cityFactorCostValue);
 
     return (
       <div>
@@ -87,10 +101,35 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
             definition={section}
             data={data[section.name]}
             onCheckboxToggle={(fieldName, value) =>
-              onCheckboxToggle(section.name as keyof PreConstructionData, fieldName, value)
+              onCheckboxToggle(
+                section.name as keyof PreConstructionData,
+                fieldName,
+                value
+              )
             }
           />
         ))}
+
+        {/* City Factor */}
+        <CostingCard
+          key={CITY_FACTOR_SECTION_DEFINITION.name}
+          ref={costingCardRefs.current[CITY_FACTOR_SECTION_DEFINITION.name]}
+          definition={CITY_FACTOR_SECTION_DEFINITION}
+          data={{
+            cityFactor: {
+              isChecked: data?.cityFactor?.isChecked ?? false,
+              value: data?.cityFactor?.value ?? cityFactorCostValue ?? 0,
+            },
+          }}
+          onCheckboxToggle={(fieldName, cityFactorValue) =>
+            onCheckboxToggle(
+              "cityFactor" as keyof ConstructionData,
+              fieldName,
+              cityFactorValue
+            )
+          }
+        />
+
         <div className="w-full p-6">
           {OVERHEAD_PROFIT_SECTION_DEFINITION.label && (
             <div className="flex py-5">
@@ -101,7 +140,7 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
                 disabled
                 id={OVERHEAD_PROFIT_SECTION_DEFINITION.name}
                 className="w-2/5 px-3 py-2 border border-gray-300 rounded-md bg-white text-disabled-input-text"
-                value={data.overheadAndProfit}
+                value={overheadAndProfit}
               />
             </div>
           )}

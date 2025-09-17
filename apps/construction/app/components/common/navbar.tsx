@@ -43,8 +43,13 @@ const Navbar = ({
   };
 
    // Use system date if no ID is present
-   const createdAt = id ? data.data.createdAt : new Date().toISOString();
-   const updatedAt = id ? data.data.updatedAt : new Date().toISOString();
+   const createdAt = id && data?.data?.createdAt
+   ? data.data.createdAt
+   : new Date().toISOString();
+ 
+ const updatedAt = id && data?.data?.updatedAt
+   ? data.data.updatedAt
+   : new Date().toISOString();
 
   const downloadPdf = async () => {
     if (!id) return;
@@ -74,23 +79,26 @@ const Navbar = ({
   const page = parseInt(params.get("page") || "0", 10);
 
   const goToNext = () => {
-    if (!id) {
-      // You're on /create — don't do anything
+    if (!id) return;
+  
+    const numericId = parseInt(id, 10);
+  
+    // Prevent going to next if there's no data
+    if (data == undefined) {
+      console.warn("No data available for next item");
       return;
     }
   
-    const numericId = parseInt(id, 10);
-    if (data !== undefined) {
-      navigate(`/edit/${numericId + 1}?search=${search}&searchField=${searchField}&page=${page}`);
-    } else {
-      navigate("/edit/1");
-    }
+    navigate(`/edit/${numericId + 1}?search=${search}&searchField=${searchField}&page=${page}`);
   };
-
+  
   const goToPrevious = () => {
+    if (!id) return;
+  
+    const numericId = parseInt(id, 10);
+  
     if (numericId > 1) {
       navigate(`/edit/${numericId - 1}?search=${search}&searchField=${searchField}&page=${page}`);
-
     }
   };
 

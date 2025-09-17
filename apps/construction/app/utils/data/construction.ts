@@ -238,14 +238,14 @@ const CLEANINIG_SECTION_DEFINITION: CostingFormData = {
   ],
 };
 
-//city factor
-const CITY_FACTOR_SECTION_DEFINITION: CostingFormData = {
-  label: "",
-  name: "cityFactor",
-  fields: [
-    { name: "cityFactor", label: "City Factor" },
-  ],
-};
+// //city factor
+// export const CITY_FACTOR_SECTION_DEFINITION: CostingFormData = {
+//   label: "",
+//   name: "cityFactor",
+//   fields: [
+//     { name: "cityFactor", label: "City Factor" },
+//   ],
+// };
 
 // Overhead and Profit (new section)
 export const OVERHEAD_PROFIT_SECTION_DEFINITION: CostingFormData = {
@@ -270,5 +270,5 @@ export const CONSTRUCTION_SECTION_DEFINITIONS: CostingFormData[] = [
   // EQUIPMENT_SECTION_DEFINITION,
   CONTRACTOR_SECTION_DEFINITION,
   CLEANINIG_SECTION_DEFINITION,
-  CITY_FACTOR_SECTION_DEFINITION,
+  // CITY_FACTOR_SECTION_DEFINITION,
 ];
