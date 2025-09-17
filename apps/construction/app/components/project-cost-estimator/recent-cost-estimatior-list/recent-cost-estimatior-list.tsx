@@ -29,6 +29,10 @@ export default function EstimationsPage() {
   const search = params.get("search") || "";
   const searchField = params.get("searchField") || "";
   const page = parseInt(params.get("page") || "0", 10);
+  const baseURL = process.env.VITE_ESTIMATION_SERVICE_BASE_URL || "";
+  console.log(baseURL);
+  
+  
   const actions = [
     {
       label: "View",
