@@ -23,7 +23,7 @@ spec:
         - name: VITE_CS_MODE_BASE_NAME
           value: mode/GNC%20Mode
         - name: VITE_ESTIMATION_SERVICE_BASE_URL
-          value: https://dev-pce.gcp.gnc-hq.com//api/pce
+          value: https://dev.gcp.gnc-hq.com/api/pce
         ports:  
         - containerPort: 8080
         resources:
