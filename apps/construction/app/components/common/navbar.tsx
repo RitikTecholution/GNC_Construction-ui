@@ -67,7 +67,7 @@ const Navbar = ({
       window.URL.revokeObjectURL(url);
       toast.success("Estimation downloaded successfully!");
     } catch (err) {
-      toast.success("Error while downloading  estimation");
+      toast.error("Error while downloading  estimation");
       console.error("Failed to download PDF", err);
     }
   }
