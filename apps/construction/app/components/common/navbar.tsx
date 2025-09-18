@@ -146,9 +146,7 @@ const Navbar = ({
           </h2>
           <p className="text-sm text-gray-500">
             <span
-              data-pr-tooltip="Created At"
-              data-pr-position="bottom"
-              className="inline-block"
+             
             >
               {formatDateString(createdAt)}
             </span>{" "}
@@ -164,15 +162,15 @@ const Navbar = ({
         <CommonButton
           onClick={showErrorOnrefreshPage}
           icon="pi pi-plus"
-          ariaLabel="Add"
           className="w-10 h-10 flex items-center justify-center text-2xl leading-none border border-border-gray rounded-md cursor-pointer"
+          tooltip="Create New Estimation"
         />
 
         <CommonButton
           onClick={downloadPdf}
           icon="pi pi-download"
-          ariaLabel="Download"
           disabled={!id}
+          tooltip="Export PDF"
           className={`w-10 h-10 flex items-center justify-center text-2xl leading-none border border-border-gray rounded-md ${
             id ? "cursor-pointer" : "cursor-not-allowed opacity-50"
           }`}

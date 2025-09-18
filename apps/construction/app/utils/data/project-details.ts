@@ -16,7 +16,7 @@ export const PROJECT_DETAILS_DEFINITION: FormFieldConfig[] = [
     type: "number",
     colSpan: 1,
     rowSpan: 2,
-    disabled: true,
+    readonly: true,
     marginBottom: 2,
   },
   {
@@ -56,7 +56,7 @@ export const PROJECT_DETAILS_DEFINITION: FormFieldConfig[] = [
     required: true,
     type: "text",
     colSpan: 2,
-    disabled: true,
+    readonly: true,
   },
   {
     name: "projectManagerInitials",
