@@ -1,4 +1,3 @@
-
 import * as React from "react";
 import { Button } from "primereact/button";
 
@@ -11,18 +10,26 @@ export interface IAppProps {
   icon?: string;
   label?: string;
   ariaLabel?: string;
+  tooltip?: string;
 }
 
 export default function CommonButton(props: IAppProps) {
   return (
     <Button
+      tooltip={props.tooltip}
+      tooltipOptions={{
+        position: "bottom",
+        mouseTrack: true,
+        mouseTrackTop: 15,
+        className: "small-tooltip",
+      }}
       icon={props.icon}
       className={props.className}
       onClick={props.onClick}
       disabled={props.disabled}
       aria-label={props.ariaLabel}
       unstyled
-      label={props.value ?? '\u200B'}
+      label={props.value ?? "\u200B"}
     />
   );
 }

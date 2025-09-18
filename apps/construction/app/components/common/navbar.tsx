@@ -188,6 +188,7 @@ const Navbar = ({
         <div className="h-6 border-l mx-2" />
 
         <CommonButton
+          tooltip="Macro Table"
           className="hover:cursor-pointer"
           onClick={() => navigate("/macroTable")}
           icon="pi pi-external-link"

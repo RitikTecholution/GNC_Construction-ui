@@ -106,7 +106,7 @@ export function GloablMacroValueTable(props: IAppProps) {
     );
   };
 
-  const handleMacroUpdate = (ruleId: string, rateOrValue:string) => {
+  const handleMacroUpdate = (ruleId: string, rateOrValue: string) => {
     const toastId = toast.loading("Updating value...");
     updateMacroValue(ruleId, rateOrValue)
       .then(() => {
@@ -136,6 +136,35 @@ export function GloablMacroValueTable(props: IAppProps) {
       )
     );
   };
+
+  function parseExpression(expr: any): string {
+  if (expr.var) {
+    return expr.var.toUpperCase();
+  }
+  if (expr.const !== undefined) {
+    return expr.const.toString();
+  }
+  if (expr.rate) {
+    return ""; // leave empty so join() just adds one *
+  }
+
+  if (expr.multiply) {
+    // filter out blanks (rate will return "")
+    const parts = expr.multiply
+      .map((e:any) => parseExpression(e))
+      .filter((p:any) => p !== "");
+
+    return `(${parts.join(" * ")}) *`; // only one trailing *
+  }
+
+  if (expr.divide) {
+    const parts = expr.divide.map((e:any) => parseExpression(e));
+    return `(${parts.join(" / ")})`;
+  }
+
+  return "";
+}
+
 
   return (
     <div className="w-11/12 m-auto mt-5">
@@ -187,6 +216,8 @@ export function GloablMacroValueTable(props: IAppProps) {
                             <div className="text-center flex items-center justify-center gap-2">
                               {info.formulaKind === "MULTIPLY"
                                 ? `${info.baseField} *`
+                                : info.formulaKind === "EXPRESSION"
+                                ? (parseExpression(JSON.parse(info.expression)).substring(1, parseExpression(JSON.parse(info.expression)).length - 3))
                                 : null}
                               <span>
                                 <InputText
@@ -208,14 +239,23 @@ export function GloablMacroValueTable(props: IAppProps) {
                               {editedRowKey === info.keyLabel ? (
                                 <div className="flex items-center gap-4">
                                   <i
-                                    onClick={() => handleMacroUpdate(info.ruleId, info.rateOrValue)}
+                                    onClick={() =>
+                                      handleMacroUpdate(
+                                        info.ruleId,
+                                        info.rateOrValue
+                                      )
+                                    }
                                     className="pi pi-check border-1 rounded-md border-gray-300 p-2"
                                     style={{ color: "green" }}
                                   ></i>
                                   <i
                                     onClick={() => {
-                                      setEditedRowKey(null)
-                                      handleValueChange(index, idx, selectedEditVariableValue);
+                                      setEditedRowKey(null);
+                                      handleValueChange(
+                                        index,
+                                        idx,
+                                        selectedEditVariableValue
+                                      );
                                     }}
                                     className="pi pi-times border-1 rounded-md border-gray-300 p-2"
                                     style={{ color: "red" }}
