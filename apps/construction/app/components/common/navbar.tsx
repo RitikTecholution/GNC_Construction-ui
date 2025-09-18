@@ -57,20 +57,43 @@ const Navbar = ({
 
     try {
       const blob = await estimationService.downloadPdf(id);
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `estimation-${id}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-      toast.success("Estimation downloaded successfully!");
+  
+      // Check if browser supports File System Access API
+      if ('showSaveFilePicker' in window) {
+        const options = {
+          suggestedName: `estimation-${id}.pdf`,
+          types: [
+            {
+              description: 'PDF Files',
+              accept: { 'application/pdf': ['.pdf'] },
+            },
+          ],
+        };
+  
+        const handle = await (window as any).showSaveFilePicker(options);
+        const writable = await handle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+  
+        toast.success("Estimation downloaded successfully!");
+      } else {
+        // Fallback for browsers without File System Access API
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `estimation-${id}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+        toast.success("Estimation downloaded successfully!");
+      }
     } catch (err) {
-      toast.error("Error while downloading  estimation");
+      toast.error("Error while downloading estimation");
       console.error("Failed to download PDF", err);
     }
-  }
+  };
+  
 
   const showErrorOnrefreshPage = () => {
     console.log("show error on page refresh");
@@ -146,11 +169,13 @@ const Navbar = ({
         />
 
         <CommonButton
-          disabled={!onSave}
           onClick={downloadPdf}
           icon="pi pi-download"
           ariaLabel="Download"
-          className="w-10 h-10 flex items-center justify-center text-2xl leading-none border border-border-gray rounded-md cursor-pointer"
+          disabled={!id}
+          className={`w-10 h-10 flex items-center justify-center text-2xl leading-none border border-border-gray rounded-md ${
+            id ? "cursor-pointer" : "cursor-not-allowed opacity-50"
+          }`}
         />
 
         <CommonButton
