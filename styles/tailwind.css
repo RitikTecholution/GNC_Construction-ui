@@ -32,3 +32,6 @@
 .p-datatable .p-datatable-header {
   background: white; 
 }
+.small-tooltip {
+  font-size: 0.75rem; /* adjust size */
+}
