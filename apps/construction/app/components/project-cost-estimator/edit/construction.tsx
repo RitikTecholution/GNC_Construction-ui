@@ -18,6 +18,7 @@ import { Checkbox } from "primereact/checkbox";
 export type ConstructionRef = {
   getAllData: () => Record<string, any>;
   getConstrcutionSubSectionTotal: any;
+  getBaseConstructionTotal: () => number;
 };
 
 type ConstructionProps = {
@@ -71,7 +72,21 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
     
       return allSections.reduce((total, section) => {
         const ref = costingCardRefs.current[section.name];
-        console.log("2222", ref)
+        // console.log("2222", ref)
+        if (ref?.current?.getSubSectionTotal) {
+          const sectionTotal = ref.current.getSubSectionTotal();
+          return total + (typeof sectionTotal === "number" ? sectionTotal : 0);
+        }
+        return total;
+      }, 0);
+    };
+    
+    // Base construction total should exclude City Factor to avoid circular calculations
+    const getBaseConstructionTotal = () => {
+      const baseSections = [...CONSTRUCTION_SECTION_DEFINITIONS];
+
+      return baseSections.reduce((total, section) => {
+        const ref = costingCardRefs.current[section.name];
         if (ref?.current?.getSubSectionTotal) {
           const sectionTotal = ref.current.getSubSectionTotal();
           return total + (typeof sectionTotal === "number" ? sectionTotal : 0);
@@ -84,6 +99,7 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
     useImperativeHandle(ref, () => ({
       getAllData,
       getConstrcutionSubSectionTotal,
+      getBaseConstructionTotal,
     }));
 
     console.log("cityFactorCostValue", cityFactorCostValue);
@@ -117,8 +133,8 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
           definition={CITY_FACTOR_SECTION_DEFINITION}
           data={{
             cityFactor: {
-              isChecked: data?.cityFactor?.isChecked ?? false,
-              value: data?.cityFactor?.value ?? cityFactorCostValue ?? 0,
+              isChecked: data?.cityFactor?.isChecked || false,
+              value:  cityFactorCostValue || 0,
             },
           }}
           onCheckboxToggle={(fieldName, cityFactorValue) =>
