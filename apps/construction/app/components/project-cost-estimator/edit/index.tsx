@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import Construction, { ConstructionRef } from "./construction";
 import DocumentsProvided, { DocumentsProvidedRef } from "./documents-provided";
 import Navbar from "../../common/navbar";
@@ -17,7 +17,6 @@ import { ProjectDetailsData } from "@libs/ui";
 import { replaceEmptyStringWithNull, useDebouncedCallback } from "@libs/utils";
 import { BreadCrumb } from 'primereact/breadcrumb';
 import { useParams, useNavigate } from "react-router-dom";
-
 
 function ProjectCostEstimatorEdit() {
   const navigate = useNavigate();
@@ -65,33 +64,31 @@ function ProjectCostEstimatorEdit() {
   ) => {
     if (section === "construction") {
       setConstructionEvaluatedData((prev: any) => {
+        const newData = { ...prev };
         if (sectionName === "cityFactor") {
           // Directly set cityFactor field (not nested inside another cityFactor)
-          return {
-            ...prev,
-            cityFactor: value,
+          newData.cityFactor = {
+            isChecked: value.isChecked,
+            value: value.value
           };
         } else {
-          return {
-            ...prev,
-            [sectionName]: {
-              ...(prev[sectionName] || {}),
-              [fieldName]: value,
-            },
+          newData[sectionName] = {
+            ...(prev[sectionName] || {}),
+            [fieldName]: value,
           };
         }
+         return newData;
       });
-    }
-    
-     else if (section === "preConstruction") {
+    } else if (section === "preConstruction") {
       setPreConstructionEvaluatedData((prev: any) => {
-        return {
+        const newData = {
           ...prev,
           [sectionName]: {
             ...(prev[sectionName as keyof PreConstructionData] || {}),
             [fieldName]: value,
           },
         };
+        return newData;
       });
     }
   };
@@ -131,11 +128,12 @@ function ProjectCostEstimatorEdit() {
     }
   }, [evaluatedPreConstructionData, evaluatedConstructionData]);
 
+  // Trigger total calculation whenever relevant data changes
   useEffect(() => {
     if (estimation && estimation.preConstruction && estimation.construction) {
       calculateTotals();
     }
-  }, [estimation]);
+  }, [estimation, evaluatedConstructionData, evaluatedPreConstructionData]);
 
   const [debouncedMutate] = useDebouncedCallback(() => {
     const projectDetailsData = replaceEmptyStringWithNull(projectDetailsRef.current?.getFormData());
@@ -209,8 +207,6 @@ function ProjectCostEstimatorEdit() {
       console.log("create");
       createMutation.mutate(projectDetailsRef.current?.getChangedValues());
     }
-    // Call evaluation with full payload on submit as well
-    // evaluationMethod(evaluationPayLoad as any);
   };
 
   useEffect(() => {
@@ -220,79 +216,78 @@ function ProjectCostEstimatorEdit() {
     }
   }, [data]);
 
-  // city factor & over head and Proft cost Totals
-  const rawFactor = estimation.projectDetails?.factor;
-  const factor = isNaN(Number(rawFactor)) ? 0 : Number(rawFactor);
-
-  // Get base construction total (excludes City Factor) safely
-  const constructionBaseTotal =
-    constructionRef.current?.getBaseConstructionTotal?.() ?? 0;
-  const constructionBaseTotalNum =
-    typeof constructionBaseTotal === "string"
-      ? parseFloat(constructionBaseTotal)
-      : constructionBaseTotal;
-
-  // Calculate totals
-  console.log("constructionBaseTotalNum", constructionBaseTotalNum)
-  const cityFactorCostValue = (constructionBaseTotalNum * factor) / 100;
-  // setCityFactorValue(cityFactorCostValue);
-  const overheadAndProfit = parseFloat(
-    ((constructionBaseTotalNum + cityFactorCostValue) * 0.15).toFixed(2)
-  );
-  console.log("index", overheadAndProfit);
+  // Helper function to get city factor checked state
+  const getCityFactorCheckedState = useCallback(() => {
+    // First check evaluated data (user changes)
+    if (evaluatedConstructionData?.cityFactor?.isChecked !== undefined) {
+      return evaluatedConstructionData.cityFactor.isChecked;
+    }
+    
+    // Then check estimation data (loaded from API)
+    if ((estimation as any)?.construction?.cityFactor?.isChecked !== undefined) {
+      return (estimation as any).construction.cityFactor.isChecked;
+    }
+    
+    // Default to false
+    return false;
+  }, [evaluatedConstructionData, estimation]);
 
   // code for total calucluations
-
-  const calculateTotals = () => {
+  const calculateTotals = useCallback(() => {
+    
     const preTotal = preConstructionRef.current?.getPreConstrcutionSubSectionTotal?.() ?? 0;
-    // Use base construction total (excludes City Factor)
     const constructionBaseTotal = constructionRef.current?.getBaseConstructionTotal?.() ?? 0;
-    console.log("Arrr base", constructionBaseTotal)
-    // const existingTotals = estimation.totals || {};
   
     const preTotalNum = typeof preTotal === "string" ? parseFloat(preTotal) : preTotal;
     const constructionBaseTotalNum = typeof constructionBaseTotal === "string"
       ? parseFloat(constructionBaseTotal)
       : constructionBaseTotal;
-  
+
+    // Get factor from project details
+    const rawFactor = estimation.projectDetails?.factor;
+    // const factor = isNaN(Number(rawFactor)) ? 0 : Number(rawFactor);
+    
+
     // Check if city factor is enabled
-    const isCityFactorChecked = evaluatedConstructionData?.cityFactor?.cityFactor?.isChecked ?? false;
-    console.log("isCityFactorChecked",isCityFactorChecked)
+    const isCityFactorChecked = getCityFactorCheckedState();
 
-
+    // Calculate city factor cost
     const cityFactorCostValue = (constructionBaseTotalNum * factor) / 100;
-    console.log("ritik",constructionBaseTotalNum, cityFactorCostValue)
-    //  Recalculate overhead only if city factor is enabled
-    const overheadAndProfit = parseFloat(
-      ((constructionBaseTotalNum + cityFactorCostValue) * 0.15).toFixed(7)
-    );
-    //  Total construction cost including cityFactor and overhead
-    const totalConstructionWithExtras =
-      constructionBaseTotalNum + (isCityFactorChecked ? cityFactorCostValue : 0) + overheadAndProfit;
-  
+    
+    // Update city factor value state
+    setCityFactorValue(cityFactorCostValue);
+
+    // Calculate overhead and profit - always based on base + city factor (if enabled)
+    const baseForOverhead = constructionBaseTotalNum + (isCityFactorChecked ? cityFactorCostValue : 0);
+    const overheadAndProfit = parseFloat((baseForOverhead * 0.15).toFixed(2));
+
+    // Total construction cost
+    const totalConstructionWithExtras = constructionBaseTotalNum + 
+      (isCityFactorChecked ? cityFactorCostValue : 0) + 
+      overheadAndProfit;
+
     const grandTotal = preTotalNum + totalConstructionWithExtras;
-  
-    console.log("🔍 Totals breakdown", {
-      preTotalNum,
-      constructionBaseTotalNum,
-      cityFactorCostValue,
-      isCityFactorChecked,
-      overheadAndProfit,
-      totalConstructionWithExtras,
-      grandTotal
-    });
-  
     setComputedTotals({
-      // ...existingTotals,
       preConstructionTotal: preTotalNum,
-  
       constructionTotal: totalConstructionWithExtras,
-  
-      // Final grand total
       grandTotal,
     });
-  };
-  
+
+  }, [estimation, evaluatedConstructionData, getCityFactorCheckedState]);
+
+  // city factor & overhead and profit cost calculations for passing to Construction component
+  const rawFactor = estimation.projectDetails?.factor;
+  const factor = isNaN(Number(rawFactor)) ? 0 : Number(rawFactor);
+
+  const constructionBaseTotal = constructionRef.current?.getBaseConstructionTotal?.() ?? 0;
+  const constructionBaseTotalNum = typeof constructionBaseTotal === "string"
+    ? parseFloat(constructionBaseTotal)
+    : constructionBaseTotal;
+
+  const isCityFactorChecked = getCityFactorCheckedState();
+  const calculatedCityFactorValue = (constructionBaseTotalNum * factor) / 100;
+  const baseForOverhead = constructionBaseTotalNum + (isCityFactorChecked ? calculatedCityFactorValue : 0);
+  const overheadAndProfit = parseFloat((baseForOverhead * 0.15).toFixed(2));
 
 
   return (
@@ -359,7 +354,7 @@ function ProjectCostEstimatorEdit() {
                 data={estimation.construction}
                 ref={constructionRef}
                 overheadAndProfit={overheadAndProfit}
-                cityFactorCostValue={cityFactorCostValue}
+                cityFactorCostValue={calculatedCityFactorValue}
                 onCheckboxToggle={(section, field, value: any) =>
                   handleCheckBoxDataChange(
                     "construction",
