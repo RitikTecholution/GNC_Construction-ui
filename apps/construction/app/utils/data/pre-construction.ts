@@ -39,7 +39,7 @@ const DESIGN_SECTION_DEFINITION: CostingFormData = {
     fields: [
       {
         name: "firstStorefrontSign",
-        label: "First Storefront Site",
+        label: "First Storefront Sign",
       },
       {
         name: "secondStorefrontSign",
