@@ -30,7 +30,6 @@ export default function EstimationsPage() {
   const searchField = params.get("searchField") || "";
   const page = parseInt(params.get("page") || "0", 10);
   const baseURL = process.env.VITE_ESTIMATION_SERVICE_BASE_URL || "";
-  console.log(baseURL);
   
   
   const actions = [
@@ -74,8 +73,8 @@ export default function EstimationsPage() {
       return estimationService.findAllEstimations(params);
     },
     placeholderData: keepPreviousData,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    staleTime: 1000,
+    gcTime: 1000,
     retry: 2,
     refetchOnWindowFocus: false,
     structuralSharing: false

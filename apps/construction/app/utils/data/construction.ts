@@ -60,7 +60,7 @@ const FLOORING_SECTION_DEFINITION: CostingFormData = {
   label: "Flooring",
   name: "flooring",
   fields: [
-    { name: "concreteSlab", label: "Concrete Flooring" },
+    { name: "concreteSlab", label: "Concrete Slab" },
     // { name: "compositeSlab", label: "Composite Slab" }, // removed this field as it is not there on UX
     { name: "floorPreparation", label: "Floor Preparation" },
     { name: "floorcuts", label: "Floorcuts" },

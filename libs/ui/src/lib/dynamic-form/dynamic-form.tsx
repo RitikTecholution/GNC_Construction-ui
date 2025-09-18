@@ -31,7 +31,7 @@ export type FormFieldConfig = {
   options?: string[] | SelectOption[];
   colSpan?: number;
   rowSpan?: 1 | 2;
-  disabled?: boolean;
+  readonly?: boolean;
   marginBottom?: 2;
   countryName?: string; 
   countryCode?: string | number; // Optional
@@ -154,7 +154,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
         {fields.map((field) => {
           const colSpan = Math.min(Math.max(field.colSpan ?? 2, 1), 8);
           const fieldHeight = field.rowSpan === 2 ? "h-16" : "h-12";
-          const fieldDisabled = !!field.disabled;
+          const fieldDisabled = !!field.readonly;
           const marginBottom = field.marginBottom === 2 ? "mb-2" : "";
           const isNumberField = (field: FormFieldConfig) => field.type === "number";
 
@@ -226,11 +226,11 @@ export const DynamicForm = forwardRef(function DynamicForm(
                         "flex items-center w-full text-sm py-2 px-3 " +
                         fieldHeight
                       }
-                      disabled={fieldDisabled}
+                      readOnly={fieldDisabled}
                     />
                   ) : (
                     <InputText
-                      disabled={field.disabled}
+                      readOnly={field.readonly}
                       id={field.name}
                       className={`p-inputtext-sm w-full bg-white border border-gray-300 rounded-md px-3 py-2 ${fieldHeight}`}
                       value={fieldState.state.value}

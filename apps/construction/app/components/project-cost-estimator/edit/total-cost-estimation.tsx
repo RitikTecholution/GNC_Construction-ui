@@ -25,7 +25,7 @@ function formatCurrency(value?: number) {
 function TotalCostEstimation({ data, evaluationTotal}: TotalCostEstimationProps & { evaluationTotal?: any }) {
   const totalsToShow = evaluationTotal || data;
   return (
-    <div className="rounded-t-lg overflow-hidden bg-blue-400 text-white p-6">
+    <div className=" overflow-hidden bg-blue-600 rounded-b-lg text-white p-6">
       {/* Top section */}
       <div className="space-y-2">
         {/* Pre-Construction */}
@@ -51,7 +51,7 @@ function TotalCostEstimation({ data, evaluationTotal}: TotalCostEstimationProps 
       </div>
 
       {/* Footer bar */}
-      <div className="bg-blue-600 h-4 rounded-b-lg" />
+      {/* <div className="bg-blue-600 h-4 rounded-b-lg" /> */}
     </div>
   );
 }

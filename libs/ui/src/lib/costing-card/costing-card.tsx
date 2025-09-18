@@ -147,7 +147,7 @@ export const CostingCard = forwardRef(function CostingCard(
               {definition.label}
             </h2>
             <InputText
-              disabled
+              readOnly
               id={definition.name}
               className="w-2/5 px-3 py-2 border border-gray-300 rounded-md bg-white text-disabled-input-text"
               value={subSectionTotal()}

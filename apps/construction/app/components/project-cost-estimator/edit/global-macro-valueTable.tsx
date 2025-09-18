@@ -199,7 +199,7 @@ export function GloablMacroValueTable(props: IAppProps) {
                     <div className="grid grid-cols-3 text-surface-500 font-medium text-lg pb-2">
                       <div className="text-left">IF LOCATION IS</div>
                       <div className="text-center">DEFAULT COST</div>
-                      <div className="text-right">ACTIONS</div>
+                      <div className="text-right">ACTION</div>
                     </div>
 
                     {/* Rows */}
@@ -269,7 +269,7 @@ export function GloablMacroValueTable(props: IAppProps) {
                                       info.rateOrValue
                                     );
                                   }}
-                                  className="w-14 bg-blue-300 text-black h-8 font-semibold rounded-md flex justify-center items-center"
+                                  className="w-14  text-black h-8 border-gray-900 shadow-sm cursor-pointerfont-semibold rounded-md flex justify-center items-center hover:text-white hover:bg-blue-400"
                                 >
                                   Edit
                                 </span>

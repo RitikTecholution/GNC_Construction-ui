@@ -76,7 +76,7 @@ const PreConstruction = forwardRef<PreConstructionRef, PreConstructionProps>(
     return (
       <div>
         <h2 className="p-6 text-2xl font-semibold text-gray-500  w-3/5 h-12">
-          pre-construction
+          Pre-Construction
         </h2>
 
         {PRECONSTRUCTION_SECTION_DEFINITIONS.map((section) => (
