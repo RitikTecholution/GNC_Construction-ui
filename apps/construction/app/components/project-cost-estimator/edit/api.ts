@@ -175,10 +175,11 @@ export const useDefaultValues = (segmentCode: string, searchValue: string) => {
     queryKey: ["defaultValues", segmentCode, searchValue],
     queryFn: () => fetchDefaultValues(segmentCode,searchValue),
     enabled: !!segmentCode, // only call if segmentCode exists
-    staleTime: 5 * 60 * 1000, // 5 mins
-    gcTime: 10 * 60 * 1000,   // 10 mins
+    staleTime: 2 * 60 * 1000, // 2 mins
+    gcTime: 5 * 60 * 1000,   // 5 mins
     retry: 2,
     refetchOnWindowFocus: false,
+    refetchOnMount: "always"
   });
 };
 
