@@ -30,8 +30,6 @@ export class EstimationService {
       { baseURL }
     );
 
-    // pdf download API
-    this.pdfApi = new ApiWrapper<any>(`estimations/${12}`, { baseURL });
     this.evaluationApi = new ApiWrapper<Estimation | EstimationListItem>(
       "estimations/evaluate",
       { baseURL }
@@ -83,7 +81,7 @@ export class EstimationService {
 
   // Download PDF for a given estimation
   downloadPdf = (id: EstimationId): Promise<Blob> => {
-    return this.estimationApi.getFile(`${id}/pdf`);
+    return this.estimationApi.getFile(`${id}/export`);
   };
 
   // evaluation API

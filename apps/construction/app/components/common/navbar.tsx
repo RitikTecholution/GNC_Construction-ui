@@ -5,6 +5,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { estimationService } from "../../service.instances";
 import { Tooltip } from "primereact/tooltip";
 import { BreadCrumb } from 'primereact/breadcrumb';
+import { toast } from "react-hot-toast";
 
 const Navbar = ({
   data,
@@ -64,10 +65,12 @@ const Navbar = ({
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
+      toast.success("Estimation downloaded successfully!");
     } catch (err) {
+      toast.error("Error while downloading  estimation");
       console.error("Failed to download PDF", err);
     }
-  };
+  }
 
   const showErrorOnrefreshPage = () => {
     console.log("show error on page refresh");
