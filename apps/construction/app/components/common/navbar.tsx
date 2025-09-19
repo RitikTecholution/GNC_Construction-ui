@@ -95,7 +95,7 @@ const Navbar = ({
   };
   
 
-  const showErrorOnrefreshPage = () => {
+  const createNewForm = () => {
     console.log("show error on page refresh");
     window.location.href = "/create"
   }; 
@@ -159,7 +159,7 @@ const Navbar = ({
 
       <div className="flex items-center gap-3">
         <CommonButton
-          onClick={showErrorOnrefreshPage}
+          onClick={createNewForm}
           icon="pi pi-plus"
           className="w-10 h-10 flex items-center justify-center text-2xl leading-none border border-border-gray rounded-md cursor-pointer"
           tooltip="Create New Estimation"
