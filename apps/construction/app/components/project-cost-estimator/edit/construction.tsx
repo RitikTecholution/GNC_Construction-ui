@@ -53,18 +53,26 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
     );
 
     const getAllData = () => {
-      const allSections = [...CONSTRUCTION_SECTION_DEFINITIONS, CITY_FACTOR_SECTION_DEFINITION];
+      const allSections = [
+        ...CONSTRUCTION_SECTION_DEFINITIONS,
+        CITY_FACTOR_SECTION_DEFINITION,
+      ];
     
       return allSections.reduce((acc, section) => {
         const ref = costingCardRefs.current[section.name];
+    
         if (ref?.current) {
-          return {
-            ...acc,
-            [section.name]: ref.current.getFormData(),
+          const formData = ref.current.getFormData?.() ?? {};
+          const total = ref.current.getSubSectionTotal?.() ?? 0;
+    
+          acc[section.name] = {
+            [`${section.name}Total`]: total,
+            ...formData,
           };
         }
+    
         return acc;
-      }, {});
+      }, {} as Record<string, any>);
     };
     
     const getConstrcutionSubSectionTotal = () => {

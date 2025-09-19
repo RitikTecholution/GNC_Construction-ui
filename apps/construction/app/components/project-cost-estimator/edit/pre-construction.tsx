@@ -38,20 +38,27 @@ const PreConstruction = forwardRef<PreConstructionRef, PreConstructionProps>(
 
     // Function to get all data from CostingCards
     const getAllData = () => {
-      const allData = PRECONSTRUCTION_SECTION_DEFINITIONS.reduce(
-        (acc, section) => {
-          const ref = costingCardRefs.current[section.name];
-          if (ref?.current) {
-            return {
-              ...acc,
-              [section.name]: ref.current.getFormData(),
-            };
-          }
-          return acc;
-        },
-        {} as Record<string, any>
-      );
-
+      const allData = PRECONSTRUCTION_SECTION_DEFINITIONS.reduce((acc, section) => {
+        const ref = costingCardRefs.current[section.name];
+        if (ref?.current) {
+          const formData = ref.current.getFormData();
+    
+          // Get actual subsection total from the CostingCard ref
+          const total = ref.current.getSubSectionTotal
+            ? ref.current.getSubSectionTotal()
+            : 0;
+    
+          return {
+            ...acc,
+            [section.name]: {
+              [`${section.name}Total`]: total,
+              ...formData,
+            },
+          };
+        }
+        return acc;
+      }, {} as Record<string, any>);
+    
       return allData;
     };
 
