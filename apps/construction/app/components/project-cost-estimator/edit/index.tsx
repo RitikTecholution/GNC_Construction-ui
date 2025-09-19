@@ -115,9 +115,13 @@ function ProjectCostEstimatorEdit() {
 
   const siteName = [
     {
-      label: data?.data?.projectDetails?.siteName || "New Estimation",
+      label: (
+        <span style={{ color: "#334155", fontWeight: "bold" }}>
+          {data?.data?.projectDetails?.siteName || "New Estimation"}
+        </span>
+      ),
     },
-  ];
+  ] as any[];
 
   useEffect(() => {
     if (

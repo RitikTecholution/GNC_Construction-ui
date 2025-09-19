@@ -1,7 +1,7 @@
 
 import React, { useEffect } from "react";
 import { CommonButton } from "@libs/ui";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { estimationService } from "../../service.instances";
 import { Tooltip } from "primereact/tooltip";
 import { BreadCrumb } from 'primereact/breadcrumb';
@@ -18,7 +18,7 @@ const Navbar = ({
 }) => {
   const { id } = useParams();
   const navigate = useNavigate();
-
+  const location = useLocation();
   const numericId = parseInt(id ?? "", 10) || 0;
 
   //  Automatically redirect to /edit/1 if data is undefined and current ID is not 1
@@ -97,6 +97,7 @@ const Navbar = ({
 
   const showErrorOnrefreshPage = () => {
     console.log("show error on page refresh");
+    window.location.href = "/create"
   }; 
 
   const params = new URLSearchParams(window.location.search);
@@ -145,9 +146,7 @@ const Navbar = ({
             {data?.data?.projectDetails?.siteName || "New Estimation"}
           </h2>
           <p className="text-sm text-gray-500">
-            <span
-             
-            >
+            <span>
               {formatDateString(createdAt)}
             </span>{" "}
             &bull;{" "}
