@@ -58,7 +58,7 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
         CITY_FACTOR_SECTION_DEFINITION,
       ];
     
-      return allSections.reduce((acc, section) => {
+      const data = allSections.reduce((acc, section) => {
         const ref = costingCardRefs.current[section.name];
     
         if (ref?.current) {
@@ -73,7 +73,13 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
     
         return acc;
       }, {} as Record<string, any>);
+    
+      return {
+        ...data,
+        overheadAndProfit,
+      };
     };
+    
     
     const getConstrcutionSubSectionTotal = () => {
       const allSections = [...CONSTRUCTION_SECTION_DEFINITIONS, CITY_FACTOR_SECTION_DEFINITION];
