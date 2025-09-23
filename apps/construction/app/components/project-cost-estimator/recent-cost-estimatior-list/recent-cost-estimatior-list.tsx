@@ -48,7 +48,7 @@ export default function EstimationsPage() {
     searchField: "", // Initially empty
     pagination: { pageIndex: 0, pageSize: 5 },
   });
-fetch("/api/pce/estimations?PageNumber=1&PageSize=10&searchParams=&searchType=Site+Name")
+
   // 👇 Apply debounce to search term
   const debouncedSearch = useDebounce(tableState.search, 500);
 
