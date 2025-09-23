@@ -15,7 +15,7 @@ interface User {
   email: string
 }
 
-export const useAuthStore = create<AuthState>()(
+export const useAzureAuthStore = create<AuthState>()(
   devtools(
     persist(
       (set) => ({
