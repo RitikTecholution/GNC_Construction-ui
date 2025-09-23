@@ -183,8 +183,8 @@ export function TableWrapper<TData extends Record<string, any>>({
         tableStyle={{ minWidth: "50rem" }}
         className="border border-gray-200 rounded"
         header={
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div className="flex flex-col sm:flex-row gap-3 items-center">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex gap-3 items-center">
               {/* Search input */}
               <span className="p-input-icon-left">
                 <IconField iconPosition="left">
