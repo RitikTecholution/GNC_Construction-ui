@@ -1,10 +1,5 @@
 import { createClient } from "graphql-ws";
 import { v4 as uuidv4 } from "uuid";
-// Replaced invalid alias import with local config sourced from env
-const config = {
-  VITE_PROPOSALS_ASSISTANT_NAME: "Projectcostestimator",
-  VITE_WEBSOCKET_URL: "wss://dev-egpt.gcp.gnc-hq.com/graphql",
-};
 import { encodeParam, replaceAsteriskInAnchor } from "./helpers";
 import {
   DEFAULT_WEBSOCKET_CONFIG,
@@ -14,7 +9,13 @@ import {
 } from "./constants";
 import { MessageRequest, StatusMessage, StreamResponse } from "./types";
 import { processArtifactData } from "./coreHelpers";
-import useAuthStore from "../store/src/lib/userDetailsStore";
+import { useAuthStore } from "@libs/store";
+// Replaced invalid alias import with local config sourced from env
+const config = {
+  VITE_PROPOSALS_ASSISTANT_NAME: "Projectcostestimator",
+  VITE_WEBSOCKET_URL: "wss://dev-egpt.gcp.gnc-hq.com/graphql",
+};
+
 
 export const extractWaitMessage = (inputString: string): string => {
   const prefix = "WaitMessage: ";

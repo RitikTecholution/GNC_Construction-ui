@@ -1,11 +1,11 @@
 
 
 export const API_ENDPOINTS = {
-  BACKEND: `https://dev-cw.gcp.gnc-hq.com/backend`,
-  PROJECT: `https://dev-cw.gcp.gnc-hq.com/backend/projects`,
-  ARTIFACT: `https://dev-cw.gcp.gnc-hq.com/backend/proposals/artifact`,
-  FILE_CONTENT: `https://dev-cw.gcp.gnc-hq.com/backend/gcs/get-file-content`,
-  PROJECT_FILES: `https://dev-cw.gcp.gnc-hq.com/backend/projects/{project_id}`,
+  BACKEND: `${process.env.VITE_CW_BACKEND_URL}/backend`,
+  PROJECT: `${process.env.VITE_CW_BACKEND_URL}/backend/projects`,
+  ARTIFACT: `${process.env.VITE_CW_BACKEND_URL}/backend/proposals/artifact`,
+  FILE_CONTENT: `${process.env.VITE_CW_BACKEND_URL}/backend/gcs/get-file-content`,
+  PROJECT_FILES: `${process.env.VITE_CW_BACKEND_URL}/backend/projects/{project_id}`,
 };
 
 export const STATUS_TYPES = {

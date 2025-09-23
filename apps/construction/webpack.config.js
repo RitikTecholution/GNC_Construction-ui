@@ -57,7 +57,8 @@ module.exports = {
       "@libs/auth": path.resolve(__dirname, "../../libs/auth/src"),
       '@libs/store': path.resolve(__dirname, "../../libs/store/src"),
       '@libs/services': path.resolve(__dirname, "../../libs/services/index.ts"),
-      '@libs/utils': path.resolve(__dirname, "../../libs/utils")
+      '@libs/utils': path.resolve(__dirname, "../../libs/utils"),
+      '@libs/types': path.resolve(__dirname, "../../libs/types/src/index.ts"),
     },
   },
 

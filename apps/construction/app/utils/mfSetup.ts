@@ -11,13 +11,8 @@ import {
 import { fetchProjectContext, getArtifactById } from "./dataManagement";
 import { getResponseAndWidget } from "./aiServices";
 
-import {
-  ArtifactContext,
-  User,
-  UserDetailsRequest,
-} from "../types/src/index";
-import useAuthStore from "../store/src/lib/userDetailsStore";
-
+import { User, ArtifactContext, UserDetailsRequest  } from "libs/types/src";
+import { useAuthStore } from "@libs/store";
 interface SetupConfig {
   setProjectId: (id: string) => void;
   setUserEmail: (email: string) => void;

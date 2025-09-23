@@ -9,8 +9,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'react-hot-toast';
 import { v4 as uuidv4 } from 'uuid';
 import { useModeDataStore } from '@libs/store';
-import { ProjectContextData } from 'libs/utils/types';
-import { setupMicroFrontend } from '@libs/utils';
+// import { ProjectContextData } from 'libs/utils/types';
+import { ProjectContextData } from './utils/types';
+// import { setupMicroFrontend } from '@libs/utils';
+import { setupMicroFrontend } from './utils/mfSetup';
 
 export default function RemoteProjectCostEstimatorApp(): JSX.Element {
   const [widgetToOpen, setWidgetToOpen] = useState<string | null>(
