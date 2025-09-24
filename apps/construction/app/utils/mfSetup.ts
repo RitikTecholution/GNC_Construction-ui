@@ -71,7 +71,7 @@ export const setupMicroFrontend = (config: SetupConfig) => {
       setProjectId(request?.projectId as string);
       setUserEmail(request?.userEmail as string);
 
-      console.log("Request received in Proposals Mode Test:", request);
+      console.log("Request received in GNC Mode Test:", request);
 
       await fetchProjectContext(request.projectId as string, {
         setProjectContext,
@@ -107,7 +107,7 @@ export const setupMicroFrontend = (config: SetupConfig) => {
   const widgetDataSubscription = mfApi.subscribe<widgetDataResponseInterface>(
     MF_EVENTS.RECEIVE_WIDGET_DATA,
     async (response: any) => {
-      console.log("[TEST] Proposals Mode received child data", response);
+      console.log("[TEST] GNC PCE Mode received child data", response);
       response["requestStatus"] = "success";
       mfApi.dispatch(MF_EVENTS.RECEIVE_PROJECT_DATA, response);
     }
@@ -144,7 +144,7 @@ export const setupMicroFrontend = (config: SetupConfig) => {
     }
   );
 
-  const userDetailsPayload: UserDetailsRequest = { modeName: "Proposals Mode" };
+  const userDetailsPayload: UserDetailsRequest = { modeName: "GNC_PCE Mode" };
   mfApi.dispatch(MF_EVENTS.GET_USER_DETAILS, userDetailsPayload);
 
   const userDetailsSubscription = mfApi.subscribe<User>(
@@ -204,10 +204,10 @@ export const setupMicroFrontend = (config: SetupConfig) => {
   //   }
   // );
 
-  console.log("[MODE] Proposals Mode MicroFrontend API initialized");
+  console.log("[MODE] GNC Mode MicroFrontend API initialized");
 
   mfApi.dispatch(MF_EVENTS.REMOTE_READY, {
-    modeName: "Proposals Mode",
+    modeName: "GNC_PCE Mode",
     isLoaded: true,
   });
 

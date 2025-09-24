@@ -39,7 +39,7 @@ export const useModeDataStore = create<ModeDataStore>((set) => ({
     artifactId: uuidv4(),
     artifactTitle: "This is default value",
     artifactData: {},
-    modeName: "Proposals Mode",
+    modeName: "GNC_PCE Mode",
     widgetName: "home-screen",
     userEmail: "",
   },
