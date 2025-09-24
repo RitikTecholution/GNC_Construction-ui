@@ -48,8 +48,8 @@ export interface IMicroFrontendApi {
 
 export const DEFAULT_WEBSOCKET_CONFIG = {
   GUEST_SESSION_ID: "ritikDubey@techolution.com-1234",
-  ORGANIZATION_NAME: "techolution",
-  AI_MODEL: "claude-35-sonnet",
+  ORGANIZATION_NAME: "gnc",
+  AI_MODEL: "bestai",
   USER_NAME: "Ritik Dubey",
   USER_EMAIL: "ritik.dubey@techolution.com",
   USER_ID: "0804b20a-2414-40c8-afd1-1bf0703e9d6e",
