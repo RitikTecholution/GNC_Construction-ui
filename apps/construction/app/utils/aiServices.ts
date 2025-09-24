@@ -286,31 +286,61 @@ export const getResponseAndWidget = async (
       }
     }`,
 
-      variables: {
-        guestSessionId: window.location.pathname.split("/chat/")[1] || uuidv4(), //`${user?.email}-${project._id ? project._id : ""}`,
+      // variables: {
+      //   guestSessionId: window.location.pathname.split("/chat/")[1] || uuidv4(), //`${user?.email}-${project._id ? project._id : ""}`,
 
+      //   sessionId: `${
+      //     DEFAULT_WEBSOCKET_CONFIG.ORGANIZATION_NAME
+      //   }-${chatAssistantName}-${uuidv4()}`,
+      //   name: encodeParam(chatAssistantName),
+      //   organizationName: encodeParam(
+      //     DEFAULT_WEBSOCKET_CONFIG.ORGANIZATION_NAME
+      //   ),
+      //   aiModel: encodeParam(DEFAULT_WEBSOCKET_CONFIG.AI_MODEL),
+      //   prompt:
+      //     replyMessage === ""
+      //       ? encodeParam(formattedQuery)
+      //       : encodeParam(replyMessage + "\n" + formattedQuery),
+      //   userName: encodeParam(user?.provider?.name), //encodeParam("yash-mathur"),
+      //   userEmailId: encodeParam(user?.email), //encodeParam("yash.mathur@techolution.com"),
+      //   userId: encodeParam(DEFAULT_WEBSOCKET_CONFIG.USER_ID),
+      //   requestId: encodeParam(requestId),
+      //   replyMessage: replyMessage,
+      //   notificationSessionId: sessionId,
+      //   images: JSON.stringify([]),
+      //   customMetaData: customMetaData,
+      //   // metadata: JSON.stringify({"key": "value"}) // Add your metadata object here
+      // },
+      variables: {
         sessionId: `${
           DEFAULT_WEBSOCKET_CONFIG.ORGANIZATION_NAME
         }-${chatAssistantName}-${uuidv4()}`,
-        name: encodeParam(chatAssistantName),
+        name: encodeParam(chatAssistantName) || "projectcostestimator",
         organizationName: encodeParam(
           DEFAULT_WEBSOCKET_CONFIG.ORGANIZATION_NAME
         ),
         aiModel: encodeParam(DEFAULT_WEBSOCKET_CONFIG.AI_MODEL),
-        prompt:
-          replyMessage === ""
+        prompt:  replyMessage === ""
             ? encodeParam(formattedQuery)
             : encodeParam(replyMessage + "\n" + formattedQuery),
-        userName: encodeParam(user?.provider?.name), //encodeParam("yash-mathur"),
-        userEmailId: encodeParam(user?.email), //encodeParam("yash.mathur@techolution.com"),
-        userId: encodeParam(DEFAULT_WEBSOCKET_CONFIG.USER_ID),
+        userName: encodeParam(user?.provider?.name), //encodeParam("Ritik Dubey"),
+        userEmailId: encodeParam(user?.email), //encodeParam("ritik.dubey@techolution.com"),
+        userId: encodeParam(user?._id || DEFAULT_WEBSOCKET_CONFIG.USER_ID),
         requestId: encodeParam(requestId),
         replyMessage: replyMessage,
-        notificationSessionId: sessionId,
+         notificationSessionId: sessionId,
         images: JSON.stringify([]),
         customMetaData: customMetaData,
-        // metadata: JSON.stringify({"key": "value"}) // Add your metadata object here
-      },
+        chatPreviewId: `${
+          DEFAULT_WEBSOCKET_CONFIG.ORGANIZATION_NAME
+        }-${chatAssistantName}-${uuidv4()}`,
+        testQuestion: "",
+        testAnswer: "",
+        testVariants: "{\"Edit\":[],\"Add\":[],\"Delete\":[]}",
+        agent_config: null,
+        isAudioAgent: false
+    }
+
     });
 
     const accordianMessageArray: any[] = [];
