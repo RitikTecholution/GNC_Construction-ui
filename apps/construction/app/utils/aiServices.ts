@@ -12,7 +12,7 @@ import { processArtifactData } from "./coreHelpers";
 import { useAuthStore } from "@libs/store";
 // Replaced invalid alias import with local config sourced from env
 const config = {
-  VITE_PROPOSALS_ASSISTANT_NAME: "Projectcostestimator",
+  VITE_GNC_PCE_ASSISTANT_NAME: "Projectcostestimator",
   VITE_WEBSOCKET_URL: "wss://dev-egpt.gcp.gnc-hq.com/graphql",
 };
 
@@ -229,7 +229,7 @@ export const getResponseAndWidget = async (
   setWaitMessageLoading(false);
 
   const chatAssistantName =
-    assistantName ?? config.VITE_PROPOSALS_ASSISTANT_NAME;
+    assistantName ?? config.VITE_GNC_PCE_ASSISTANT_NAME ?? "";
   const client = await createClient({
     url: config.VITE_WEBSOCKET_URL ?? "",
   });
