@@ -287,7 +287,7 @@ export const getResponseAndWidget = async (
     }`,
 
       // variables: {
-      //   guestSessionId: window.location.pathname.split("/chat/")[1] || uuidv4(), //`${user?.email}-${project._id ? project._id : ""}`,
+        // guestSessionId: window.location.pathname.split("/chat/")[1] || uuidv4(), //`${user?.email}-${project._id ? project._id : ""}`,
 
       //   sessionId: `${
       //     DEFAULT_WEBSOCKET_CONFIG.ORGANIZATION_NAME
@@ -312,6 +312,7 @@ export const getResponseAndWidget = async (
       //   // metadata: JSON.stringify({"key": "value"}) // Add your metadata object here
       // },
       variables: {
+        guestSessionId: window.location.pathname.split("/chat/")[1] || uuidv4(), //`${user?.email}-${project._id ? project._id : ""}`,
         sessionId: `${
           DEFAULT_WEBSOCKET_CONFIG.ORGANIZATION_NAME
         }-${chatAssistantName}-${uuidv4()}`,
@@ -328,7 +329,7 @@ export const getResponseAndWidget = async (
         userId: encodeParam(user?._id || DEFAULT_WEBSOCKET_CONFIG.USER_ID),
         requestId: encodeParam(requestId),
         replyMessage: replyMessage,
-         notificationSessionId: sessionId,
+        notificationSessionId: sessionId,
         images: JSON.stringify([]),
         customMetaData: customMetaData,
         chatPreviewId: `${
