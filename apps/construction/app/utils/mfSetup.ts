@@ -65,7 +65,7 @@ export const setupMicroFrontend = (config: SetupConfig) => {
 
   // Handle main message subscription
   const messageSubscription = mfApi.subscribe<MessageRequest>(
-    "GNC_PCE Modedev",
+    "GNC_PCE Mode",
     async (request: any) => {
       console.log("Received in mode: ", request);
       setProjectId(request?.projectId as string);
