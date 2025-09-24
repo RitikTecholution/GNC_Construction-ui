@@ -148,7 +148,7 @@ const getAssistantObj = async (
             // artifactTitle: "This is from AI Service",
             artifactSubTitle: `Click to view!`,
             artifactData: processArtifactData(message.content),
-            modeName: "Proposals Mode",
+            modeName: "GNC_PCE Mode",
             widgetName: continueChatResult.responded_by,
             userEmail: userEmail,
             projectId: projectId,
