@@ -198,7 +198,7 @@ export function TableWrapper<TData extends Record<string, any>>({
                     }
                     value={tableState.search}
                     onChange={(e) => handleSearchChnage(e)}
-                    className="w-80"
+                    className="w-88 p-2"
                     disabled={!tableState.searchField}
                   />
                 </IconField>
@@ -244,7 +244,7 @@ export function TableWrapper<TData extends Record<string, any>>({
             <CommonButton
               icon="pi pi-plus"
               value="Create New Estimation"
-              className="flex justify-center items-center gap-2.5 bg-dark-red text-white px-4 py-2 rounded transition cursor-pointer text-md font-light"
+              className="flex justify-center items-center gap-2.5 bg-red-500 text-white px-4 py-2 rounded transition cursor-pointer text-md font-light"
               onClick={() => navigate("/create")}
             />
           </div>

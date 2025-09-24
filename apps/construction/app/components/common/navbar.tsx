@@ -176,7 +176,7 @@ const Navbar = ({
         />
 
         <CommonButton
-          className="flex items-center gap-2 rounded-md bg-dark-red text-white border-none hover:bg-[#c2152e] px-4 py-2 cursor-pointer"
+          className="flex items-center gap-2 rounded-md bg-red-500 text-white border-none hover:bg-[#c2152e] px-4 py-2 cursor-pointer"
           icon="pi pi-check"
           value="Save Changes"
           onClick={onSave}

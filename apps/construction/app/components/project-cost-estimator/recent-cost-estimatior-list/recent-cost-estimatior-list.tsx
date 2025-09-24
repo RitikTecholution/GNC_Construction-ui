@@ -36,7 +36,7 @@ export default function EstimationsPage() {
     {
       label: "View",
       className:
-        "text-black bg-transparent px-2 py-2 border-gray-900 rounded-lg shadow-sm cursor-pointer hover:text-white hover:bg-blue-400",
+        "text-black px-2 py-2 border-[0.5px] border-gray-800 rounded-lg shadow-sm cursor-pointer hover:text-white hover:bg-blue-600",
       onClick: (row: EstimationListItem) => {
         navigate(`/edit/${row.estimationNumber}?search=${search}&searchField=${searchField}&page=${page}`);
       },
