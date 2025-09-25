@@ -93,11 +93,27 @@ function ProjectCostEstimatorEdit() {
     }
   };
 
+  const savedOverheadAndProfitRef = useRef<any>(null);
+  const isValidOverhead = (value: any) => {
+    return value !== null && value !== undefined && (
+      typeof value === 'number' || (typeof value === 'object' && Object.keys(value).length > 0)
+    );
+  };
+
   const onChangeCallback = () => {
-    // TODO: onChange changes
-    if(unlockSegments){
+    if (unlockSegments) {
+      let overheadAndProfit = estimation.construction.overheadAndProfit;
+      if (isValidOverhead(overheadAndProfit)) {
+        savedOverheadAndProfitRef.current = overheadAndProfit;
+      }
+      if (!isValidOverhead(overheadAndProfit)) {
+        overheadAndProfit = savedOverheadAndProfitRef.current;
+      }
       setPreConstructionEvaluatedData(estimation.preConstruction);
-      setConstructionEvaluatedData(estimation.construction);
+      setConstructionEvaluatedData({
+        ...estimation.construction,
+        overheadAndProfit,
+      });
     }
   };
 
@@ -218,6 +234,13 @@ function ProjectCostEstimatorEdit() {
       setUnlockSegments(data.data.unlockSegments);
     }
   }, [data]);
+
+  useEffect(() => {
+    if (updateMutation.isSuccess && updateMutation.data) {
+      setUnlockSegments((updateMutation.data.data as any)?.unlockSegments)
+    }
+  }, [updateMutation.isSuccess, updateMutation.data]);
+
 
   // Helper function to get city factor checked state
   const getCityFactorCheckedState = useCallback(() => {
