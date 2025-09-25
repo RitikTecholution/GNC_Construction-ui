@@ -371,6 +371,7 @@ export const getResponseAndWidget = async (
               content: waitMessage,
               id: uuidv4(),
             },
+            isStreamEnd: (event?.data?.chatStream?.continueChatResult?.isEnd as boolean) || false,
           };
 
           mfApi.dispatch(MF_EVENTS.PROCESS_STATUS, thinkingStatusMessage);
@@ -396,14 +397,18 @@ export const getResponseAndWidget = async (
             time: new Date(),
             isThinking: true,
             thinkingResponse: assistantObject,
+            isStreamEnd: (event?.data?.chatStream?.continueChatResult?.isEnd as boolean) || false,
           };
 
           mfApi.dispatch(MF_EVENTS.PROCESS_STATUS, thinkingStatusMessage);
-
-          if (event?.data?.chatStream?.continueChatResult?.isEnd) {
+          if (thinkingStatusMessage.isStreamEnd) {
             setIsStreaming(false);
             setRenderDone(true);
           }
+          // if (event?.data?.chatStream?.continueChatResult?.isEnd) {
+          //   setIsStreaming(false);
+          //   setRenderDone(true);
+          // }
         }
       }
     } catch (error) {

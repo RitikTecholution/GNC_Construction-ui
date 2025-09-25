@@ -38,6 +38,7 @@ export interface StatusMessage {
   modeName?: string;
   isThinking?: boolean;
   thinkingResponse?: any;
+  isStreamEnd?: boolean;
 }
 
 export interface MessageRequest {
