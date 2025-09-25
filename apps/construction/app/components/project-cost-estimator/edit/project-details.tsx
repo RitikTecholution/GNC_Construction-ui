@@ -40,9 +40,9 @@ const ProjectDetails = forwardRef<ProjectDetailsRef, ProjectDetailsProps>(
 
     return (
       <div className="bg-white rounded-md p-4">
-        <h2 className="text-2xl font-semibold text-gray-700 mb-4">
+        {/* <h2 className="text-2xl font-semibold text-gray-700 mb-4">
           Project Details
-        </h2>
+        </h2> */}
 
         <DynamicForm
           ref={formRef}
