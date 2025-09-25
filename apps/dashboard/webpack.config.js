@@ -1,9 +1,15 @@
 const path = require("path");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const { ModuleFederationPlugin } = require("webpack").container;
+const webpack =require("webpack")
+const ENV = process.env.APP_ENV || "dev"; // dev | qa | prod
+
+require("dotenv").config({
+  path: path.resolve(__dirname, `.env.${ENV}`),
+});
 
 module.exports = {
-  mode: "development",
+  mode: ENV === "prod" ? "production" : "development",
   entry: path.resolve(__dirname, "./app/entry.client.tsx"),
   output: {
     path: path.resolve(__dirname, "dist"),
@@ -31,12 +37,24 @@ module.exports = {
     new HtmlWebpackPlugin({
       template: "./app/index.html",
     }),
+    new webpack.DefinePlugin({
+      'process.env.VITE_CS_MODE_BASE_NAME': JSON.stringify(process.env.VITE_CS_MODE_BASE_NAME),
+      'process.env.VITE_ESTIMATION_SERVICE_BASE_URL': JSON.stringify(process.env.VITE_ESTIMATION_SERVICE_BASE_URL),
+      // Add other environment variables as needed
+      'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'development'),
+      'process.env.VITE_CW_BACKEND_URL': JSON.stringify(process.env.VITE_CW_BACKEND_URL),
+    }),
   ],
+
+  
   resolve: {
     extensions: [".tsx", ".ts", ".js"],
     alias: {
       "@libs/ui": path.resolve(__dirname, "../../libs/ui/src"),
       "@libs/auth": path.resolve(__dirname, "../../libs/auth/src"),
+      '@libs/store': path.resolve(__dirname, "../../libs/store/src"),
+      '@libs/services': path.resolve(__dirname, "../../libs/services/index.ts"),
+      '@libs/utils': path.resolve(__dirname, "../../libs/utils")
     },
   },
   module: {
