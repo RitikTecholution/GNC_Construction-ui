@@ -1,7 +1,8 @@
 import { AxiosRequestHeaders, Method } from "axios";
 import axios from "axios";
+import { useAuthStore } from "@libs/store";
 export const axiosInstance = axios.create({});
-
+const { user } = useAuthStore.getState();
 const handleUnauthorized = () => {
     window.location.href = "/home";
 };
@@ -32,7 +33,7 @@ export const apiConnector = (
     headers: sessionStorage.getItem('token')
       ? {
           ...headers,
-          Authorization: `Bearer ${localStorage.getItem('next_auth') || sessionStorage.getItem('token')}`,
+          Authorization: `Bearer ${user?.accessToken || sessionStorage.getItem('csrf')}`,
         }
       : headers ?? undefined,
     params: params ?? undefined,
