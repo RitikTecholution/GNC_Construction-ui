@@ -32,6 +32,7 @@ export const MF_EVENTS = {
   RECEIVE_USER_DETAILS: "RECEIVE_USER_DETAILS", //This event will be used to send details from host to mode
   TRIGGER_SUBMODE: "TRIGGER_SUBMODE", // this event is used to trigger the host to execute the sub mode request;
   TRANSFER_SUBMODE_REQUEST: "TRANSFER_SUBMODE_REQUEST", // this event is used by host to transfer the data to the sub mode;
+  SWITCH_CURRENT_MODE: "SWITCH_CURRENT_MODE"  // switch mode from dashboard to GNC_PCE
 };
 export interface ProjectDataRequest {
   projectId: string;

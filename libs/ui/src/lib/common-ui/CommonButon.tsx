@@ -11,6 +11,7 @@ export interface IAppProps {
   label?: string;
   ariaLabel?: string;
   tooltip?: string;
+  style?: React.CSSProperties;
 }
 
 export default function CommonButton(props: IAppProps) {
@@ -25,6 +26,7 @@ export default function CommonButton(props: IAppProps) {
       }}
       icon={props.icon}
       className={props.className}
+      style={props.style} 
       onClick={props.onClick}
       disabled={props.disabled}
       aria-label={props.ariaLabel}
