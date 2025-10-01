@@ -1,0 +1,6 @@
+/* Remote-only Tailwind (Tailwind v4): only utilities to avoid base resets */
+@tailwind utilities;
+
+@import "primeicons/primeicons.css";
+@import "primereact/resources/themes/lara-light-blue/theme.css";
+@import "primereact/resources/primereact.min.css";

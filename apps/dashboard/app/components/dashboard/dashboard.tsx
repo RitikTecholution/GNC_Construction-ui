@@ -1,78 +1,196 @@
+
 import React from "react";
 import { CommonButton } from '@libs/ui';
 import { Card } from "primereact/card";
 import { useNavigate } from 'react-router-dom';
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { estimationService } from "../../service.instances";
+import { ProgressSpinner } from "primereact/progressspinner";
+import { IMicroFrontendApi, MF_EVENTS } from "../../../../../apps/construction/app/utils/constants";
+
 
 function DashboardPage() {
-    const navigate = useNavigate();
+  const mfApi = window.hostMicroFrontendApi;
+  const navigate = useNavigate();
+  const { data, isLoading, isError, error } = useQuery<any>({
+    queryKey: ["estimationsCount"],
+    queryFn: () => estimationService.findAllEstimations(),
+    placeholderData: keepPreviousData,
+    staleTime: 1000,
+    gcTime: 1000,
+    retry: 2,
+    refetchOnWindowFocus: false,
+    structuralSharing: false
+  });
+
+  const estimationCount = data?.data?.meta?.totalCount ?? 0;
+
+  if (isLoading) {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          height: '100vh',
+        }}
+      >
+        <ProgressSpinner />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          height: '100vh',
+          color: '#dc2626'
+        }}
+      >
+        <p>Error loading dashboard data: {error.message || "Unknown error"}</p>
+      </div>
+    );
+  }
+
   const cards = [
     {
       title: "Project Cost Estimator",
-      count: "100 estimations", // Replace with actual API res
+      count: `${estimationCount} estimations`,
       description:
         "Create detailed cost estimates for new store construction and renovation projects.",
       buttonText: "View estimations",
-      icon: "pi pi-home", // Replace with actual icon
-      buttonColor: "bg-pink-100 text-pink-600",
-      action: () => navigate('/'),
+      icon: "pi pi-home",
+      buttonColor: "#fce7f3",
+      buttonTextColor: "#db2777",
+      action: () => {
+        // window.location.href = `${window.location.origin}/mode/GNC_PCE%20Mode`;
+        mfApi.dispatch(MF_EVENTS.SWITCH_CURRENT_MODE, {
+          triggerModeName : "GNC_PCE Mode",
+        });
+      },
     },
     {
       title: "Construction Scheduler",
-      count: "15 schedules",
-      description:
-        "Advanced construction cost analysis and project timeline management.",
+      count: "0 schedules",
+      description: "Advanced construction cost analysis and project timeline management.",
       buttonText: "Launch Application",
       icon: "pi pi-wrench",
-      buttonColor: "bg-pink-100 text-pink-600",
-    },
-    {
-      title: "Airfare",
-      count: "10 projects",
-      description: "View all regularly sent insights.",
-      buttonText: "All email insights",
-      icon: "pi pi-wrench",
-      buttonColor: "bg-pink-100 text-pink-600",
+      buttonColor: "#fce7f3",
+      buttonTextColor: "#db2777",
+      disabled: true, // Add this flag
+      action: () => console.log("Scheduler Clicked"),
     },
   ];
 
   return (
-    <div className="p-8 bg-white min-h-screen">
-      <h1 className="text-3xl font-bold text-pink-600 mb-2">
+    <div
+      style={{
+        padding: "2rem",
+        backgroundColor: "white",
+        minHeight: "100vh",
+      }}
+    >
+      <h1
+        style={{
+          fontSize: "1.875rem",
+          fontWeight: "bold",
+          color: "#db2777",
+          marginBottom: "0.5rem",
+        }}
+      >
         Welcome to the GNC Construction Management
       </h1>
-      <p className="text-gray-600 mb-8">
+      <p
+        style={{
+          color: "#4b5563",
+          marginBottom: "2rem",
+        }}
+      >
         Choose an application to get started with your construction project
         management tasks.
       </p>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div
+        style={{
+          display: "grid",
+          gap: "1.5rem",
+          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+        }}
+      >
         {cards.map((card, index) => (
           <Card
             key={index}
-            className="relative shadow-sm hover:shadow-md transition border border-gray-200 rounded-xl"
+            style={{
+              position: "relative",
+              boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
+              border: "1px solid #e5e7eb",
+              borderRadius: "0.75rem",
+              padding: "1rem",
+              transition: "box-shadow 0.3s ease",
+            }}
             title={
-              <div className="flex items-center gap-2 text-lg font-semibold">
-                {/* <span className="text-2xl">{card.icon}</span> */}
-                <i className={`${card.icon} text-xl text-pink-600`} />
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.5rem",
+                  fontSize: "1.125rem",
+                  fontWeight: "600",
+                }}
+              >
+                <i
+                  className={card.icon}
+                  style={{ fontSize: "1.25rem", color: "#db2777" }}
+                />
                 {card.title}
               </div>
             }
             subTitle={
-              <span className="absolute top-4 right-4 bg-gray-100 text-gray-600 text-xs px-3 py-1 rounded-full">
+              <span
+                style={{
+                  position: "absolute",
+                  top: "1rem",
+                  right: "1rem",
+                  backgroundColor: "#f3f4f6",
+                  color: "#4b5563",
+                  fontSize: "0.75rem",
+                  padding: "0.25rem 0.75rem",
+                  borderRadius: "9999px",
+                }}
+              >
                 {card.count}
               </span>
             }
             footer={
-              <div className="mt-4">
+              <div style={{ marginTop: "1rem" }}>
                 <CommonButton
-                  onClick={card.action}
+                  onClick={!card.disabled ? card.action : undefined}
                   value={card.buttonText}
-                  className={`text-sm font-medium py-2 px-4 rounded cursor-pointer ${card.buttonColor}`}
+                  disabled={card.disabled}
+                  style={{
+                    fontSize: "0.875rem",
+                    fontWeight: "500",
+                    padding: "0.5rem 1rem",
+                    borderRadius: "0.375rem",
+                    cursor: card.disabled ? "not-allowed" : "pointer",
+                    backgroundColor: card.disabled
+                      ? "#e5e7eb"
+                      : card.buttonColor,
+                    color: card.disabled ? "#9ca3af" : card.buttonTextColor,
+                    border: "none",
+                    opacity: card.disabled ? 0.6 : 1,
+                  }}
                 />
               </div>
             }
           >
-            <p className="text-sm text-gray-600">{card.description}</p>
+            <p style={{ fontSize: "0.875rem", color: "#4b5563" }}>
+              {card.description}
+            </p>
           </Card>
         ))}
       </div>

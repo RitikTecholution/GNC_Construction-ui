@@ -21,7 +21,7 @@ module.exports = {
       name: "remote",
       filename: "remoteEntry.js",
       exposes: {
-        "./Dashboard": "./app/bootstrap.tsx",
+        "./Dashboard": "./app/remote-app.tsx",
       },
       shared: {
         react: {
@@ -65,32 +65,29 @@ module.exports = {
         use: "ts-loader",
       },
       {
-              test: /\.css$/i,
-              include: [
-                path.resolve(__dirname, "src"), // app CSS
-                path.resolve(__dirname, "../../styles"), // global Tailwind CSS
-                path.resolve(__dirname, "../../libs/ui/src"), // shared UI lib
-                path.resolve(__dirname, "../../libs/auth/src"), // shared Auth lib
-                path.resolve(__dirname, "../../node_modules/primereact/resources"), // PrimeReact CSS
-                path.resolve(__dirname, "../../node_modules/primeicons"), // PrimeIcons CSS
-              ],
-              use: [
-                "style-loader",
-                {
-                  loader: "css-loader",
-                  options: { importLoaders: 1 },
-                },
-                {
-                  loader: "postcss-loader",
-                  options: {
-                    postcssOptions: {
-                      plugins: [
-                        require('@tailwindcss/postcss')(), // Tailwind v4 plugin
-                      ],
-                    },
-                  },
-                },
-              ],
+        test: /\.css$/i,
+        include: [
+          path.resolve(__dirname, "src"),
+          path.resolve(__dirname, "app"),
+          path.resolve(__dirname, "../../styles"),
+          path.resolve(__dirname, "../../libs/ui/src"),
+          path.resolve(__dirname, "../../libs/auth/src"),
+        ],
+        use: [
+          "style-loader",
+          {
+            loader: "css-loader",
+            options: { importLoaders: 1 },
+          },
+          {
+            loader: "postcss-loader",
+            options: {
+              postcssOptions: {
+                plugins: [require("@tailwindcss/postcss")()],
+              },
+            },
+          },
+        ],
       },
       // Vendor CSS (like PrimeReact, PrimeIcons)
        {
