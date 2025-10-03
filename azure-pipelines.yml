@@ -102,6 +102,7 @@ stages:
         # Build the Docker image with build arguments
         docker build --no-cache -f apps/dashboard/Dockerfile \
           --build-arg ENV="dev" \
+          --build-arg VITE_ESTIMATION_SERVICE_BASE_URL="https://dev.gcp.gnc-hq.com/api/pce" \
           -t $(dockerRegistryPath)/dashboard-app:$(semanticVersion) \
           -t $(dockerRegistryPath)/dashboard-app:latest \
           .
