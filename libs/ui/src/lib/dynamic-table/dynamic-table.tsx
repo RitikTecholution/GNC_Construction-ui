@@ -48,6 +48,7 @@ type TableWrapperProps<TData extends Record<string, any>> = {
   tableOptions?: TableOptions<TData>;
   totalItems: number;
   loading: boolean;
+  setIsAdmin:any
   onTableStateChange?: (state: {
     search: string;
     filters: Record<string, string | null>;
@@ -63,10 +64,11 @@ export function TableWrapper<TData extends Record<string, any>>({
   onTableStateChange,
   totalItems,
   loading,
+  setIsAdmin
 }: TableWrapperProps<TData>) {
   const navigate = useNavigate();
   const params = new URLSearchParams(window.location.search);
-
+  console.log("dynamic table Admin", setIsAdmin)
   // Define searchable fields for dropdown
   const searchFields = ["Site Name", "City", "State"];
 
@@ -241,12 +243,12 @@ export function TableWrapper<TData extends Record<string, any>>({
             </div>
 
             {/* Create new estimation button */}
-            <CommonButton
+            {setIsAdmin && <CommonButton
               icon="pi pi-plus"
               value="Create New Estimation"
               className="flex justify-center items-center gap-2.5 bg-red-500 text-white px-4 py-2 rounded transition cursor-pointer text-md font-light"
               onClick={() => navigate("/create")}
-            />
+            />}
           </div>
         }
       >

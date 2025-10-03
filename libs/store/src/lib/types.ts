@@ -56,4 +56,5 @@ export interface User {
   exp: number;
   jti: string;
   phone?: number; // Phone number appears in the JWT, but not consistently in all parts of the data.
+  roles: any;
 }

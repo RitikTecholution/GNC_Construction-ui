@@ -7,6 +7,7 @@ import { estimationService } from "../../../service.instances";
 import { ApiResponse, PaginationList } from "libs/http/http";
 import { EstimationListItem } from "@libs/services";
 import {useDebounce} from '@libs/utils'
+import { useAuthStore } from "@libs/store";
 
 type TableState = {
   search: string;
@@ -30,6 +31,8 @@ export default function EstimationsPage() {
   const searchField = params.get("searchField") || "";
   const page = parseInt(params.get("page") || "0", 10);
   const baseURL = process.env.VITE_ESTIMATION_SERVICE_BASE_URL || "";
+
+  const isAdmin = useAuthStore((state) => state.isAdminRole);
   
   
   const actions = [
@@ -116,6 +119,7 @@ export default function EstimationsPage() {
         }}
         totalItems={data?.data.meta.totalCount || 0}
         onTableStateChange={handleTableStateChange}
+        setIsAdmin={isAdmin}
       />
     </div>
   );

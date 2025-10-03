@@ -1,4 +1,5 @@
 import axios, { AxiosInstance, AxiosResponse } from "axios";
+import { useAuthStore } from "@libs/store";
 
 interface ApiWrapperConfig {
   baseURL: string;
@@ -30,6 +31,37 @@ export class ApiWrapper<T> {
       baseURL: config.baseURL,
       headers: config.headers,
     });
+
+    // Add a request interceptor to attach the auth token 
+    this.axiosInstance.interceptors.request.use(
+      async (requestConfig) => {
+        // Wait for the token to be available in Zustand or sessionStorage
+        let attempts = 0;
+        const maxAttempts = 10;
+        const delay = (ms: number) => new Promise((res) => setTimeout(res, ms));
+    
+        let token: string | null = null;
+    
+        while (!token && attempts < maxAttempts) {
+          const { user } = useAuthStore.getState();
+          token = user?.accessToken || sessionStorage.getItem('csrf');
+    
+          if (!token) {
+            attempts++;
+            await delay(100); // wait 100ms before checking again
+          }
+        }
+    
+        if (token) {
+          requestConfig.headers['Authorization'] = `Bearer ${token}`;
+        } else {
+          console.warn("Authorization token not available after retries.");
+        }
+    
+        return requestConfig;
+      },
+      (error) => Promise.reject(error)
+    );
   }
 
   // Create a new resource

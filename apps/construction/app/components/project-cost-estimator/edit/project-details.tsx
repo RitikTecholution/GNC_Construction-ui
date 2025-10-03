@@ -9,6 +9,7 @@ import {
   injectDropdownOptions,
 } from "../../../utils/data/project-details";
 import { ProjectDetailsData } from "@libs/services";
+import { useAuthStore } from "@libs/store";
 
 export type ProjectDetailsRef = {
   getFormData: () => any;
@@ -31,6 +32,9 @@ const ProjectDetails = forwardRef<ProjectDetailsRef, ProjectDetailsProps>(
       getChangedValues: () => formRef.current?.getChangedValues() ?? null,
     }));
 
+    // fetch me API data from store to pass to child componentss
+    const isAdminFromStore = useAuthStore((state) => state.isAdminRole);
+
     // Don't call injectDropdownOptions unless dropdownsData is defined
     if (!dropdownsData) {
       return <div>Loading dropdowns...</div>;
@@ -50,6 +54,7 @@ const ProjectDetails = forwardRef<ProjectDetailsRef, ProjectDetailsProps>(
           dropdownsData={dropdownsData}
           fields={formFields}
           onChangeCallback={onChangeCallback}
+          isAdmin={isAdminFromStore}
         />
       </div>
     );

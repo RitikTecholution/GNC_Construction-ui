@@ -11,6 +11,8 @@ import {
   DOCUMENTS_SECTION_DEFINITION,
   CONSTRUCTION_COSTS_SECTION_DEFINITION,
 } from "../../../utils/data/documents-provided";
+import { useAuthStore } from "@libs/store";
+
 
 export type DocumentsProvidedRef = {
   getAllData: () => {
@@ -36,6 +38,7 @@ const DocumentsProvided = forwardRef<DocumentsProvidedRef, DocumentsProvidedProp
         console.log("Submitted:", values);
       },
     });
+    const isAdmin = useAuthStore((state) => state.isAdminRole);
 
     const commentsCardRef = useRef<any>(null);
 
@@ -80,7 +83,10 @@ const DocumentsProvided = forwardRef<DocumentsProvidedRef, DocumentsProvidedProp
                 const checked = fieldApi.getValue();
 
                 return (
-                  <div className="flex items-center gap-4 py-3">
+                  <div className="flex items-center gap-4 py-3" style={{
+                    opacity: isAdmin ? 1 : 0.6,
+                    pointerEvents: isAdmin ? 'auto' : 'none',
+                  }}>
                     <Checkbox
                       inputId={field.name}
                       checked={checked}
@@ -107,6 +113,7 @@ const DocumentsProvided = forwardRef<DocumentsProvidedRef, DocumentsProvidedProp
             ref={commentsCardRef}
             definition={CONSTRUCTION_COSTS_SECTION_DEFINITION}
             data={data.constructionCostInclusions}
+            isAdmin={isAdmin}
           />
         </div>
 

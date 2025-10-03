@@ -12,28 +12,34 @@ const routes: RouteObject[] = [
   // },
   {
     path: '/',
-    element: <RecentEstimations />,
+    element: <App />, // This will now wraps all routes with RoleInitializer
+    children: [
+      {
+        index: true,
+        element: <RecentEstimations />,
+      },
+      {
+        path: 'project-cost-estimator',
+        element: <ProjectCostEstimator />,
+      },
+      {
+        path: 'edit/:id',
+        element: <ProjectCostEstimatorEdit />,
+      },
+      {
+        path: 'create',
+        element: <ProjectCostEstimatorEdit />,
+      },
+      {
+        path: 'recent-estimations',
+        element: <RecentEstimations />,
+      },
+      {
+        path: 'macroTable',
+        element: <GloablMacroValueTable />,
+      },
+    ],
   },
-  {
-    path: '/project-cost-estimator',
-    element: <ProjectCostEstimator />,
-  },
-  {
-    path: '/edit/:id',
-    element: <ProjectCostEstimatorEdit />,
-  },
-  {
-    path: '/create',
-    element: <ProjectCostEstimatorEdit />,
-  },
-  {
-    path: '/recent-estimations',
-    element: <RecentEstimations />,
-  },
-  {
-    path: '/macroTable',
-    element: <GloablMacroValueTable />,
-  }
 ];
 // console.log("Test",process.env?.VITE_CS_MODE_BASE_NAME);
 
