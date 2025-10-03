@@ -3,6 +3,15 @@ FROM node:20-alpine AS builder
 
 WORKDIR /workspace
 
+# Define build arguments for environment variables (no default values)
+ARG ENV
+ARG VITE_CS_MODE_BASE_NAME
+ARG VITE_ESTIMATION_SERVICE_BASE_URL
+
+# Set build arguments as environment variables for the build process
+ENV VITE_CS_MODE_BASE_NAME=${VITE_CS_MODE_BASE_NAME}
+ENV VITE_ESTIMATION_SERVICE_BASE_URL=${VITE_ESTIMATION_SERVICE_BASE_URL}
+
 # Enable pnpm via corepack
 RUN corepack enable
 
