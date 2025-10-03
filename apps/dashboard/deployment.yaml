@@ -32,7 +32,7 @@ spec:
         - name: VITE_ESTIMATION_SERVICE_BASE_URL
           value: https://dev.gcp.gnc-hq.com/api/pce
         - name: VITE_CS_MODE_BASE_NAME
-          value: mode/GNC_PCE%20Mode
+          value: mode/Dashboard
         - name: VITE_GNC_PCE_ASSISTANT_NAME
           value: Projectcostestimator
         - name: VITE_WEBSOCKET_URL
