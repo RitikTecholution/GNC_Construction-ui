@@ -1,13 +1,16 @@
-# apps/dashboard/k8s-deployment.yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: dashboard-app
-  namespace: default
+  annotations:
+    deployment.kubernetes.io/revision: "16"
   labels:
     app: dashboard-app
+  name: dashboard-app
+  namespace: default
 spec:
+  progressDeadlineSeconds: 600
   replicas: 2
+  revisionHistoryLimit: 10
   selector:
     matchLabels:
       app: dashboard-app
@@ -18,64 +21,54 @@ spec:
     type: RollingUpdate
   template:
     metadata:
+      creationTimestamp: null
       labels:
         app: dashboard-app
     spec:
       containers:
-      - name: dashboard-app
-        image: {{IMAGE_TAG}}
+      - image: {{IMAGE_TAG}}
         imagePullPolicy: Always
-        ports:
-        - containerPort: 8081  # Fixed: Match nginx.conf and Service targetPort
-          name: http
-          protocol: TCP
-        resources:
-          requests:
-            memory: "128Mi"
-            cpu: "100m"
-          limits:
-            memory: "256Mi"
-            cpu: "200m"
-        # Use TCP probe first to see if port is open
-        startupProbe:
-          tcpSocket:
-            port: 8081  # Fixed: Match nginx.conf and Service targetPort
-          failureThreshold: 30
-          periodSeconds: 10
+        env:
+        - name: VITE_ESTIMATION_SERVICE_BASE_URL
+          value: https://dev.gcp.gnc-hq.com/api/pce
         livenessProbe:
-          tcpSocket:
-            port: 8081  # Fixed: Match nginx.conf and Service targetPort
+          failureThreshold: 5
           initialDelaySeconds: 60
           periodSeconds: 30
-          failureThreshold: 5
-          timeoutSeconds: 5
-        readinessProbe:
+          successThreshold: 1
           tcpSocket:
-            port: 8081  # Fixed: Match nginx.conf and Service targetPort
+            port: 8081
+          timeoutSeconds: 5
+        name: dashboard-app
+        ports:
+        - containerPort: 8081
+          name: http
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
           initialDelaySeconds: 15
           periodSeconds: 10
-          failureThreshold: 3
+          successThreshold: 1
+          tcpSocket:
+            port: 8081
           timeoutSeconds: 5
+        resources:
+          limits:
+            cpu: 200m
+            memory: 256Mi
+          requests:
+            cpu: 100m
+            memory: 128Mi
+        startupProbe:
+          failureThreshold: 30
+          periodSeconds: 10
+          successThreshold: 1
+          tcpSocket:
+            port: 8081
+          timeoutSeconds: 1
         terminationMessagePath: /dev/termination-log
         terminationMessagePolicy: File
       dnsPolicy: ClusterFirst
       restartPolicy: Always
       schedulerName: default-scheduler
       terminationGracePeriodSeconds: 30
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: dashboard-app-service
-  namespace: default
-  annotations:
-    cloud.google.com/neg: '{"ingress":true}'
-spec:
-  selector:
-    app: dashboard-app
-  ports:
-  - protocol: TCP
-    name: http
-    port: 80
-    targetPort: 8081  # Routes to nginx.conf port
-  type: ClusterIP
