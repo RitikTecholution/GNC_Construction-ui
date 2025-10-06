@@ -88,7 +88,7 @@ export function GloablMacroValueTable(props: IAppProps) {
                 placeholder="Search"
                 value={globalFilter}
                 onInput={(e) => setGlobalFilter(e.currentTarget.value)}
-                className="w-96"
+                className="w-96 ml-2 p-2 pl-8"
               />
             </IconField>
           </span>

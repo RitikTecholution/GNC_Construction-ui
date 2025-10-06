@@ -33,7 +33,7 @@ export type FormFieldConfig = {
   rowSpan?: 1 | 2;
   readonly?: boolean;
   marginBottom?: 2;
-  countryName?: string; 
+  countryName?: string;
   countryCode?: string | number; // Optional
 };
 
@@ -77,7 +77,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
     submitButtonText = "Submit",
     dropdownsData,
     onChangeCallback,
-    isAdmin
+    isAdmin,
   }: DynamicFormProps,
   ref
 ) {
@@ -143,7 +143,15 @@ export const DynamicForm = forwardRef(function DynamicForm(
   }));
 
   return (
-    <div className="bg-orange-50 shadow-md rounded-md border border-orange-200 p-7">
+    <div
+      style={{
+        backgroundColor: "#FFF7ED", // bg-orange-50
+        boxShadow: "0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06)", // shadow-md approximation
+        borderRadius: "0.375rem", // rounded-md
+        border: "1px solid #FED7AA", // border-orange-200
+        padding: "1.75rem", // p-7 (28px)
+      }}
+    >
       <h2 className="text-2xl font-semibold mb-6">Project Details</h2>
 
       <form
@@ -154,138 +162,141 @@ export const DynamicForm = forwardRef(function DynamicForm(
         className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4"
       >
         <fieldset disabled={!isAdmin} className="contents">
-        {fields.map((field) => {
-          const colSpan = Math.min(Math.max(field.colSpan ?? 2, 1), 8);
-          const fieldHeight = field.rowSpan === 2 ? "h-16" : "h-12";
-          const fieldDisabled = !!field.readonly;
-          const marginBottom = field.marginBottom === 2 ? "mb-2" : "";
-          const isNumberField = (field: FormFieldConfig) => field.type === "number";
+          {fields.map((field) => {
+            const colSpan = Math.min(Math.max(field.colSpan ?? 2, 1), 8);
+            const fieldHeight = field.rowSpan === 2 ? "h-16" : "h-12";
+            const fieldDisabled = !!field.readonly;
+            const marginBottom = field.marginBottom === 2 ? "mb-2" : "";
+            const isNumberField = (field: FormFieldConfig) =>
+              field.type === "number";
 
-          return (
-            <form.Field
-              key={field.name}
-              name={field.name}
-              validators={{
-                onChange: field.required
-                  ? ({ value }) =>
-                      !value
-                        ? `${field.label.replace("*", "")} is required.`
-                        : undefined
-                  : undefined,
-              }}
-              children={(fieldState) => (
-                <div className={`col-span-${colSpan} ${marginBottom}`}>
-                  <label
-                    className="block text-sm font-medium mb-1"
-                    htmlFor={field.name}
-                  >
-                    {field.label}
-                  </label>
+            return (
+              <form.Field
+                key={field.name}
+                name={field.name}
+                validators={{
+                  onChange: field.required
+                    ? ({ value }) =>
+                        !value
+                          ? `${field.label.replace("*", "")} is required.`
+                          : undefined
+                    : undefined,
+                }}
+                children={(fieldState) => (
+                  <div className={`col-span-${colSpan} ${marginBottom}`}>
+                    <label
+                      className="block text-sm font-medium mb-1"
+                      htmlFor={field.name}
+                    >
+                      {field.label}
+                    </label>
 
-                  {field.type === "select" ? (
-                    <Dropdown
-                      id={field.name}
-                      value={fieldState.state.value}
-                      onChange={(e) => {
-                        const selectedValue = e.value;
-                        fieldState.handleChange(selectedValue);
-                        setDirtyFields((prev) => {
-                          const updated = new Set(prev);
-                          updated.add(field.name);
-                          return updated;
-                        });
+                    {field.type === "select" ? (
+                      <Dropdown
+                        id={field.name}
+                        value={fieldState.state.value}
+                        onChange={(e) => {
+                          const selectedValue = e.value;
+                          fieldState.handleChange(selectedValue);
+                          setDirtyFields((prev) => {
+                            const updated = new Set(prev);
+                            updated.add(field.name);
+                            return updated;
+                          });
 
-                        // Auto-populate country if state is selected
-                        if (field.name === "stateCode") {
-                          const selectedOption = field.options?.find(
-                            (opt) =>
-                              typeof opt !== "string" &&
-                              opt.code === selectedValue
-                          ) as SelectOption;
+                          // Auto-populate country if state is selected
+                          if (field.name === "stateCode") {
+                            const selectedOption = field.options?.find(
+                              (opt) =>
+                                typeof opt !== "string" &&
+                                opt.code === selectedValue
+                            ) as SelectOption;
 
-                          if (selectedOption?.countryName) {
-                            form.setFieldValue(
-                              "country",
-                              selectedOption.countryName
-                            );
+                            if (selectedOption?.countryName) {
+                              form.setFieldValue(
+                                "country",
+                                selectedOption.countryName
+                              );
+                            }
                           }
-                        }
 
-                        onChangeCallback();
-                      }}
-                      options={
-                        field.options?.map((opt) =>
-                          typeof opt === "string"
-                            ? { label: opt, value: opt }
-                            : {
-                                label: opt.name,
-                                value: opt.code,
-                                countryName: (opt as any).countryName, // For auto-fill
-                              }
-                        ) || []
-                      }
-                      virtualScrollerOptions={{ itemSize: 56 }}
-                      className={
-                        "flex items-center w-full text-sm py-2 px-3 " +
-                        fieldHeight
-                      }
-                      readOnly={fieldDisabled}
-                      disabled={!isAdmin || field.readonly}
-                    />
-                  ) : (
-                    <InputText
-                      readOnly={field.readonly}
-                      id={field.name}
-                      className={`p-inputtext-sm w-full bg-white border border-gray-300 rounded-md px-3 py-2 ${fieldHeight}`}
-                      value={fieldState.state.value}
-                      onChange={(e) => {
-                        fieldState.handleChange(e.target.value);
-                        setDirtyFields((prev) => new Set(prev).add(field.name));
-                      }}
-                      onKeyDown={(e) => {
-                        if (isNumberField(field)) {
-                          const allowed = [
-                            "Backspace",
-                            "Tab",
-                            "ArrowLeft",
-                            "ArrowRight",
-                            "Delete",
-                          ];
-                          if (
-                            !/^[0-9]$/.test(e.key) &&
-                            !allowed.includes(e.key)
-                          ) {
-                            e.preventDefault();
+                          onChangeCallback();
+                        }}
+                        options={
+                          field.options?.map((opt) =>
+                            typeof opt === "string"
+                              ? { label: opt, value: opt }
+                              : {
+                                  label: opt.name,
+                                  value: opt.code,
+                                  countryName: (opt as any).countryName, // For auto-fill
+                                }
+                          ) || []
+                        }
+                        virtualScrollerOptions={{ itemSize: 56 }}
+                        className={
+                          "flex items-center w-full text-sm py-2 px-3 " +
+                          fieldHeight
+                        }
+                        readOnly={fieldDisabled}
+                        disabled={!isAdmin || field.readonly}
+                      />
+                    ) : (
+                      <InputText
+                        readOnly={field.readonly}
+                        id={field.name}
+                        className={`p-inputtext-sm w-full bg-white border border-gray-300 rounded-md px-3 py-2 ${fieldHeight}`}
+                        value={fieldState.state.value}
+                        onChange={(e) => {
+                          fieldState.handleChange(e.target.value);
+                          setDirtyFields((prev) =>
+                            new Set(prev).add(field.name)
+                          );
+                        }}
+                        onKeyDown={(e) => {
+                          if (isNumberField(field)) {
+                            const allowed = [
+                              "Backspace",
+                              "Tab",
+                              "ArrowLeft",
+                              "ArrowRight",
+                              "Delete",
+                            ];
+                            if (
+                              !/^[0-9]$/.test(e.key) &&
+                              !allowed.includes(e.key)
+                            ) {
+                              e.preventDefault();
+                            }
                           }
-                        }
-                      }}
-                      onPaste={(e) => {
-                        if (isNumberField(field)) {
-                          const pasted = e.clipboardData.getData("Text");
-                          if (!/^\d+$/.test(pasted)) e.preventDefault();
-                        }
-                      }}
-                      inputMode={isNumberField(field) ? "numeric" : undefined}
-                      placeholder={field.placeholder || ""}
-                    />
-                  )}
+                        }}
+                        onPaste={(e) => {
+                          if (isNumberField(field)) {
+                            const pasted = e.clipboardData.getData("Text");
+                            if (!/^\d+$/.test(pasted)) e.preventDefault();
+                          }
+                        }}
+                        inputMode={isNumberField(field) ? "numeric" : undefined}
+                        placeholder={field.placeholder || ""}
+                      />
+                    )}
 
-                  {fieldState.state.meta.errors?.[0] && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {fieldState.state.meta.errors[0]}
-                    </p>
-                  )}
+                    {fieldState.state.meta.errors?.[0] && (
+                      <p className="text-red-500 text-sm mt-1">
+                        {fieldState.state.meta.errors[0]}
+                      </p>
+                    )}
 
-                  {field.helperText && (
-                    <p className="text-sm text-gray-500 mt-1">
-                      {field.helperText}
-                    </p>
-                  )}
-                </div>
-              )}
-            />
-          );
-        })}
+                    {field.helperText && (
+                      <p className="text-sm text-gray-500 mt-1">
+                        {field.helperText}
+                      </p>
+                    )}
+                  </div>
+                )}
+              />
+            );
+          })}
         </fieldset>
         {/* Submit button (optional) */}
         {submitButtonText && (
