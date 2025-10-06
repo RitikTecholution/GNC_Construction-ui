@@ -25,9 +25,11 @@ export const CommentsCard = forwardRef(function CommentsCard(
   {
     definition,
     data,
+    isAdmin
   }: {
     definition: CommentsFormData;
     data: ResponseData;
+    isAdmin: any;
   },
   ref
 ) {
@@ -81,7 +83,13 @@ export const CommentsCard = forwardRef(function CommentsCard(
       </div>
 
       {/* Checkbox + Comment Fields */}
-      <div className="space-y-4">
+      <div
+        className="space-y-4"
+        style={{
+          opacity: isAdmin ? 1 : 0.6,
+          pointerEvents: isAdmin ? "auto" : "none",
+        }}
+      >
         {definition.fields.map((field, index) => (
           <div className="flex items-center gap-4" key={field.name}>
             {/* Checkbox */}
@@ -119,9 +127,7 @@ export const CommentsCard = forwardRef(function CommentsCard(
                     id={`comment-${field.name}`}
                     className="p-inputtext-sm px-3 py-1.5 border border-gray-300 rounded-md bg-white text-gray-600 w-3/4"
                     value={commentField.state.value}
-                    onChange={(e) =>
-                      commentField.handleChange(e.target.value)
-                    }
+                    onChange={(e) => commentField.handleChange(e.target.value)}
                     // disabled={isDisabled}
                   />
                 );
@@ -132,7 +138,13 @@ export const CommentsCard = forwardRef(function CommentsCard(
       </div>
 
       {/* General Comments Textarea */}
-      <div className="mt-8">
+      <div
+        className="mt-8"
+        style={{
+          opacity: isAdmin ? 1 : 0.6,
+          pointerEvents: isAdmin ? "auto" : "none",
+        }}
+      >
         <form.Field
           name="comments"
           children={(fieldState) => (

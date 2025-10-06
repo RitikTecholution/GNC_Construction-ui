@@ -7,6 +7,7 @@ import React, {
 import { CostingCard, ProjectDetailsData } from "@libs/ui";
 import { PRECONSTRUCTION_SECTION_DEFINITIONS } from "../../../utils/data/pre-construction";
 import { PreConstructionData } from "@libs/services";
+import { useAuthStore } from "@libs/store";
 
 export type PreConstructionRef = {
   getAllData: () => Record<string, any>;
@@ -35,6 +36,8 @@ const PreConstruction = forwardRef<PreConstructionRef, PreConstructionProps>(
         ])
       )
     );
+
+    const isAdmin = useAuthStore((state) => state.isAdminRole);
 
     // Function to get all data from CostingCards
     const getAllData = () => {
@@ -95,6 +98,7 @@ const PreConstruction = forwardRef<PreConstructionRef, PreConstructionProps>(
             onCheckboxToggle={(fieldName, value) =>
               onCheckboxToggle(section.name as keyof PreConstructionData, fieldName, value)
             }
+            isAdmin={isAdmin}
           />
         ))}
       </div>

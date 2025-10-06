@@ -67,6 +67,7 @@ type DynamicFormProps = {
   data: ProjectDetailsData | any;
   dropdownsData: any;
   onChangeCallback: any;
+  isAdmin: any;
 };
 
 export const DynamicForm = forwardRef(function DynamicForm(
@@ -76,6 +77,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
     submitButtonText = "Submit",
     dropdownsData,
     onChangeCallback,
+    isAdmin
   }: DynamicFormProps,
   ref
 ) {
@@ -151,6 +153,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
         }}
         className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4"
       >
+        <fieldset disabled={!isAdmin} className="contents">
         {fields.map((field) => {
           const colSpan = Math.min(Math.max(field.colSpan ?? 2, 1), 8);
           const fieldHeight = field.rowSpan === 2 ? "h-16" : "h-12";
@@ -227,6 +230,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
                         fieldHeight
                       }
                       readOnly={fieldDisabled}
+                      disabled={!isAdmin || field.readonly}
                     />
                   ) : (
                     <InputText
@@ -282,7 +286,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
             />
           );
         })}
-
+        </fieldset>
         {/* Submit button (optional) */}
         {submitButtonText && (
           <div className="col-span-2 md:col-span-4 lg:col-span-8 text-right mt-4"></div>

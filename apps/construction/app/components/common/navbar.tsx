@@ -6,6 +6,8 @@ import { estimationService } from "../../service.instances";
 import { Tooltip } from "primereact/tooltip";
 import { BreadCrumb } from 'primereact/breadcrumb';
 import { toast } from "react-hot-toast";
+import { useAuthStore } from "@libs/store";
+
 
 const Navbar = ({
   data,
@@ -20,6 +22,8 @@ const Navbar = ({
   const navigate = useNavigate();
   const location = useLocation();
   const numericId = parseInt(id ?? "", 10) || 0;
+
+  const isAdmin = useAuthStore((state) => state.isAdminRole);
 
   //  Automatically redirect to /edit/1 if data is undefined and current ID is not 1
   useEffect(() => {
@@ -163,6 +167,11 @@ const Navbar = ({
           icon="pi pi-plus"
           className="w-10 h-10 flex items-center justify-center text-2xl leading-none border border-border-gray rounded-md cursor-pointer"
           tooltip="Create New Estimation"
+          style={{
+            opacity: isAdmin ? 1 : 0.6,
+            pointerEvents: isAdmin ? "auto" : "none",
+          }}
+          disabled={!isAdmin}
         />
 
         <CommonButton
@@ -180,6 +189,11 @@ const Navbar = ({
           icon="pi pi-check"
           value="Save Changes"
           onClick={onSave}
+          disabled={!isAdmin}
+          style={{
+            opacity: isAdmin ? 1 : 0.6,
+            pointerEvents: isAdmin ? "auto" : "none",
+          }}
         />
 
         <div className="h-6 border-l mx-2" />
@@ -189,6 +203,11 @@ const Navbar = ({
           className="hover:cursor-pointer"
           onClick={() => navigate("/macroTable")}
           icon="pi pi-external-link"
+          disabled={!isAdmin}
+          style={{
+            opacity: isAdmin ? 1 : 0.6,
+            pointerEvents: isAdmin ? "auto" : "none",
+          }}
         />
       </div>
       {/* Tooltip Component */}

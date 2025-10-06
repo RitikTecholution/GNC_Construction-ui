@@ -14,6 +14,7 @@ import {
 import { InputText } from "primereact/inputtext";
 import { ConstructionData, PreConstructionData } from "@libs/services";
 import { Checkbox } from "primereact/checkbox";
+import { useAuthStore } from "@libs/store";
 
 export type ConstructionRef = {
   getAllData: () => Record<string, any>;
@@ -51,6 +52,8 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
         ])
       )
     );
+
+    const isAdmin = useAuthStore((state) => state.isAdminRole);
 
     const getAllData = () => {
       const allSections = [
@@ -137,6 +140,7 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
                 value
               )
             }
+            isAdmin={isAdmin}
           />
         ))}
 
@@ -158,6 +162,7 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
               cityFactorValue
             )
           }
+          isAdmin={isAdmin}
         />
 
         <div className="w-full p-6">
