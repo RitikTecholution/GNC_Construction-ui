@@ -1,18 +1,19 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from "react";
 // Use remote-only tailwind (no base) to avoid host CSS override
 import "./styles/tailwind-remote.css";
-import { PrimeProvider } from '@libs/ui';
-import { RouterProvider } from 'react-router-dom';
-import { router } from './routes';
+import { PrimeProvider } from "@libs/ui";
+import { RouterProvider } from "react-router-dom";
+import { router } from "./routes";
 // import "tailwindcss/tailwind.css";
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Toaster } from 'react-hot-toast';
-import { v4 as uuidv4 } from 'uuid';
-import { useModeDataStore } from '@libs/store';
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "react-hot-toast";
+import { v4 as uuidv4 } from "uuid";
+import { useModeDataStore } from "@libs/store";
 // import { ProjectContextData } from 'libs/utils/types';
-import { ProjectContextData } from './utils/types';
+import { ProjectContextData } from "./utils/types";
 // import { setupMicroFrontend } from '@libs/utils';
-import { setupMicroFrontend } from './utils/mfSetup';
+import { setupMicroFrontend } from "./utils/mfSetup";
+import { RoleInitializer } from "./role-Initializer";
 
 export default function RemoteProjectCostEstimatorApp(): JSX.Element {
   const [widgetToOpen, setWidgetToOpen] = useState<string | null>(
@@ -68,11 +69,11 @@ export default function RemoteProjectCostEstimatorApp(): JSX.Element {
   return (
     <QueryClientProvider client={queryClient}>
       <PrimeProvider>
-        <RouterProvider router={router} />
+        <RoleInitializer>
+          <RouterProvider router={router} />
+        </RoleInitializer>
       </PrimeProvider>
-      <Toaster/>
+      <Toaster />
     </QueryClientProvider>
   );
 }
-
-

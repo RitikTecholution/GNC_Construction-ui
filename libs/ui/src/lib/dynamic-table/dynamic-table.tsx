@@ -200,7 +200,7 @@ export function TableWrapper<TData extends Record<string, any>>({
                     }
                     value={tableState.search}
                     onChange={(e) => handleSearchChnage(e)}
-                    className="w-88 p-2"
+                    className="w-96 ml-2 p-2 pl-8"
                     disabled={!tableState.searchField}
                   />
                 </IconField>
