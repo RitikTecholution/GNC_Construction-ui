@@ -220,10 +220,16 @@ export const getResponseAndWidget = async (
   const { user, isLoggedIn } = useAuthStore.getState();
 
   const userQuery = request.message;
+  const promptPayload = {
+  access_token: user?.accessToken,
+  chat_session_id: sessionId,
+  estimation_number: window.location.pathname.split("/edit/")[1] || "",
+};
   const formattedQuery = `User Query: ${userQuery} Project Context: ${JSON.stringify(
     projectContext
-  )}`;
+  )} Prompt Payload: ${JSON.stringify(promptPayload)}`;
   const requestId = `requestId-${uuidv4()}`;
+  
 
   setMessageLoading(true);
   setWaitMessageLoading(false);
@@ -235,7 +241,6 @@ export const getResponseAndWidget = async (
   });
 
   console.log("[TEST] variables: ", chatAssistantName);
-
   (async () => {
     const subscription = client.iterate({
       query: `subscription Subscription($guestSessionId: String!, $sessionId: String!, $name:String!, $organizationName:String!, $aiModel:String!, $prompt:String!, $userName:String!, $userEmailId:String!, $userId:String!, $requestId:String!,$replyMessage:String!,$customPrompt:String, $notificationSessionId:String,$images:String,$customMetaData:JSON) {
