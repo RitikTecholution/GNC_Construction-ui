@@ -1,6 +1,5 @@
 import axios, { AxiosInstance, AxiosResponse } from "axios";
 import { useAuthStore } from "@libs/store";
-import { p } from "graphql-ws/dist/common-DY-PBNYy";
 
 interface ApiWrapperConfig {
   baseURL: string;
