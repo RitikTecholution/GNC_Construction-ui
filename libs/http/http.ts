@@ -1,5 +1,6 @@
 import axios, { AxiosInstance, AxiosResponse } from "axios";
 import { useAuthStore } from "@libs/store";
+import { p } from "graphql-ws/dist/common-DY-PBNYy";
 
 interface ApiWrapperConfig {
   baseURL: string;
@@ -32,32 +33,32 @@ export class ApiWrapper<T> {
       headers: config.headers,
     });
 
-    // Add a request interceptor to attach the auth token 
+    // Add a request interceptor to attach the auth token
     this.axiosInstance.interceptors.request.use(
       async (requestConfig) => {
         // Wait for the token to be available in Zustand or sessionStorage
         let attempts = 0;
         const maxAttempts = 10;
         const delay = (ms: number) => new Promise((res) => setTimeout(res, ms));
-    
+
         let token: string | null = null;
-    
+
         while (!token && attempts < maxAttempts) {
           const { user } = useAuthStore.getState();
-          token = user?.accessToken || sessionStorage.getItem('csrf');
-    
+          token = user?.accessToken || sessionStorage.getItem("csrf");
+
           if (!token) {
             attempts++;
             await delay(100); // wait 100ms before checking again
           }
         }
-    
+
         if (token) {
-          requestConfig.headers['Authorization'] = `Bearer ${token}`;
+          requestConfig.headers["Authorization"] = `Bearer ${token}`;
         } else {
           console.warn("Authorization token not available after retries.");
         }
-    
+
         return requestConfig;
       },
       (error) => Promise.reject(error)
@@ -65,10 +66,9 @@ export class ApiWrapper<T> {
   }
 
   // Create a new resource
-  async create(
-    data: Partial<T>
-  ): Promise<ApiResponse<any>> {
-    const response: AxiosResponse<ApiResponse<any>> = await this.axiosInstance.post(`/${this.resource}`, data);
+  async create(data: Partial<T>): Promise<ApiResponse<any>> {
+    const response: AxiosResponse<ApiResponse<any>> =
+      await this.axiosInstance.post(`/${this.resource}`, data);
     return response.data;
   }
 
@@ -81,9 +81,20 @@ export class ApiWrapper<T> {
 
   // Find a resource by id
   async find(id: string | number): Promise<ApiResponse<T>> {
-    const response: AxiosResponse<ApiResponse<T>> =
+    const params = new URLSearchParams(window.location.search);
+    const isEditParam = params.get("isEdit");
+    const isEdit = isEditParam === "true";
+    if(isEdit){
+      const baseURL  = process.env.VITE_ELLM_SERVICE_BASE_URL || "";
+      const response: AxiosResponse<ApiResponse<T>> =
+      await this.axiosInstance.get(`${baseURL}/utility/rag-agent/edited-metadata?estimation_number=${id}&chatbot_id=5fd5629b-5000-457b-b9f7-56e34d6d3148`);
+      return response.data;
+    }
+    else{
+      const response: AxiosResponse<ApiResponse<T>> =
       await this.axiosInstance.get(`/${this.resource}/${id}`);
-    return response.data;
+      return response.data;
+    }
   }
 
   // Find all resources (optionally can add query params later)
