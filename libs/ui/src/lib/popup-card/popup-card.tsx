@@ -17,20 +17,53 @@ export default function AddProjectManagerDialog({
 }: AddProjectManagerDialogProps) {
   const [pmFullName, setPmFullName] = useState("");
   const [pmAbbreviation, setPmAbbreviation] = useState("");
+  const [errors, setErrors] = useState<{ pmFullName?: string; pmAbbreviation?: string; api?: string }>({});
+  const apiBaseUrl = process.env.VITE_ESTIMATION_SERVICE_BASE_URL || "";
 
-  const handleSave = () => {
-    if (!pmFullName.trim()) return alert("Full Name is required");
-    if (!pmAbbreviation.trim()) return alert("Abbreviation is required");
+  const handleSave = async () => {
+    const newErrors: typeof errors = {};
+    if (!pmFullName.trim()) newErrors.pmFullName = "Full Name is required";
+    if (!pmAbbreviation.trim()) newErrors.pmAbbreviation = "Abbreviation is required";
 
-    onSave(pmFullName.trim(), pmAbbreviation.trim());
-    setPmFullName("");
-    setPmAbbreviation("");
-    onClose();
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+
+    try {
+      const response = await fetch(`${apiBaseUrl}/estimations/project-manager/add`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          fullName: pmFullName.trim(),
+          initials: pmAbbreviation.trim(),
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        setErrors({ api: errorData.message || "Failed to add project manager" });
+        return;
+      }
+
+      const newPM = await response.json();
+      onSave(newPM.fullName, newPM.abbreviation);
+
+      setPmFullName("");
+      setPmAbbreviation("");
+      setErrors({});
+      onClose();
+    } catch {
+      setErrors({ api: "Failed to add project manager. Please try again." });
+    }
   };
 
   const handleCancel = () => {
     setPmFullName("");
     setPmAbbreviation("");
+    setErrors({});
     onClose();
   };
 
@@ -57,10 +90,14 @@ export default function AddProjectManagerDialog({
           <InputText
             id="pmFullName"
             value={pmFullName}
-            onChange={(e) => setPmFullName(e.target.value)}
+            onChange={(e) => {
+              setPmFullName(e.target.value);
+              if (errors.pmFullName) setErrors((prev) => ({ ...prev, pmFullName: "" }));
+            }}
             placeholder="Enter full name"
             autoFocus
           />
+          {errors.pmFullName && <small className="text-red-500">{errors.pmFullName}</small>}
         </div>
 
         <div className="flex flex-col gap-2">
@@ -73,10 +110,16 @@ export default function AddProjectManagerDialog({
           <InputText
             id="pmAbbreviation"
             value={pmAbbreviation}
-            onChange={(e) => setPmAbbreviation(e.target.value)}
+            onChange={(e) => {
+              setPmAbbreviation(e.target.value);
+              if (errors.pmAbbreviation) setErrors((prev) => ({ ...prev, pmAbbreviation: "" }));
+            }}
             placeholder="Enter abbreviation"
           />
+          {errors.pmAbbreviation && <small className="text-red-500">{errors.pmAbbreviation}</small>}
         </div>
+
+        {errors.api && <div className="text-red-500 mt-2">{errors.api}</div>}
 
         <div className="flex justify-end gap-3 mt-6">
           <CommonButton

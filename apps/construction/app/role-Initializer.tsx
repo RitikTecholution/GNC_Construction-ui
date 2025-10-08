@@ -19,11 +19,11 @@ export const RoleInitializer = ({ children }: { children: React.ReactNode }) => 
         setRoles(roles);
 
         const hasAdminRole = roles.some(
-          (role: any) => String(role._id) === '68cd917ccc06ef4930723432' // TODO:change the ID 
+          (role: any) => String(role.name) === 'GNC_PCE Mode Admin ' // TODO:  changes if neede here for any other roles
         );
         setIsAdmin(hasAdminRole);
       } catch (err) {
-        console.error("❌ RoleInitializer fetch failed", err);
+        console.error(" RoleInitializer fetch failed", err);
       }
     };
 
