@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useCallback } from "react";
+import React, { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import Construction, { ConstructionRef } from "./construction";
 import DocumentsProvided, { DocumentsProvidedRef } from "./documents-provided";
 import Navbar from "../../common/navbar";
@@ -13,13 +13,14 @@ import {
 import { ProgressSpinner } from "primereact/progressspinner";
 import { BLANK_TEMPLATE } from "../../../utils/data/blank-estimation";
 import { useApi } from "./api";
-import { ProjectDetailsData } from "@libs/ui";
 import { replaceEmptyStringWithNull, useDebouncedCallback } from "@libs/utils";
 import { BreadCrumb } from 'primereact/breadcrumb';
-import { useParams, useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 function ProjectCostEstimatorEdit() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const params = useMemo(() => new URLSearchParams(location.search), [location.search]);
   const [estimation, setEstimation] = useState(BLANK_TEMPLATE);
   const [unlockSegments, setUnlockSegments] = useState(false);
   const [cityFactorValue, setCityFactorValue] = useState(0);
@@ -48,13 +49,13 @@ function ProjectCostEstimatorEdit() {
   };
 
   const {
-    data,
-    createMutation,
-    evaluateMutation,
-    updateMutation,
-    isLoading,
-    dropdownsData,
-  } = useApi(setEstimation, resetConstrutionAndPreConstructionData);
+  data,
+  createMutation,
+  evaluateMutation,
+  updateMutation,
+  isLoading,
+  dropdownsData,
+} = useApi(setEstimation, resetConstrutionAndPreConstructionData);
 
   const handleCheckBoxDataChange = (
     section: "preConstruction" | "construction",
@@ -117,7 +118,7 @@ function ProjectCostEstimatorEdit() {
     }
   };
 
-  const params = new URLSearchParams(window.location.search);
+  // const params = new URLSearchParams(window.location.search);
   const search = params.get("search") || "";
   const searchField = params.get("searchField") || "";
   const page = parseInt(params.get("page") || "0", 10);

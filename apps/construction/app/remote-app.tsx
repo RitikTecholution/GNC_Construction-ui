@@ -3,7 +3,8 @@ import React, { useEffect, useRef, useState } from "react";
 import "./styles/tailwind-remote.css";
 import { PrimeProvider } from "@libs/ui";
 import { RouterProvider } from "react-router-dom";
-import { router } from "./routes";
+// import { router } from "./routes";
+import DynamicRouter from "./routes";
 // import "tailwindcss/tailwind.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "react-hot-toast";
@@ -70,7 +71,8 @@ export default function RemoteProjectCostEstimatorApp(): JSX.Element {
     <QueryClientProvider client={queryClient}>
       <PrimeProvider>
         <RoleInitializer>
-          <RouterProvider router={router} />
+          <DynamicRouter />
+          {/* <RouterProvider router={router} /> */}
         </RoleInitializer>
       </PrimeProvider>
       <Toaster />
