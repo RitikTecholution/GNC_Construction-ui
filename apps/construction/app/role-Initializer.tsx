@@ -19,7 +19,7 @@ export const RoleInitializer = ({ children }: { children: React.ReactNode }) => 
         setRoles(roles);
 
         const hasAdminRole = roles.some(
-          (role: any) => String(role.name) === 'GNC_PCE Mode Admin ' // TODO:  changes if neede here for any other roles
+          (role: any) => String(role.name) === 'GNC_PCE Mode Admin' // TODO:  changes if neede here for any other roles
         );
         setIsAdmin(hasAdminRole);
       } catch (err) {
