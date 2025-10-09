@@ -11,6 +11,8 @@ import { Dropdown } from "primereact/dropdown";
 import AddProjectManagerDialog from "../popup-card/popup-card";
 import { toast } from "react-hot-toast";
 import { Dialog } from "primereact/dialog";
+import { useAuthStore } from '@libs/store';
+import axios from "axios";
 
 export type FieldType = "text" | "select" | "number";
 
@@ -149,21 +151,38 @@ export const DynamicForm = forwardRef(function DynamicForm(
     },
   }));
 
+  const callApi = async (
+    method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+    url: string,
+    data?: object | null,
+    params?: object,
+    headers?: object
+  ) => {
+    const { user } = useAuthStore.getState();
+    console.log("user12", user)
+  
+    const token = user?.accessToken || sessionStorage.getItem('csrf');
+  
+    return axios({
+      method,
+      url,
+      data: data ?? null,
+      params,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...headers,
+      },
+    });
+  };
+
   const handleDelete = async (option: { label: string; value: string }) => {
-    // if (!confirm(`Delete "${option.label}"?`)) return;
-  
     try {
-      const response = await fetch(`${apiBaseUrl}/estimations/project-manager/deactivate`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ initials: option.value }), // Adjust if nay changes neededd....
-      });
-  
-      if (!response.ok) {
-        throw new Error("Failed to deactivate project manager");
-      }
+      await callApi(
+        "PATCH",
+        `${apiBaseUrl}/estimations/project-manager/deactivate`,
+        { initials: option.value }
+      );
   
       // Remove from dropdownsData
       dropdownsData.projectManagers = dropdownsData.projectManagers.filter(
@@ -324,7 +343,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
                                   className="text-gray-500 hover:text-red-500 cursor-pointer ml-2 flex-shrink-0"
                                   style={{
                                     position: "absolute",
-                                    marginLeft: "84%",
+                                    marginLeft: "93%",
                                   }}
                                   onMouseDown={(e) => {
                                     e.preventDefault();
