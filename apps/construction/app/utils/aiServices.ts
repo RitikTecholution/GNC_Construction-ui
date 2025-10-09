@@ -265,6 +265,7 @@ export const getResponseAndWidget = async (
               metadata {
                 page_index
               }
+              customMetaData
             }
             annotations {
               citations {
@@ -275,6 +276,7 @@ export const getResponseAndWidget = async (
                 metadata {
                   page_index
                 }
+                customMetaData
               }
               text
             }
