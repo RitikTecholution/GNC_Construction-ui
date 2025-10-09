@@ -303,40 +303,42 @@ export const DynamicForm = forwardRef(function DynamicForm(
                                 }
                           ) || []),
                         ]}
-                        itemTemplate={(option) => (
-                          <div
-                            className="flex items-center justify-between"
-                            style={{ width: "100%" }}
-                          >
-                            <span
-                              className={`truncate flex-1 ${
-                                option.value === "add_pm"
-                                  ? "text-blue-500 font-medium cursor-pointer"
-                                  : ""
-                              }`}
-                            >
-                              {option.label}
-                            </span>
-
-                            {option.value !== "add_pm" && (
+                        itemTemplate={(option) => {
+                          const isAddOption = option.value === "add_pm";
+                          const isPMField = field.name === "projectManagerInitials";
+                        
+                          return (
+                            <div className="flex items-center justify-between"
+                            style={{ width: "100%" }}>
                               <span
-                                className="text-gray-500 hover:text-red-500 cursor-pointer ml-2 flex-shrink-0"
-                                style={{
-                                  position: "absolute",
-                                  marginLeft: "84%",
-                                }}
-                                onMouseDown={(e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  setSelectedOption(option);
-                                  setShowConfirm(true);
-                                }}
+                                className={`truncate flex-1 ${
+                                  option.value === "add_pm" ? "text-blue-500 font-medium cursor-pointer" : ""
+                                }`}
                               >
-                                <i className="pi pi-trash" title="Delete" />
+                                {option.label}
                               </span>
-                            )}
-                          </div>
-                        )}
+                        
+                              {/* Show delete icon ONLY for PM dropdown and not on 'Add PM' */}
+                              {isPMField && !isAddOption && (
+                                <span
+                                  className="text-gray-500 hover:text-red-500 cursor-pointer ml-2 flex-shrink-0"
+                                  style={{
+                                    position: "absolute",
+                                    marginLeft: "84%",
+                                  }}
+                                  onMouseDown={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    setSelectedOption(option);
+                                    setShowConfirm(true);
+                                  }}
+                                >
+                                  <i className="pi pi-trash" title="Delete" />
+                                </span>
+                              )}
+                            </div>
+                          );
+                        }}
                         virtualScrollerOptions={{ itemSize: 56 }}
                         className={
                           "flex items-center w-full text-sm py-2 px-3 " +

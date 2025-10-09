@@ -92,12 +92,15 @@ export default function AddProjectManagerDialog({
             value={pmFullName}
             onChange={(e) => {
               setPmFullName(e.target.value);
-              if (errors.pmFullName) setErrors((prev) => ({ ...prev, pmFullName: "" }));
+              if (errors.pmFullName)
+                setErrors((prev) => ({ ...prev, pmFullName: "" }));
             }}
             placeholder="Enter full name"
             autoFocus
           />
-          {errors.pmFullName && <small className="text-red-500">{errors.pmFullName}</small>}
+          {errors.pmFullName && (
+            <small className="text-red-500">{errors.pmFullName}</small>
+          )}
         </div>
 
         <div className="flex flex-col gap-2">
@@ -105,18 +108,30 @@ export default function AddProjectManagerDialog({
             htmlFor="pmAbbreviation"
             className="block text-sm font-medium text-gray-700"
           >
-            Abbreviation
+            Abbreviation &nbsp;
+            <small className="text-xs text-gray-500">(Only 5 characters are allowed)</small>
           </label>
           <InputText
             id="pmAbbreviation"
             value={pmAbbreviation}
             onChange={(e) => {
-              setPmAbbreviation(e.target.value);
-              if (errors.pmAbbreviation) setErrors((prev) => ({ ...prev, pmAbbreviation: "" }));
+              const newValue = e.target.value.toUpperCase();
+
+              // Allow only alphanumeric and limit to 5 characters
+              const alphanumericOnly = newValue.replace(/[^a-zA-Z0-9]/g, "");
+
+              if (alphanumericOnly.length <= 5) {
+                setPmAbbreviation(alphanumericOnly);
+                if (errors.pmAbbreviation) {
+                  setErrors((prev) => ({ ...prev, pmAbbreviation: "" }));
+                }
+              }
             }}
             placeholder="Enter abbreviation"
           />
-          {errors.pmAbbreviation && <small className="text-red-500">{errors.pmAbbreviation}</small>}
+          {errors.pmAbbreviation && (
+            <small className="text-red-500">{errors.pmAbbreviation}</small>
+          )}
         </div>
 
         {errors.api && <div className="text-red-500 mt-2">{errors.api}</div>}
