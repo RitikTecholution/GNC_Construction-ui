@@ -3,6 +3,8 @@ import React, { useState } from "react";
 import { Dialog } from "primereact/dialog";
 import { InputText } from "primereact/inputtext";
 import CommonButton from "../common-ui/CommonButon";
+import { useAuthStore } from '@libs/store';
+import axios from "axios";
 
 interface AddProjectManagerDialogProps {
   visible: boolean;
@@ -20,46 +22,65 @@ export default function AddProjectManagerDialog({
   const [errors, setErrors] = useState<{ pmFullName?: string; pmAbbreviation?: string; api?: string }>({});
   const apiBaseUrl = process.env.VITE_ESTIMATION_SERVICE_BASE_URL || "";
 
+  const callApi = async (
+    method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+    url: string,
+    data?: object | null,
+    params?: object,
+    headers?: object
+  ) => {
+    const { user } = useAuthStore.getState();
+  
+    const token = user?.accessToken || sessionStorage.getItem('csrf');
+  
+    return axios({
+      method,
+      url,
+      data: data ?? null,
+      params,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...headers,
+      },
+    });
+  };
+
   const handleSave = async () => {
     const newErrors: typeof errors = {};
+  
     if (!pmFullName.trim()) newErrors.pmFullName = "Full Name is required";
     if (!pmAbbreviation.trim()) newErrors.pmAbbreviation = "Abbreviation is required";
-
+  
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
     }
 
     try {
-      const response = await fetch(`${apiBaseUrl}/estimations/project-manager/add`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
+      const response = await callApi(
+        'POST',
+        `${apiBaseUrl}/estimations/project-manager/add`,
+        {
           fullName: pmFullName.trim(),
           initials: pmAbbreviation.trim(),
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        setErrors({ api: errorData.message || "Failed to add project manager" });
-        return;
-      }
-
-      const newPM = await response.json();
+        }
+      );
+  
+      const newPM = response.data;
       onSave(newPM.fullName, newPM.abbreviation);
 
       setPmFullName("");
       setPmAbbreviation("");
       setErrors({});
       onClose();
-    } catch {
-      setErrors({ api: "Failed to add project manager. Please try again." });
+    } catch (error: any) {
+      console.error(error);
+      const message =
+        error?.response?.data?.message || "Failed to add project manager. Please try again.";
+      setErrors({ api: message });
     }
   };
-
   const handleCancel = () => {
     setPmFullName("");
     setPmAbbreviation("");
