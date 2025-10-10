@@ -15,15 +15,21 @@ import { BLANK_TEMPLATE } from "../../../utils/data/blank-estimation";
 import { useApi } from "./api";
 import { replaceEmptyStringWithNull, useDebouncedCallback } from "@libs/utils";
 import { BreadCrumb } from 'primereact/breadcrumb';
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
+import toast from "react-hot-toast";
 
 function ProjectCostEstimatorEdit() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const params = useMemo(() => new URLSearchParams(location.search), [location.search]);
   const [estimation, setEstimation] = useState(BLANK_TEMPLATE);
   const [unlockSegments, setUnlockSegments] = useState(false);
   const [cityFactorValue, setCityFactorValue] = useState(0);
+  
+  // State to track isEdited parameter changes for re-rendering
+  const [isEditedParam, setIsEditedParam] = useState<string | null>(null);
+  const [renderKey, setRenderKey] = useState(0);
 
   const [evaluatedPreConstructionData, setPreConstructionEvaluatedData] =
     useState<PreConstructionData>({} as PreConstructionData);
@@ -55,6 +61,7 @@ function ProjectCostEstimatorEdit() {
   updateMutation,
   isLoading,
   dropdownsData,
+  refetch,
 } = useApi(setEstimation, resetConstrutionAndPreConstructionData);
 
   const handleCheckBoxDataChange = (
@@ -237,6 +244,64 @@ function ProjectCostEstimatorEdit() {
   }, [data]);
 
   useEffect(() => {
+    const currentIsEdited = searchParams.get('isEdit');
+
+    if (currentIsEdited !== isEditedParam) {
+      console.log('isEdit parameter changed:', { 
+        previous: isEditedParam, 
+        current: currentIsEdited 
+      });
+      
+      // Update the tracked parameter
+      setIsEditedParam(currentIsEdited);
+      
+      // Force re-render by incrementing render key
+      setRenderKey(prev => prev + 1);
+      
+      // Optional: Reset form data or perform other actions when isEdited changes
+      if (currentIsEdited) {
+        console.log('UI re-rendering due to isEdit parameter change');
+        
+        // Call useApi again by triggering refetch
+        console.log('Refetching data from API...');
+        refetch().then((result) => {
+          toast.success("AI Edited data fetched successfully");
+        }).catch((error) => {
+          toast.error("Failed to fetch AI Edited data");
+          console.error('Error refetching data:', error);
+        });
+        
+        // Additional logic when isEdit parameter is present:
+        // - Reset construction and pre-construction data
+        resetConstrutionAndPreConstructionData();
+        
+        // - Reset computed totals
+        setComputedTotals({
+          preConstructionTotal: 0,
+          constructionTotal: 0,
+          totalProjectCostEstimation: 0,
+        });
+      }
+    }
+  }, [searchParams, isEditedParam, refetch]);
+
+  // Helper function to programmatically trigger the isEdit parameter change
+  // This can be used for testing or called from other components
+  const triggerIsEditChange = useCallback((value = 'true') => {
+    const newSearchParams = new URLSearchParams(searchParams);
+    newSearchParams.set('isEdit', value);
+    navigate(`${location.pathname}?${newSearchParams.toString()}`, { replace: true });
+  }, [searchParams, navigate, location.pathname]);
+
+  // For debugging: expose helper function to window object in development
+  useEffect(() => {
+    if (process.env.NODE_ENV === 'development') {
+      (window as any).triggerIsEditChange = triggerIsEditChange;
+      console.log('Debug: triggerIsEditChange function available on window object');
+    }
+  }, [triggerIsEditChange]);
+
+  useEffect(() => {
     if (updateMutation.isSuccess && updateMutation.data) {
       setUnlockSegments((updateMutation.data.data as any)?.unlockSegments)
     }
@@ -299,6 +364,13 @@ function ProjectCostEstimatorEdit() {
     });
   }, [estimation, evaluatedConstructionData, getCityFactorCheckedState]);
 
+  // Trigger calculations when renderKey changes (after isEdited parameter change)
+  useEffect(() => {
+    if (renderKey > 0 && estimation && estimation.preConstruction && estimation.construction) {
+      calculateTotals();
+    }
+  }, [renderKey, estimation, calculateTotals]);
+
   // city factor & overhead and profit cost calculations for passing to Construction component
   const rawFactor = estimation.projectDetails?.factor;
   const factor = isNaN(Number(rawFactor)) ? 0 : Number(rawFactor);
@@ -319,7 +391,7 @@ function ProjectCostEstimatorEdit() {
 
 
   return (
-    <div>
+    <div key={renderKey}>
       {isLoading ? (
         <div className="flex items-center justify-center h-screen w-screen bg-white">
           <ProgressSpinner
