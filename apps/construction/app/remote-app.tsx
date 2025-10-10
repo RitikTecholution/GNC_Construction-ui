@@ -42,6 +42,7 @@ export default function RemoteProjectCostEstimatorApp(): JSX.Element {
   // const mfApi = typeof window !== 'undefined' ? window.hostMicroFrontendApi : undefined;
   const mfApi = window.hostMicroFrontendApi;
   const queryClient = new QueryClient();
+  
   useEffect(() => {
     const cleanup = setupMicroFrontend({
       setProjectId,
@@ -63,10 +64,12 @@ export default function RemoteProjectCostEstimatorApp(): JSX.Element {
       widgetRef,
       mfApi,
       userEmail,
+      // navigate is optional now, fallback navigation will be used
     });
 
     return cleanup;
   }, [sessionId, replyMessage, projectContext, persistData]);
+  
   return (
     <QueryClientProvider client={queryClient}>
       <PrimeProvider>

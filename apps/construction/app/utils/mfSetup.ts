@@ -33,6 +33,7 @@ interface SetupConfig {
   widgetRef: React.MutableRefObject<string | null>;
   mfApi: IMicroFrontendApi;
   userEmail: string;
+  navigate?: (route: string) => void; // Make it optional to avoid breaking existing code
 }
 
 export const setupMicroFrontend = (config: SetupConfig) => {
@@ -56,6 +57,7 @@ export const setupMicroFrontend = (config: SetupConfig) => {
     widgetRef,
     mfApi,
     userEmail,
+    navigate,
   } = config;
 
   if (!mfApi) {
@@ -156,6 +158,50 @@ export const setupMicroFrontend = (config: SetupConfig) => {
     }
   );
 
+  // Handle redirect details subscription
+  const redirectDetailsSubscription = mfApi.subscribe<{ route: string }>(
+    'REDIRECT_DETAILS',
+    (request: { route: string }) => {
+      if (request.route) {
+        
+        // Check if navigate function is available (React Router hook)
+        if (navigate) {
+          navigate(request.route);
+        } else {
+          // Fallback: Use window.history.pushState for navigation
+          // This works with your DynamicRouter setup
+          const basePath = getBasePath();
+          const fullPath = basePath + request.route;
+          window.history.pushState(null, '', fullPath);
+          
+          // Trigger a popstate event to make the router react to the change
+          window.dispatchEvent(new PopStateEvent('popstate'));
+        }
+      }
+    }
+  );
+
+  // Helper function to get the current base path (same logic as in routes.tsx)
+  const getBasePath = () => {
+    const pathname = window.location.pathname;
+    let baseName = '/';
+    let match = pathname.match(/^\/mode\/([^/]+)\/submode\/([^/]+)/);
+
+    if (match) {
+      const mode = match[1];
+      const submode = decodeURIComponent(match[2]);
+      baseName = `/mode/${mode}/submode/${submode}`;
+    } else {
+      match = pathname.match(/^\/mode\/([^/]+)/);
+      if (match) {
+        const mode = match[1];
+        baseName = `/mode/${mode}`;
+      }
+    }
+
+    return baseName;
+  };
+
   // for feedback testing
   // const sampleFeedbackPayload : FeedbackRequest = {
   //   feedbackData: {
@@ -218,6 +264,7 @@ export const setupMicroFrontend = (config: SetupConfig) => {
     widgetDataSubscription();
     projectDataSubscription();
     artifactDataSubscription();
+    redirectDetailsSubscription();
     // instantLearningTriggerSubscription();
   };
 };
