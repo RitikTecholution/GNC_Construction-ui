@@ -3,6 +3,8 @@ import React, { useState } from "react";
 import { Dialog } from "primereact/dialog";
 import { InputText } from "primereact/inputtext";
 import CommonButton from "../common-ui/CommonButon";
+import { useAuthStore } from '@libs/store';
+import axios from "axios";
 
 interface AddProjectManagerDialogProps {
   visible: boolean;
@@ -17,20 +19,72 @@ export default function AddProjectManagerDialog({
 }: AddProjectManagerDialogProps) {
   const [pmFullName, setPmFullName] = useState("");
   const [pmAbbreviation, setPmAbbreviation] = useState("");
+  const [errors, setErrors] = useState<{ pmFullName?: string; pmAbbreviation?: string; api?: string }>({});
+  const apiBaseUrl = process.env.VITE_ESTIMATION_SERVICE_BASE_URL || "";
 
-  const handleSave = () => {
-    if (!pmFullName.trim()) return alert("Full Name is required");
-    if (!pmAbbreviation.trim()) return alert("Abbreviation is required");
-
-    onSave(pmFullName.trim(), pmAbbreviation.trim());
-    setPmFullName("");
-    setPmAbbreviation("");
-    onClose();
+  const callApi = async (
+    method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+    url: string,
+    data?: object | null,
+    params?: object,
+    headers?: object
+  ) => {
+    const { user } = useAuthStore.getState();
+  
+    const token = user?.accessToken || sessionStorage.getItem('csrf');
+  
+    return axios({
+      method,
+      url,
+      data: data ?? null,
+      params,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...headers,
+      },
+    });
   };
 
+  const handleSave = async () => {
+    const newErrors: typeof errors = {};
+  
+    if (!pmFullName.trim()) newErrors.pmFullName = "Full Name is required";
+    if (!pmAbbreviation.trim()) newErrors.pmAbbreviation = "Abbreviation is required";
+  
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+
+    try {
+      const response = await callApi(
+        'POST',
+        `${apiBaseUrl}/estimations/project-manager/add`,
+        {
+          fullName: pmFullName.trim(),
+          initials: pmAbbreviation.trim(),
+        }
+      );
+  
+      const newPM = response.data;
+      onSave(newPM.fullName, newPM.abbreviation);
+
+      setPmFullName("");
+      setPmAbbreviation("");
+      setErrors({});
+      onClose();
+    } catch (error: any) {
+      console.error(error);
+      const message =
+        error?.response?.data?.message || "Failed to add project manager. Please try again.";
+      setErrors({ api: message });
+    }
+  };
   const handleCancel = () => {
     setPmFullName("");
     setPmAbbreviation("");
+    setErrors({});
     onClose();
   };
 
@@ -57,10 +111,17 @@ export default function AddProjectManagerDialog({
           <InputText
             id="pmFullName"
             value={pmFullName}
-            onChange={(e) => setPmFullName(e.target.value)}
+            onChange={(e) => {
+              setPmFullName(e.target.value);
+              if (errors.pmFullName)
+                setErrors((prev) => ({ ...prev, pmFullName: "" }));
+            }}
             placeholder="Enter full name"
             autoFocus
           />
+          {errors.pmFullName && (
+            <small className="text-red-500">{errors.pmFullName}</small>
+          )}
         </div>
 
         <div className="flex flex-col gap-2">
@@ -68,15 +129,33 @@ export default function AddProjectManagerDialog({
             htmlFor="pmAbbreviation"
             className="block text-sm font-medium text-gray-700"
           >
-            Abbreviation
+            Abbreviation &nbsp;
+            <small className="text-xs text-gray-500">(Only 5 characters are allowed)</small>
           </label>
           <InputText
             id="pmAbbreviation"
             value={pmAbbreviation}
-            onChange={(e) => setPmAbbreviation(e.target.value)}
+            onChange={(e) => {
+              const newValue = e.target.value.toUpperCase();
+
+              // Allow only alphanumeric and limit to 5 characters
+              const alphanumericOnly = newValue.replace(/[^a-zA-Z0-9]/g, "");
+
+              if (alphanumericOnly.length <= 5) {
+                setPmAbbreviation(alphanumericOnly);
+                if (errors.pmAbbreviation) {
+                  setErrors((prev) => ({ ...prev, pmAbbreviation: "" }));
+                }
+              }
+            }}
             placeholder="Enter abbreviation"
           />
+          {errors.pmAbbreviation && (
+            <small className="text-red-500">{errors.pmAbbreviation}</small>
+          )}
         </div>
+
+        {errors.api && <div className="text-red-500 mt-2">{errors.api}</div>}
 
         <div className="flex justify-end gap-3 mt-6">
           <CommonButton

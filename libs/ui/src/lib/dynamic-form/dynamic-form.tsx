@@ -8,6 +8,11 @@ import { useForm } from "@tanstack/react-form";
 import CommonButton from "../common-ui/CommonButon";
 import { InputText } from "primereact/inputtext";
 import { Dropdown } from "primereact/dropdown";
+import AddProjectManagerDialog from "../popup-card/popup-card";
+import { toast } from "react-hot-toast";
+import { Dialog } from "primereact/dialog";
+import { useAuthStore } from '@libs/store';
+import axios from "axios";
 
 export type FieldType = "text" | "select" | "number";
 
@@ -82,6 +87,10 @@ export const DynamicForm = forwardRef(function DynamicForm(
   ref
 ) {
   const [dirtyFields, setDirtyFields] = useState<Set<string>>(new Set());
+  const [showAddPMDialog, setShowAddPMDialog] = useState(false);
+  const apiBaseUrl = process.env.VITE_ESTIMATION_SERVICE_BASE_URL || "";
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [selectedOption, setSelectedOption] = useState<{ label: string; value: string } | null>(null);
 
   const form = useForm({
     defaultValues: fields.reduce((acc, field) => {
@@ -142,6 +151,67 @@ export const DynamicForm = forwardRef(function DynamicForm(
     },
   }));
 
+  const callApi = async (
+    method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+    url: string,
+    data?: object | null,
+    params?: object,
+    headers?: object
+  ) => {
+    const { user } = useAuthStore.getState();
+    console.log("user12", user)
+  
+    const token = user?.accessToken || sessionStorage.getItem('csrf');
+  
+    return axios({
+      method,
+      url,
+      data: data ?? null,
+      params,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...headers,
+      },
+    });
+  };
+
+  const handleDelete = async (option: { label: string; value: string }) => {
+    try {
+      await callApi(
+        "PATCH",
+        `${apiBaseUrl}/estimations/project-manager/deactivate`,
+        { initials: option.value }
+      );
+  
+      // Remove from dropdownsData
+      dropdownsData.projectManagers = dropdownsData.projectManagers.filter(
+        (pm: any) => pm.initials !== option.value
+      );
+  
+      // Also update form field if the deleted PM is selected
+      if (form.state.values.projectManagerInitials === option.value) {
+        form.setFieldValue("projectManagerInitials", "");
+        form.setFieldValue("projectManagerFullName", "");
+      }
+  
+      setDirtyFields((prev) => {
+        const updated = new Set(prev);
+        updated.add("projectManagerInitials");
+        updated.add("projectManagerFullName");
+        return updated;
+      });
+  
+      onChangeCallback?.();
+  
+      toast.success(`Project Manager "${option.label}" has been deactivated.`);
+    } catch (error) {
+      console.error(error);
+      toast.error("Error deactivating project manager. Please try again.");
+    }
+  };
+  
+
   return (
     <div
       style={{
@@ -197,6 +267,16 @@ export const DynamicForm = forwardRef(function DynamicForm(
                         value={fieldState.state.value}
                         onChange={(e) => {
                           const selectedValue = e.value;
+
+                          // Handle special case for "Add Project Manager"
+                          if (
+                            field.name === "projectManagerInitials" &&
+                            selectedValue === "add_pm"
+                          ) {
+                            setShowAddPMDialog(true);
+                            return;
+                          }
+
                           fieldState.handleChange(selectedValue);
                           setDirtyFields((prev) => {
                             const updated = new Set(prev);
@@ -222,8 +302,17 @@ export const DynamicForm = forwardRef(function DynamicForm(
 
                           onChangeCallback();
                         }}
-                        options={
-                          field.options?.map((opt) =>
+                        options={[
+                          // Only add this special option for the projectManagerInitials field
+                          ...(field.name === "projectManagerInitials"
+                            ? [
+                                {
+                                  label: " Add Project Manager",
+                                  value: "add_pm",
+                                },
+                              ]
+                            : []),
+                          ...(field.options?.map((opt) =>
                             typeof opt === "string"
                               ? { label: opt, value: opt }
                               : {
@@ -231,8 +320,44 @@ export const DynamicForm = forwardRef(function DynamicForm(
                                   value: opt.code,
                                   countryName: (opt as any).countryName, // For auto-fill
                                 }
-                          ) || []
-                        }
+                          ) || []),
+                        ]}
+                        itemTemplate={(option) => {
+                          const isAddOption = option.value === "add_pm";
+                          const isPMField = field.name === "projectManagerInitials";
+                        
+                          return (
+                            <div className="flex items-center justify-between"
+                            style={{ width: "100%" }}>
+                              <span
+                                className={`truncate flex-1 ${
+                                  option.value === "add_pm" ? "text-blue-500 font-medium cursor-pointer" : ""
+                                }`}
+                              >
+                                {option.label}
+                              </span>
+                        
+                              {/* Show delete icon ONLY for PM dropdown and not on 'Add PM' */}
+                              {isPMField && !isAddOption && (
+                                <span
+                                  className="text-gray-500 hover:text-red-500 cursor-pointer ml-2 flex-shrink-0"
+                                  style={{
+                                    position: "absolute",
+                                    marginLeft: "93%",
+                                  }}
+                                  onMouseDown={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    setSelectedOption(option);
+                                    setShowConfirm(true);
+                                  }}
+                                >
+                                  <i className="pi pi-trash" title="Delete" />
+                                </span>
+                              )}
+                            </div>
+                          );
+                        }}
                         virtualScrollerOptions={{ itemSize: 56 }}
                         className={
                           "flex items-center w-full text-sm py-2 px-3 " +
@@ -303,6 +428,57 @@ export const DynamicForm = forwardRef(function DynamicForm(
           <div className="col-span-2 md:col-span-4 lg:col-span-8 text-right mt-4"></div>
         )}
       </form>
+
+      <AddProjectManagerDialog
+        visible={showAddPMDialog}
+        onClose={() => setShowAddPMDialog(false)}
+        onSave={(fullName, initials) => {
+          // Add the new manager to dropdownsData
+          const newPM = { fullName, initials: initials };
+          dropdownsData.projectManagers = [
+            ...dropdownsData.projectManagers,
+            newPM,
+          ];
+
+          // Update form field
+          form.setFieldValue("projectManagerFullName", initials);
+          setDirtyFields((prev) => new Set(prev).add("projectManagerFullName"));
+
+          // Call external onChange callback
+          onChangeCallback?.();
+        }}
+      />
+      <Dialog
+        header="Confirm Deletion"
+        visible={showConfirm}
+        onHide={() => setShowConfirm(false)}
+        style={{ width: "350px" }}
+        modal
+        footer={
+          <div className="flex justify-end gap-2">
+            <button
+              className="p-button p-button-text"
+              onClick={() => setShowConfirm(false)}
+            >
+              Cancel
+            </button>
+            <button
+              className="p-button p-button-danger"
+              onClick={() => {
+                if (selectedOption) handleDelete(selectedOption);
+                setShowConfirm(false);
+              }}
+            >
+              Delete
+            </button>
+          </div>
+        }
+      >
+        <p>
+          Are you sure you want to deactivate{" "}
+          <strong>{selectedOption?.label}</strong>?
+        </p>
+      </Dialog>
     </div>
   );
 });
