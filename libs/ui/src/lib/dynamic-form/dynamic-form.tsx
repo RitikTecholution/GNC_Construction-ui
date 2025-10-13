@@ -72,7 +72,7 @@ type DynamicFormProps = {
   data: ProjectDetailsData | any;
   dropdownsData: any;
   onChangeCallback: any;
-  isAdmin: any;
+  enableSave: any;
 };
 
 export const DynamicForm = forwardRef(function DynamicForm(
@@ -82,7 +82,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
     submitButtonText = "Submit",
     dropdownsData,
     onChangeCallback,
-    isAdmin,
+    enableSave,
   }: DynamicFormProps,
   ref
 ) {
@@ -231,7 +231,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
         }}
         className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4"
       >
-        <fieldset disabled={!isAdmin} className="contents">
+        <fieldset disabled={!enableSave} className="contents">
           {fields.map((field) => {
             const colSpan = Math.min(Math.max(field.colSpan ?? 2, 1), 8);
             const fieldHeight = field.rowSpan === 2 ? "h-16" : "h-12";
@@ -340,7 +340,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
                               {/* Show delete icon ONLY for PM dropdown and not on 'Add PM' */}
                               {isPMField && !isAddOption && (
                                 <span
-                                  className="text-gray-500 hover:text-red-500 cursor-pointer ml-2 flex-shrink-0"
+                                  className="text-red-500 cursor-pointer ml-2 flex-shrink-0"
                                   style={{
                                     position: "absolute",
                                     marginLeft: "93%",
@@ -364,7 +364,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
                           fieldHeight
                         }
                         readOnly={fieldDisabled}
-                        disabled={!isAdmin || field.readonly}
+                        disabled={!enableSave || field.readonly}
                       />
                     ) : (
                       <InputText

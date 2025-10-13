@@ -25,11 +25,11 @@ export const CommentsCard = forwardRef(function CommentsCard(
   {
     definition,
     data,
-    isAdmin
+    enableCommentBox
   }: {
     definition: CommentsFormData;
     data: ResponseData;
-    isAdmin: any;
+    enableCommentBox: any;
   },
   ref
 ) {
@@ -86,8 +86,8 @@ export const CommentsCard = forwardRef(function CommentsCard(
       <div
         className="space-y-4"
         style={{
-          opacity: isAdmin ? 1 : 0.6,
-          pointerEvents: isAdmin ? "auto" : "none",
+          opacity: enableCommentBox ? 1 : 0.6,
+          pointerEvents: enableCommentBox ? "auto" : "none",
         }}
       >
         {definition.fields.map((field, index) => (
@@ -141,8 +141,8 @@ export const CommentsCard = forwardRef(function CommentsCard(
       <div
         className="mt-8"
         style={{
-          opacity: isAdmin ? 1 : 0.6,
-          pointerEvents: isAdmin ? "auto" : "none",
+          opacity: enableCommentBox ? 1 : 0.6,
+          pointerEvents: enableCommentBox ? "auto" : "none",
         }}
       >
         <form.Field

@@ -5,6 +5,7 @@ import ProjectCostEstimator from './components/project-cost-estimator/project-co
 import ProjectCostEstimatorEdit from './components/project-cost-estimator/edit';
 import RecentEstimations from './components/project-cost-estimator/recent-cost-estimatior-list/recent-cost-estimatior-list';
 import { GloablMacroValueTable } from './components/project-cost-estimator/edit/global-macro-valueTable';
+import PceAccessDenied from './components/project-cost-estimator/edit/pce-access-denied';
 
 // --- 1️⃣ Extract dynamic base path (like host app does)
 const getBasePath = () => {
@@ -39,6 +40,7 @@ const routes = [
       { path: 'create', element: <ProjectCostEstimatorEdit /> },
       { path: 'recent-estimations', element: <RecentEstimations /> },
       { path: 'macroTable', element: <GloablMacroValueTable /> },
+      {path: '401', element:<PceAccessDenied />}
     ],
   },
 ];

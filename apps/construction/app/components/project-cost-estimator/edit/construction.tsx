@@ -53,7 +53,7 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
       )
     );
 
-    const isAdmin = useAuthStore((state) => state.isAdminRole);
+    const permission = useAuthStore((state) => state.rolePermissions);
 
     const getAllData = () => {
       const allSections = [
@@ -140,7 +140,7 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
                 value
               )
             }
-            isAdmin={isAdmin}
+            enableCheckBox={permission.create || permission.update}
           />
         ))}
 
@@ -162,7 +162,8 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
               cityFactorValue
             )
           }
-          isAdmin={isAdmin}
+         enableCheckBox={permission.create || permission.update}
+
         />
 
         <div className="w-full p-6">

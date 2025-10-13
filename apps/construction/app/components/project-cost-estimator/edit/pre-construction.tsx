@@ -37,7 +37,7 @@ const PreConstruction = forwardRef<PreConstructionRef, PreConstructionProps>(
       )
     );
 
-    const isAdmin = useAuthStore((state) => state.isAdminRole);
+    const permission = useAuthStore((state) => state.rolePermissions);
 
     // Function to get all data from CostingCards
     const getAllData = () => {
@@ -98,7 +98,7 @@ const PreConstruction = forwardRef<PreConstructionRef, PreConstructionProps>(
             onCheckboxToggle={(fieldName, value) =>
               onCheckboxToggle(section.name as keyof PreConstructionData, fieldName, value)
             }
-            isAdmin={isAdmin}
+            enableCheckBox={permission.create || permission.update}
           />
         ))}
       </div>

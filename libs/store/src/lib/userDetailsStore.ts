@@ -1,29 +1,29 @@
-// import Cookies from "js-cookie";
-import { OnboardingStepType, User } from "./types";
 import { create } from "zustand";
+import { OnboardingStepType,  } from "./types"; // Assuming types are defined elsewhere
 
-// Define the user type
-// interface User {
-//   name: string;
-//   email: string;
-//   picture?: string; // optional property for user's profile image
-// }
+// Define the user type (if not already defined)
+interface User {
+  name: string;
+  email: string;
+  picture?: string;
+  accessToken?: string; 
+}
 
-// Define the state structure
+// Define the state structure for the store
 interface AuthState {
   user: User | null;
   isLoggedIn: boolean;
   onboardingStep: OnboardingStepType;
   setOnboardingStep: (onboardingStep: OnboardingStepType) => void;
-  roles: any
-
+  roles: string[]; 
+  rolePermissions: Record<string, any>; 
   isAdminRole: boolean;
   setIsAdminRole: (value: boolean) => void;
 
   setUser: (userData: User) => void;
   logout: () => void;
-  setRoles(roles: any):any;
-
+  setRoles: (roles: string[]) => void; 
+  setRolePermissions: (permissions: Record<string, any>) => void; 
 }
 
 // Create the store
@@ -32,19 +32,25 @@ export const useAuthStore = create<AuthState>((set) => ({
   isLoggedIn: false,
   onboardingStep: "personas",
   roles: [],
+  rolePermissions: {
+    read: false,
+    create: false,
+    update: false,
+    delete: false
+  }, // Initialize as an empty object
 
   isAdminRole: false,
   setIsAdminRole: (value: boolean) => set({ isAdminRole: value }),
 
   setUser: (userData: User) => set({ user: userData, isLoggedIn: true }),
-  setRoles: (roles:any) => {
-    set({ roles });
-  },
+
+  setRoles: (roles: string[]) => set({ roles }),
+
+  setRolePermissions: (permissions: Record<string, any>) => set({ rolePermissions: permissions }),
+
   logout: () => set({ user: null, isLoggedIn: false }),
-  setOnboardingStep: (onboardingStep: OnboardingStepType) => {
-    // console.log("Updating onboardingStep:", onboardingStep);
-    set({ onboardingStep });
-  },
+
+  setOnboardingStep: (onboardingStep: OnboardingStepType) => set({ onboardingStep }),
 }));
 
 export default useAuthStore;

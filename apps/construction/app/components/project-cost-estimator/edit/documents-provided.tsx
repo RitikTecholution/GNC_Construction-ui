@@ -38,7 +38,7 @@ const DocumentsProvided = forwardRef<DocumentsProvidedRef, DocumentsProvidedProp
         console.log("Submitted:", values);
       },
     });
-    const isAdmin = useAuthStore((state) => state.isAdminRole);
+    const permission = useAuthStore((state) => state.rolePermissions);
 
     const commentsCardRef = useRef<any>(null);
 
@@ -84,8 +84,8 @@ const DocumentsProvided = forwardRef<DocumentsProvidedRef, DocumentsProvidedProp
 
                 return (
                   <div className="flex items-center gap-4 py-3" style={{
-                    opacity: isAdmin ? 1 : 0.6,
-                    pointerEvents: isAdmin ? 'auto' : 'none',
+                    opacity: (permission.create || permission.update) ? 1 : 0.6,
+                    pointerEvents: (permission.create || permission.update) ? 'auto' : 'none',
                   }}>
                     <Checkbox
                       inputId={field.name}
@@ -113,7 +113,7 @@ const DocumentsProvided = forwardRef<DocumentsProvidedRef, DocumentsProvidedProp
             ref={commentsCardRef}
             definition={CONSTRUCTION_COSTS_SECTION_DEFINITION}
             data={data.constructionCostInclusions}
-            isAdmin={isAdmin}
+            enableCommentBox={permission.create || permission.update}
           />
         </div>
 
