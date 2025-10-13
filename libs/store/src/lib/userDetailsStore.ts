@@ -1,13 +1,23 @@
 import { create } from "zustand";
-import { OnboardingStepType,  } from "./types"; // Assuming types are defined elsewhere
+import { OnboardingStepType, User } from "./types"; // Assuming types are defined elsewhere
 
 // Define the user type (if not already defined)
-interface User {
-  name: string;
-  email: string;
-  picture?: string;
-  accessToken?: string; 
-}
+// interface User {
+//   _id: string;
+//   email: string;
+//   accessToken: string; // access token for App Sec auth
+//   firstname: string;
+//   lastname: string;
+//   userValidity: string;
+//   deviceId: string;
+//   provider: Provider;
+//   iat: number;
+//   exp: number;
+//   jti: string;
+//   phone?: number; // Phone number appears in the JWT, but not consistently in all parts of the data.
+//   roles: any;
+
+// }
 
 // Define the state structure for the store
 interface AuthState {
