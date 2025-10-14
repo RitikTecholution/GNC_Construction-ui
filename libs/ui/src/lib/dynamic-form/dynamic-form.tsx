@@ -452,13 +452,19 @@ export const DynamicForm = forwardRef(function DynamicForm(
         header="Confirm Deletion"
         visible={showConfirm}
         onHide={() => setShowConfirm(false)}
-        style={{ width: "350px" }}
+        style={{
+          width: "350px",
+          padding: "20px",
+          boxShadow: "0 4px 10px rgba(0, 0, 0, 0.15)",
+          borderRadius: "8px"
+        }}
         modal
         footer={
           <div className="flex justify-end gap-2">
             <button
               className="p-button p-button-text"
               onClick={() => setShowConfirm(false)}
+              style={{ padding: "8px 16px" }}
             >
               Cancel
             </button>
@@ -467,6 +473,11 @@ export const DynamicForm = forwardRef(function DynamicForm(
               onClick={() => {
                 if (selectedOption) handleDelete(selectedOption);
                 setShowConfirm(false);
+              }}
+              style={{
+                padding: "8px 16px",
+                backgroundColor: "#ff4d4f",
+                color: "white"
               }}
             >
               Delete
