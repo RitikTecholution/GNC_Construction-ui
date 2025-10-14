@@ -396,7 +396,7 @@ export const getResponseAndWidget = async (
             userEmail,
             projectId ?? ""
           );
-
+// We are sending thinking status in both the cases to update the status message with isStreamEnd flag
           const thinkingStatusMessage: StatusMessage = {
             messageType: "loading",
             message: "",
