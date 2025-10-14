@@ -1,9 +1,4 @@
-import React, {
-  forwardRef,
-  useImperativeHandle,
-  useState,
-  useEffect,
-} from "react";
+import React, { forwardRef, useImperativeHandle, useState } from "react";
 import { useForm } from "@tanstack/react-form";
 import CommonButton from "../common-ui/CommonButon";
 import { InputText } from "primereact/inputtext";
@@ -11,7 +6,7 @@ import { Dropdown } from "primereact/dropdown";
 import AddProjectManagerDialog from "../popup-card/popup-card";
 import { toast } from "react-hot-toast";
 import { Dialog } from "primereact/dialog";
-import { useAuthStore } from '@libs/store';
+import { useAuthStore } from "@libs/store";
 import axios from "axios";
 
 export type FieldType = "text" | "select" | "number";
@@ -90,7 +85,11 @@ export const DynamicForm = forwardRef(function DynamicForm(
   const [showAddPMDialog, setShowAddPMDialog] = useState(false);
   const apiBaseUrl = process.env.VITE_ESTIMATION_SERVICE_BASE_URL || "";
   const [showConfirm, setShowConfirm] = useState(false);
-  const [selectedOption, setSelectedOption] = useState<{ label: string; value: string } | null>(null);
+  const [selectedOption, setSelectedOption] = useState<{
+    label: string;
+    value: string;
+  } | null>(null);
+  const EditedArr = data.edited || [];
 
   const form = useForm({
     defaultValues: fields.reduce((acc, field) => {
@@ -152,24 +151,24 @@ export const DynamicForm = forwardRef(function DynamicForm(
   }));
 
   const callApi = async (
-    method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+    method: "GET" | "POST" | "PATCH" | "DELETE",
     url: string,
     data?: object | null,
     params?: object,
     headers?: object
   ) => {
     const { user } = useAuthStore.getState();
-    console.log("user12", user)
-  
-    const token = user?.accessToken || sessionStorage.getItem('csrf');
-  
+    console.log("user12", user);
+
+    const token = user?.accessToken || sessionStorage.getItem("csrf");
+
     return axios({
       method,
       url,
       data: data ?? null,
       params,
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...headers,
       },
@@ -183,34 +182,33 @@ export const DynamicForm = forwardRef(function DynamicForm(
         `${apiBaseUrl}/estimations/project-manager/deactivate`,
         { initials: option.value }
       );
-  
+
       // Remove from dropdownsData
       dropdownsData.projectManagers = dropdownsData.projectManagers.filter(
         (pm: any) => pm.initials !== option.value
       );
-  
+
       // Also update form field if the deleted PM is selected
       if (form.state.values.projectManagerInitials === option.value) {
         form.setFieldValue("projectManagerInitials", "");
         form.setFieldValue("projectManagerFullName", "");
       }
-  
+
       setDirtyFields((prev) => {
         const updated = new Set(prev);
         updated.add("projectManagerInitials");
         updated.add("projectManagerFullName");
         return updated;
       });
-  
+
       onChangeCallback?.();
-  
+
       toast.success(`Project Manager "${option.label}" has been deactivated.`);
     } catch (error) {
       console.error(error);
       toast.error("Error deactivating project manager. Please try again.");
     }
   };
-  
 
   return (
     <div
@@ -324,19 +322,24 @@ export const DynamicForm = forwardRef(function DynamicForm(
                         ]}
                         itemTemplate={(option) => {
                           const isAddOption = option.value === "add_pm";
-                          const isPMField = field.name === "projectManagerInitials";
-                        
+                          const isPMField =
+                            field.name === "projectManagerInitials";
+
                           return (
-                            <div className="flex items-center justify-between"
-                            style={{ width: "100%" }}>
+                            <div
+                              className="flex items-center justify-between"
+                              style={{ width: "100%" }}
+                            >
                               <span
                                 className={`truncate flex-1 ${
-                                  option.value === "add_pm" ? "text-blue-500 font-medium cursor-pointer" : ""
+                                  option.value === "add_pm"
+                                    ? "text-blue-500 font-medium cursor-pointer"
+                                    : ""
                                 }`}
                               >
                                 {option.label}
                               </span>
-                        
+
                               {/* Show delete icon ONLY for PM dropdown and not on 'Add PM' */}
                               {isPMField && !isAddOption && (
                                 <span
@@ -370,7 +373,27 @@ export const DynamicForm = forwardRef(function DynamicForm(
                       <InputText
                         readOnly={field.readonly}
                         id={field.name}
-                        className={`p-inputtext-sm w-full bg-white border border-gray-300 rounded-md px-3 py-2 ${fieldHeight}`}
+                        style={{
+                          fontSize: "0.875rem",
+                          width: "100%",
+                          backgroundColor: EditedArr.includes(field.name)
+                            ? "#E0F2FE"
+                            : "#FFFFFF", // cyan tint
+                          borderColor: EditedArr.includes(field.name)
+                            ? "#0EA5E9"
+                            : "#D1D5DB",
+                          borderWidth: "1px",
+                          borderStyle: "solid",
+                          borderRadius: "0.5rem",
+                          padding: "0.5rem 0.75rem",
+                          height: fieldHeight,
+                          outline: "none",
+                          boxShadow: EditedArr.includes(field.name)
+                            ? "0 0 6px rgba(14,165,233,0.4)"
+                            : "none",
+                          transition: "all 0.25s ease-in-out",
+                        }}
+                        // className={`p-inputtext-sm w-full ${EditedArr.includes(field.name) ? "bg-blue-400 border-blue-300" : "bg-green-200 border-gray-300"} rounded-md px-3 py-2 ${fieldHeight}`}
                         value={fieldState.state.value}
                         onChange={(e) => {
                           fieldState.handleChange(e.target.value);

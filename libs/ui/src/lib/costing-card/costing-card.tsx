@@ -172,6 +172,7 @@ export const CostingCard = forwardRef(function CostingCard(
                   const { isChecked, value } = fieldState.state.value ?? {
                     isChecked: false,
                     value: "",
+                    isEdit: false
                   };
 
                   return (
@@ -221,7 +222,15 @@ export const CostingCard = forwardRef(function CostingCard(
                       <InputText
                         disabled={!isChecked}
                         id={field.name}
-                        className="p-inputtext-sm flex-1 px-3 py-1.5 border border-gray-300 rounded-md bg-white text-gray-600 w-2/5"
+                        className="p-inputtext-sm flex-1 px-3 py-1.5 border rounded-md  text-gray-600 w-2/5"
+                        style={{
+                          backgroundColor: data[field.name]?.isEdit ? "#E0F2FE" : "#FFFFFF", // cyan tint
+                          borderColor: data[field.name]?.isEdit ? "#0EA5E9" : "#D1D5DB",
+                          boxShadow: data[field.name]?.isEdit
+                            ? "0 0 6px rgba(14,165,233,0.4)"
+                            : "none",
+                          transition: "all 0.25s ease-in-out",
+                        }}
                         value={isChecked ? value : ""}
                         onChange={(e) => {
                           const input = e.target.value;
