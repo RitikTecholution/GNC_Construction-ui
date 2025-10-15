@@ -7,6 +7,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { estimationService } from "../../service.instances";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { IMicroFrontendApi, MF_EVENTS } from "../../../../../apps/construction/app/utils/constants";
+import { useAuthStore } from "@libs/store";
 
 
 function DashboardPage() {
@@ -24,6 +25,8 @@ function DashboardPage() {
   });
 
   const estimationCount = data?.data?.meta?.totalCount ?? 0;
+   // fetch me API data from store to pass to child componentss
+  const permisison = useAuthStore((state) => state.rolePermissions);
 
   if (isLoading) {
     return (
@@ -66,6 +69,7 @@ function DashboardPage() {
       icon: "pi pi-home",
       buttonColor: "#fce7f3",
       buttonTextColor: "#db2777",
+      disabled: !(permisison.create || permisison.update || permisison.read),
       action: () => {
         // window.location.href = `${window.location.origin}/mode/GNC_PCE%20Mode`;
         mfApi.dispatch(MF_EVENTS.SWITCH_CURRENT_MODE, {

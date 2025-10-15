@@ -23,8 +23,9 @@ const Navbar = ({
   const location = useLocation();
   const numericId = parseInt(id ?? "", 10) || 0;
 
+  const permission = useAuthStore((state) => state.rolePermissions);
   const isAdmin = useAuthStore((state) => state.isAdminRole);
-
+  console.log("navbar admin", isAdmin, permission)
   //  Automatically redirect to /edit/1 if data is undefined and current ID is not 1
   useEffect(() => {
     const isEditRoute = !isNaN(Number(id)); // if id is a number, it's an /edit/:id route
@@ -168,10 +169,10 @@ const Navbar = ({
           className="w-10 h-10 flex items-center justify-center text-2xl leading-none border border-border-gray rounded-md cursor-pointer"
           tooltip="Create New Estimation"
           style={{
-            opacity: isAdmin ? 1 : 0.6,
-            pointerEvents: isAdmin ? "auto" : "none",
+            opacity: permission.create ? 1 : 0.6,
+            pointerEvents: permission.create ? "auto" : "none",
           }}
-          disabled={!isAdmin}
+          disabled={!permission.create}
         />
 
         <CommonButton
@@ -189,10 +190,10 @@ const Navbar = ({
           icon="pi pi-check"
           value="Save Changes"
           onClick={onSave}
-          disabled={!isAdmin}
+          disabled={!permission.create || !permission.update}
           style={{
-            opacity: isAdmin ? 1 : 0.6,
-            pointerEvents: isAdmin ? "auto" : "none",
+            opacity:( permission.create || permission.update) ? 1 : 0.6,
+            pointerEvents: ( permission.create || permission.update) ? "auto" : "none",
           }}
         />
 
@@ -203,10 +204,10 @@ const Navbar = ({
           className="hover:cursor-pointer"
           onClick={() => navigate("/macroTable")}
           icon="pi pi-external-link"
-          disabled={!isAdmin}
+          disabled={(!isAdmin && !permission.create && !permission.update && !permission.read)}
           style={{
-            opacity: isAdmin ? 1 : 0.6,
-            pointerEvents: isAdmin ? "auto" : "none",
+            opacity: ( !isAdmin && !permission.create && !permission.update && !permission.read) ? 0.6 : 1,
+            pointerEvents: (!isAdmin && !permission.create && !permission.update && !permission.read) ? "none" : "auto",
           }}
         />
       </div>

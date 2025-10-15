@@ -14,6 +14,8 @@ import { useModeDataStore } from '@libs/store';
 import { ProjectContextData } from '../../construction/app/utils/types';
 // import { setupMicroFrontend } from '@libs/utils';
 import { setupMicroFrontend } from '../../construction/app/utils/mfSetup';
+import { RoleInitializer } from "./role-Initializer";
+
 
 export default function RemoteProjectCostEstimatorApp(): JSX.Element {
   const [widgetToOpen, setWidgetToOpen] = useState<string | null>(
@@ -70,7 +72,9 @@ export default function RemoteProjectCostEstimatorApp(): JSX.Element {
   return (
     <QueryClientProvider client={queryClient}>
       <PrimeProvider>
-        <RouterProvider router={router} />
+        <RoleInitializer>
+         <RouterProvider router={router} />
+        </RoleInitializer>
       </PrimeProvider>
       <Toaster/>
     </QueryClientProvider>

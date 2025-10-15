@@ -32,7 +32,7 @@ export default function EstimationsPage() {
   const page = parseInt(params.get("page") || "0", 10);
   const baseURL = process.env.VITE_ESTIMATION_SERVICE_BASE_URL || "";
 
-  const isAdmin = useAuthStore((state) => state.isAdminRole);
+  const permission = useAuthStore((state) => state.rolePermissions);
   
   
   const actions = [
@@ -119,7 +119,7 @@ export default function EstimationsPage() {
         }}
         totalItems={data?.data.meta.totalCount || 0}
         onTableStateChange={handleTableStateChange}
-        setIsAdmin={isAdmin}
+        enableCreate={permission.create}
       />
     </div>
   );

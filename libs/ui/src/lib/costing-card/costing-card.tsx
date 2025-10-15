@@ -27,11 +27,11 @@ type CostingCardProps = {
     fieldName: string,
     value: { isChecked: boolean; value: any }
   ) => void;
-  isAdmin?: any
+  enableCheckBox?: boolean
 };
 
 export const CostingCard = forwardRef(function CostingCard(
-  { definition, data, onCheckboxToggle, isAdmin } : CostingCardProps,
+  { definition, data, onCheckboxToggle, enableCheckBox } : CostingCardProps,
   ref
 ) {
   const defaultValues = {
@@ -135,8 +135,8 @@ export const CostingCard = forwardRef(function CostingCard(
   return (
     <div
       style={{
-        opacity: isAdmin ? 1 : 0.6,
-        pointerEvents: isAdmin ? "auto" : "none",
+        opacity: enableCheckBox ? 1 : 0.6,
+        pointerEvents: enableCheckBox ? "auto" : "none",
       }}
     >
       <form

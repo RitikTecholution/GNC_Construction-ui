@@ -82,3 +82,10 @@ export const WIDGET_NAMES = {
 
 
 export const DEFAULT_BUCKET_NAME = "creative-workspace";
+
+export const GNC_PCE = "gnc_pce"
+
+export const ADMIN = "admin"
+
+export const DASHBOARD = "dashboard"
+

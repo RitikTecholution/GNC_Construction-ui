@@ -33,7 +33,7 @@ const ProjectDetails = forwardRef<ProjectDetailsRef, ProjectDetailsProps>(
     }));
 
     // fetch me API data from store to pass to child componentss
-    const isAdminFromStore = useAuthStore((state) => state.isAdminRole);
+       const permission = useAuthStore((state) => state.rolePermissions);
 
     // Don't call injectDropdownOptions unless dropdownsData is defined
     if (!dropdownsData) {
@@ -54,7 +54,7 @@ const ProjectDetails = forwardRef<ProjectDetailsRef, ProjectDetailsProps>(
           dropdownsData={dropdownsData}
           fields={formFields}
           onChangeCallback={onChangeCallback}
-          isAdmin={isAdminFromStore}
+          enableSave={permission.create || permission.update }
         />
       </div>
     );
