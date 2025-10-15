@@ -8,6 +8,7 @@ import { toast } from "react-hot-toast";
 import { Dialog } from "primereact/dialog";
 import { useAuthStore } from "@libs/store";
 import axios from "axios";
+import { useQueryClient } from "@tanstack/react-query";
 
 export type FieldType = "text" | "select" | "number";
 
@@ -175,6 +176,8 @@ export const DynamicForm = forwardRef(function DynamicForm(
     });
   };
 
+  const queryClient = useQueryClient();
+
   const handleDelete = async (option: { label: string; value: string }) => {
     try {
       await callApi(
@@ -204,6 +207,9 @@ export const DynamicForm = forwardRef(function DynamicForm(
       onChangeCallback?.();
 
       toast.success(`Project Manager "${option.label}" has been deactivated.`);
+      // Trigger refetch of dropdowns data
+      console.log("dropdown API")
+      await queryClient.invalidateQueries({ queryKey: ["dropdowns"] });
     } catch (error) {
       console.error(error);
       toast.error("Error deactivating project manager. Please try again.");

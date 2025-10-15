@@ -5,6 +5,7 @@ import { InputText } from "primereact/inputtext";
 import CommonButton from "../common-ui/CommonButon";
 import { useAuthStore } from '@libs/store';
 import axios from "axios";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface AddProjectManagerDialogProps {
   visible: boolean;
@@ -46,12 +47,14 @@ export default function AddProjectManagerDialog({
     });
   };
 
+  const queryClient = useQueryClient();
+
   const handleSave = async () => {
     const newErrors: typeof errors = {};
-  
+
     if (!pmFullName.trim()) newErrors.pmFullName = "Full Name is required";
     if (!pmAbbreviation.trim()) newErrors.pmAbbreviation = "Abbreviation is required";
-  
+
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
@@ -66,14 +69,20 @@ export default function AddProjectManagerDialog({
           initials: pmAbbreviation.trim(),
         }
       );
-  
-      const newPM = response.data;
-      onSave(newPM.fullName, newPM.abbreviation);
+
+      const newPM = {
+        fullName: response.data?.fullName ?? pmFullName.trim(),
+        initials: response.data?.initials ?? pmAbbreviation.trim(),
+      };
+
+      onSave(newPM.fullName, newPM.initials);
 
       setPmFullName("");
       setPmAbbreviation("");
       setErrors({});
       onClose();
+      //  Wait for cache to be invalidated and refetched
+      await queryClient.invalidateQueries({ queryKey: ["dropdowns"] });
     } catch (error: any) {
       console.error(error);
       const message =

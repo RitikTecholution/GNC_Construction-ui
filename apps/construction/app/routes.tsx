@@ -40,7 +40,7 @@ const routes = [
       { path: 'create', element: <ProjectCostEstimatorEdit /> },
       { path: 'recent-estimations', element: <RecentEstimations /> },
       { path: 'macroTable', element: <GloablMacroValueTable /> },
-      {path: '401', element:<PceAccessDenied />}
+      {path: 'accessDenied', element:<PceAccessDenied />}
     ],
   },
 ];

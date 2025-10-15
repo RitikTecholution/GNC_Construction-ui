@@ -5,7 +5,7 @@ import { useAuthStore } from "@libs/store";
 export const axiosInstance = axios.create({});
 const { user } = useAuthStore.getState();
 const handleUnauthorized = () => {
-    window.location.href = "401"
+    window.location.href = "accessDenied"
 };
 
 // API Connector for making API calls

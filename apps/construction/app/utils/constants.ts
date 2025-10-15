@@ -83,6 +83,7 @@ export const WIDGET_NAMES = {
 
 export const DEFAULT_BUCKET_NAME = "creative-workspace";
 
+// RBAC related keys to check role 
 export const GNC_PCE = "gnc_pce"
 
 export const ADMIN = "admin"
