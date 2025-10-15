@@ -21,7 +21,7 @@ export const RoleInitializer = ({ children }: { children: React.ReactNode }) => 
         setRoles(roles);
 
         const gncPcePermissionsData = roles.find(
-          (role: any) => role.name?.toLowerCase().includes(DASHBOARD) // Adjust for other roles if needed
+          (role: any) => role.name?.toLowerCase().includes("dashboard") // Adjust for other roles if needed
         );
 
         const permissions = {
@@ -53,7 +53,7 @@ export const RoleInitializer = ({ children }: { children: React.ReactNode }) => 
         // setIsAdmin(hasAdminRole);
 
         const hasAdminRole = roles.some((role: any) =>
-          role.name?.toLowerCase().includes(ADMIN)
+          role.name?.toLowerCase().includes("admin")
         );
         setIsAdmin(hasAdminRole);
 
