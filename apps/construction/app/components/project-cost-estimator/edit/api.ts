@@ -156,6 +156,7 @@ export const useApi = (
     isDropdownLoading,
     isDropdownError,
     dropdownsError,
+    refetch,
   };
 };
 
