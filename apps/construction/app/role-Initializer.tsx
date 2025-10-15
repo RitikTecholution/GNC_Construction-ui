@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { apiConnector } from '@libs/services';
 import { useAuthStore } from '@libs/store';
+import { ADMIN, GNC_PCE } from './utils/constants';
 
 export const RoleInitializer = ({ children }: { children: React.ReactNode }) => {
   const setRoles = useAuthStore((state) => state.setRoles);
@@ -20,12 +21,11 @@ export const RoleInitializer = ({ children }: { children: React.ReactNode }) => 
         setRoles(roles);
 
         const gncPcePermissionsData = roles.find(
-          (role: any) => role.name?.toLowerCase().includes('gnc_pce') // Adjust for other roles if needed
+          (role: any) => role.name?.toLowerCase().includes(GNC_PCE) // Adjust for other roles if needed
         );
         const isPceAdmin = roles.some(
-          (role: any) => role.name?.toLowerCase().includes('gnc_pce') && role.name?.toLowerCase().includes('admin') // Adjust for other roles if needed
+          (role: any) => role.name?.toLowerCase().includes(GNC_PCE) && role.name?.toLowerCase().includes(ADMIN) // Adjust for other roles if needed
         );
-        console.log("isAdmin1234", isPceAdmin)
         const permissions = {
           read: false,
           create: false,

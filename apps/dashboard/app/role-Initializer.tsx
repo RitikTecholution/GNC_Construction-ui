@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { apiConnector } from '@libs/services';
 import { useAuthStore } from '@libs/store';
+import { GNC_PCE,ADMIN, DASHBOARD } from '.../../../apps/construction/app/utils/constants';
 
 export const RoleInitializer = ({ children }: { children: React.ReactNode }) => {
   const setRoles = useAuthStore((state) => state.setRoles);
@@ -20,7 +21,7 @@ export const RoleInitializer = ({ children }: { children: React.ReactNode }) => 
         setRoles(roles);
 
         const gncPcePermissionsData = roles.find(
-          (role: any) => role.name?.toLowerCase().includes('dashboard') // Adjust for other roles if needed
+          (role: any) => role.name?.toLowerCase().includes(DASHBOARD) // Adjust for other roles if needed
         );
 
         const permissions = {
@@ -52,7 +53,7 @@ export const RoleInitializer = ({ children }: { children: React.ReactNode }) => 
         // setIsAdmin(hasAdminRole);
 
         const hasAdminRole = roles.some((role: any) =>
-          role.name?.toLowerCase().includes('admin')
+          role.name?.toLowerCase().includes(ADMIN)
         );
         setIsAdmin(hasAdminRole);
 
