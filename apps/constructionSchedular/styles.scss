@@ -1,0 +1,40 @@
+/* SCSS styles for Construction Schedular app */
+$primary-color: #3b82f6;
+$secondary-color: #64748b;
+$success-color: #10b981;
+$warning-color: #f59e0b;
+$error-color: #ef4444;
+
+.schedular {
+  &-container {
+    padding: 1rem;
+    
+    @media (min-width: 768px) {
+      padding: 2rem;
+    }
+  }
+  
+  &-header {
+    margin-bottom: 2rem;
+    
+    h1 {
+      color: $primary-color;
+      font-size: 2rem;
+      font-weight: 700;
+    }
+  }
+  
+  &-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    transition: transform 0.2s ease-in-out;
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+  }
+}

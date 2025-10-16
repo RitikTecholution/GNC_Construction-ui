@@ -431,7 +431,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
 
                     {fieldState.state.meta.errors?.[0] && (
                       <p className="text-red-500 text-sm mt-1">
-                        {fieldState.state.meta.errors[0]}
+                        {String(fieldState.state.meta.errors[0])}
                       </p>
                     )}
 
