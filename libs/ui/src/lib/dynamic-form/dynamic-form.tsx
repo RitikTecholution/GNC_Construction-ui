@@ -6,6 +6,7 @@ import { Dropdown } from "primereact/dropdown";
 import AddProjectManagerDialog from "../popup-card/popup-card";
 import { toast } from "react-hot-toast";
 import { Dialog } from "primereact/dialog";
+// eslint-disable-next-line @nx/enforce-module-boundaries
 import { useAuthStore } from "@libs/store";
 import axios from "axios";
 import { useQueryClient } from "@tanstack/react-query";
