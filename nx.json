@@ -73,6 +73,8 @@
   },
   "projects": {
     "construction": "apps/construction",
-    "construction-e2e": "apps/construction-e2e"
+    "construction-e2e": "apps/construction-e2e",
+    "constructionSchedular": "apps/constructionSchedular",
+    "dashboard": "apps/dashboard"
   }
 }
