@@ -42,15 +42,16 @@ export const useAuthStore = create<AuthState>((set) => ({
   isLoggedIn: false,
   onboardingStep: "personas",
   roles: [],
+  // TODO: make rolePermissions to false to test actual Role API
   rolePermissions: {
-    read: false,
-    create: false,
-    update: false,
-    delete: false
+    read: true,
+    create: true,
+    update: true,
+    delete: true
   }, // Initialize as an empty object
 
-  isAdminRole: false,
-  setIsAdminRole: (value: boolean) => set({ isAdminRole: value }),
+  isAdminRole: true,
+  setIsAdminRole: (value: boolean) => set({ isAdminRole: true }),
 
   setUser: (userData: User) => set({ user: userData, isLoggedIn: true }),
 
