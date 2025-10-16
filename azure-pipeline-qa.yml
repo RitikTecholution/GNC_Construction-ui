@@ -56,8 +56,11 @@ stages:
         # Build the Docker image with build arguments for QA environment
         docker build --no-cache -f apps/construction/Dockerfile \
           --build-arg ENV="qa" \
-          --build-arg VITE_CS_MODE_BASE_NAME="mode/GNC%20Mode" \
+          --build-arg VITE_CS_MODE_BASE_NAME="mode/GNC_PCE%20Mode" \
           --build-arg VITE_ESTIMATION_SERVICE_BASE_URL="https://qa.gcp.gnc-hq.com/api/pce" \
+          --build-arg VITE_GNC_PCE_ASSISTANT_NAME="projectcostestimator" \
+          --build-arg VITE_WEBSOCKET_URL="wss://qa-egpt.gcp.gnc-hq.com/graphql" \
+          --build-arg  VITE_APPSEC_URL="https://qa-appsec.gcp.gnc-hq.com" \
           -t $(dockerRegistryPath)/construction-app:$(semanticVersion) \
           -t $(dockerRegistryPath)/construction-app:latest \
           .
@@ -97,10 +100,11 @@ stages:
         # Build the Docker image with build arguments for QA environment
         docker build --no-cache -f apps/dashboard/Dockerfile \
           --build-arg ENV="qa" \
-          --build-arg VITE_ESTIMATION_SERVICE_BASE_URL="https://dev.gcp.gnc-hq.com/api/pce" \
+          --build-arg VITE_ESTIMATION_SERVICE_BASE_URL="https://qa.gcp.gnc-hq.com/api/pce" \
           --build-arg VITE_CS_MODE_BASE_NAME="mode/Dashboard" \
           --build-arg VITE_GNC_PCE_ASSISTANT_NAME="projectcostestimator" \
-          --build-arg VITE_WEBSOCKET_URL="wss://dev-egpt.gcp.gnc-hq.com/graphql" \
+          --build-arg VITE_WEBSOCKET_URL="wss://qa-egpt.gcp.gnc-hq.com/graphql" \
+          --build-arg  VITE_APPSEC_URL="https://qa-appsec.gcp.gnc-hq.com" \
           -t $(dockerRegistryPath)/dashboard-app:$(semanticVersion) \
           -t $(dockerRegistryPath)/dashboard-app:latest \
           .
