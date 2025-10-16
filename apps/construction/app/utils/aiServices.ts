@@ -319,10 +319,10 @@ export const getResponseAndWidget = async (
       //   // metadata: JSON.stringify({"key": "value"}) // Add your metadata object here
       // },
       variables: {
-        guestSessionId: window.location.pathname.split("/chat/")[1] || uuidv4(), //`${user?.email}-${project._id ? project._id : ""}`,
+        guestSessionId: window.location.pathname.split("/chat/")[1] || sessionStorage.getItem("chatId") || uuidv4(), //`${user?.email}-${project._id ? project._id : ""}`,
         sessionId: `${
           DEFAULT_WEBSOCKET_CONFIG.ORGANIZATION_NAME
-        }-${chatAssistantName}-${uuidv4()}`,
+        }-${chatAssistantName}-${sessionStorage.getItem("chatId") || uuidv4()}`,
         name: encodeParam(chatAssistantName) || "projectcostestimator",
         organizationName: encodeParam(
           DEFAULT_WEBSOCKET_CONFIG.ORGANIZATION_NAME
@@ -341,7 +341,7 @@ export const getResponseAndWidget = async (
         customMetaData: customMetaData,
         chatPreviewId: `${
           DEFAULT_WEBSOCKET_CONFIG.ORGANIZATION_NAME
-        }-${chatAssistantName}-${uuidv4()}`,
+        }-${chatAssistantName}-${ sessionStorage.getItem("chatId") || uuidv4()}`,
         testQuestion: "",
         testAnswer: "",
         testVariants: "{\"Edit\":[],\"Add\":[],\"Delete\":[]}",
