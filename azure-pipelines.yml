@@ -1,221 +1,3 @@
-# # Azure DevOps Pipeline for React Apps to GKE Deployment
-# # Repository: https://gnc-projects.visualstudio.com/GNC%20Mod/_git/gnc-mod-frontend
-
-# trigger:
-#   branches:
-#     include:
-#     - dev
-    
-#   paths:
-#     include:
-#     - apps/construction/*
-#     - apps/dashboard/*
-
-# pool:
-#   vmImage: 'ubuntu-latest'
-
-# variables:
-#   dockerRegistryPath: 'us-central1-docker.pkg.dev/host-gnc-app-modernization/ar-gnc-host-usc1-test'
-#   gkeRegion: 'us-central1'
-#   gkeCluster: 'gke-cluster-gnc-dev-usc1'
-#   majorVersion: '1'
-#   minorVersion: '0'
-#   environment: 'dev'
-#   # This creates tags like dev-v1.0.1, staging-v1.0.2, prod-v1.0.3, etc.
-#   semanticVersion: '$(environment)-v$(majorVersion).$(minorVersion).$(Build.BuildId)'
-
-# stages:
-# # Stage 1: Build and Push Docker Images to Artifact Registry
-# - stage: BuildAndPush
-#   displayName: 'Build and Push Docker Images'
-#   jobs:
-#   - job: BuildConstructionApp
-#     displayName: 'Build Construction App'
-#     variables:
-#     - group: terraform-host
-#     steps:
-#     - task: DownloadSecureFile@1
-#       name: 'gcpServiceAccount'
-#       displayName: 'Download GCP Service Account Key'
-#       inputs:
-#         secureFile: 'host-key.json'
-    
-#     - script: |
-#         # Check if gcloud is installed, install if not
-#         if ! command -v gcloud &> /dev/null; then
-#           echo "Installing Google Cloud CLI..."
-#           curl -sSL https://sdk.cloud.google.com | bash
-#           export PATH=$HOME/google-cloud-sdk/bin:$PATH
-#         fi
-        
-#         export GOOGLE_APPLICATION_CREDENTIALS=$(gcpServiceAccount.secureFilePath)
-#         export GOOGLE_CLOUD_PROJECT=$(gcpProjectId)
-        
-#         echo "Authenticating with GCP..."
-#         gcloud auth activate-service-account --key-file=$(gcpServiceAccount.secureFilePath)
-#         gcloud config set project $(gcpProjectId)
-#         gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
-        
-#         # Build the Docker image with build arguments
-#         docker build --no-cache -f apps/construction/Dockerfile \
-#           --build-arg ENV="dev" \
-#           --build-arg VITE_CS_MODE_BASE_NAME="mode/GNC_PCE%20Mode" \
-#           --build-arg VITE_ESTIMATION_SERVICE_BASE_URL="https://dev.gcp.gnc-hq.com/api/pce" \
-#           --build-arg VITE_GNC_PCE_ASSISTANT_NAME="projectcostestimator" \
-#           --build-arg VITE_WEBSOCKET_URL="wss://dev-egpt.gcp.gnc-hq.com/graphql" \
-#           --build-arg  VITE_APPSEC_URL="https://dev-appsec.gcp.gnc-hq.com" \
-#           -t $(dockerRegistryPath)/construction-app:$(semanticVersion) \
-#           -t $(dockerRegistryPath)/construction-app:latest \
-#           .
-        
-#         # Push both tags
-#         docker push $(dockerRegistryPath)/construction-app:$(semanticVersion)
-#         docker push $(dockerRegistryPath)/construction-app:latest
-#       displayName: 'Authenticate, Build and Push Construction App'
-
-#   - job: BuildDashboardApp
-#     displayName: 'Build Dashboard App'
-#     variables:
-#     - group: terraform-host
-#     steps:
-#     - task: DownloadSecureFile@1
-#       name: 'gcpServiceAccount'
-#       displayName: 'Download GCP Service Account Key'
-#       inputs:
-#         secureFile: 'host-key.json'
-
-#     - script: |
-#         # Check if gcloud is installed, install if not
-#         if ! command -v gcloud &> /dev/null; then
-#           echo "Installing Google Cloud CLI..."
-#           curl -sSL https://sdk.cloud.google.com | bash
-#           export PATH=$HOME/google-cloud-sdk/bin:$PATH
-#         fi
-        
-#         export GOOGLE_APPLICATION_CREDENTIALS=$(gcpServiceAccount.secureFilePath)
-#         export GOOGLE_CLOUD_PROJECT=$(gcpProjectId)
-        
-#         echo "Authenticating with GCP..."
-#         gcloud auth activate-service-account --key-file=$(gcpServiceAccount.secureFilePath)
-#         gcloud config set project $(gcpProjectId)
-#         gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
-        
-#         # Build the Docker image with build arguments
-#         docker build --no-cache -f apps/dashboard/Dockerfile \
-#           --build-arg ENV="dev" \
-#           --build-arg VITE_ESTIMATION_SERVICE_BASE_URL="https://dev.gcp.gnc-hq.com/api/pce" \
-#           --build-arg VITE_CS_MODE_BASE_NAME="mode/Dashboard" \
-#           --build-arg VITE_GNC_PCE_ASSISTANT_NAME="projectcostestimator" \
-#           --build-arg VITE_WEBSOCKET_URL="wss://dev-egpt.gcp.gnc-hq.com/graphql" \
-#           --build-arg  VITE_APPSEC_URL="https://dev-appsec.gcp.gnc-hq.com" \
-#           -t $(dockerRegistryPath)/dashboard-app:$(semanticVersion) \
-#           -t $(dockerRegistryPath)/dashboard-app:latest \
-#           .
-        
-#         # Push both tags
-#         docker push $(dockerRegistryPath)/dashboard-app:$(semanticVersion)
-#         docker push $(dockerRegistryPath)/dashboard-app:latest
-#       displayName: 'Authenticate, Build and Push Dashboard App'
-
-# # Stage 2: Deploy to GKE
-# - stage: DeployToGKE
-#   displayName: 'Deploy to GKE Dev Environment'
-#   dependsOn: BuildAndPush
-#   condition: succeeded()
-#   jobs:
-#   - deployment: DeployApps
-#     displayName: 'Deploy Applications to GKE'
-#     environment: 'gke-dev'
-#     variables:
-#     - group: terraform-dev
-#     strategy:
-#       runOnce:
-#         deploy:
-#           steps:
-#           - checkout: self
-
-#           - task: DownloadSecureFile@1
-#             name: 'gcpServiceAccount'
-#             displayName: 'Download GCP Dev Service Account Key'
-#             inputs:
-#               secureFile: 'dev-key.json'
-
-#           - script: |
-#               # Check if gcloud is installed, install if not
-#               if ! command -v gcloud &> /dev/null; then
-#                 echo "Installing Google Cloud CLI..."
-#                 curl -sSL https://sdk.cloud.google.com | bash
-#                 export PATH=$HOME/google-cloud-sdk/bin:$PATH
-#               fi
-              
-#               export GOOGLE_APPLICATION_CREDENTIALS=$(gcpServiceAccount.secureFilePath)
-#               export GOOGLE_CLOUD_PROJECT=$(gcpProjectId)
-              
-#               echo "========================================="
-#               echo "AUTHENTICATION AND SETUP"
-#               echo "========================================="
-              
-#               echo "Authenticating with GCP..."
-#               gcloud auth activate-service-account --key-file=$(gcpServiceAccount.secureFilePath)
-#               gcloud config set project $(gcpProjectId)
-              
-#               echo "Installing GKE auth plugin..."
-#               curl https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo apt-key add -
-#               echo "deb https://packages.cloud.google.com/apt cloud-sdk main" | sudo tee -a /etc/apt/sources.list.d/google-cloud-sdk.list
-#               sudo apt-get update && sudo apt-get install google-cloud-sdk-gke-gcloud-auth-plugin -y
-              
-#               echo "Connecting to GKE cluster..."
-#               gcloud container clusters get-credentials $(gkeCluster) --region $(gkeRegion) --project $(gcpProjectId)
-#             displayName: 'Authenticate with GCP and Configure kubectl'
-
-#           - script: |
-#               # Replace placeholders in deployment files with actual values
-              
-#               # Construction App Deployment
-#               if [ -f "apps/construction/deployment.yaml" ]; then
-#                 sed -i "s|{{IMAGE_TAG}}|$(dockerRegistryPath)/construction-app:$(semanticVersion)|g" apps/construction/deployment.yaml
-#                 sed -i "s|{{BUILD_ID}}|$(Build.BuildId)|g" apps/construction/deployment.yaml
-#                 echo "Updated construction deployment file"
-#                 cat apps/construction/deployment.yaml
-#               else
-#                 echo "ERROR: apps/construction/deployment.yaml not found!"
-#                 exit 1
-#               fi
-
-#               # Dashboard App Deployment  
-#               if [ -f "apps/dashboard/deployment.yaml" ]; then
-#                 sed -i "s|{{IMAGE_TAG}}|$(dockerRegistryPath)/dashboard-app:$(semanticVersion)|g" apps/dashboard/deployment.yaml
-#                 sed -i "s|{{BUILD_ID}}|$(Build.BuildId)|g" apps/dashboard/deployment.yaml
-#                 echo "Updated dashboard deployment file"
-#                 cat apps/dashboard/deployment.yaml
-#               else
-#                 echo "ERROR: apps/dashboard/deployment.yaml not found!"
-#                 exit 1
-#               fi
-#             displayName: 'Update Deployment Files with Build Values'
-
-#           - script: |
-#               # Deploy Construction App
-#               kubectl apply -f apps/construction/deployment.yaml
-#               kubectl rollout status deployment/construction-app --timeout=300s
-#             displayName: 'Deploy Construction App to GKE'
-
-#           - script: |
-#               # Deploy Dashboard App
-#               kubectl apply -f apps/dashboard/deployment.yaml
-#               kubectl rollout status deployment/dashboard-app --timeout=300s
-#             displayName: 'Deploy Dashboard App to GKE'
-
-#           - script: |
-#               echo "Getting service information..."
-#               kubectl get services
-#               echo "Getting pod status..."
-#               kubectl get pods -l app=construction-app
-#               kubectl get pods -l app=dashboard-app
-#               echo "Deployment completed successfully!"
-#             displayName: 'Get Service Information'
-
-
 # Azure DevOps Pipeline for React Apps to GKE Deployment
 # Repository: https://gnc-projects.visualstudio.com/GNC%20Mod/_git/gnc-mod-frontend
 
@@ -248,93 +30,93 @@ stages:
 - stage: BuildAndPush
   displayName: 'Build and Push Docker Images'
   jobs:
-  # - job: BuildConstructionApp
-  #   displayName: 'Build Construction App'
-  #   variables:
-  #   - group: terraform-host
-  #   steps:
-  #   - task: DownloadSecureFile@1
-  #     name: 'gcpServiceAccount'
-  #     displayName: 'Download GCP Service Account Key'
-  #     inputs:
-  #       secureFile: 'host-key.json'
+  - job: BuildConstructionApp
+    displayName: 'Build Construction App'
+    variables:
+    - group: terraform-host
+    steps:
+    - task: DownloadSecureFile@1
+      name: 'gcpServiceAccount'
+      displayName: 'Download GCP Service Account Key'
+      inputs:
+        secureFile: 'host-key.json'
     
-  #   - script: |
-  #       # Check if gcloud is installed, install if not
-  #       if ! command -v gcloud &> /dev/null; then
-  #         echo "Installing Google Cloud CLI..."
-  #         curl -sSL https://sdk.cloud.google.com | bash
-  #         export PATH=$HOME/google-cloud-sdk/bin:$PATH
-  #       fi
+    - script: |
+        # Check if gcloud is installed, install if not
+        if ! command -v gcloud &> /dev/null; then
+          echo "Installing Google Cloud CLI..."
+          curl -sSL https://sdk.cloud.google.com | bash
+          export PATH=$HOME/google-cloud-sdk/bin:$PATH
+        fi
         
-  #       export GOOGLE_APPLICATION_CREDENTIALS=$(gcpServiceAccount.secureFilePath)
-  #       export GOOGLE_CLOUD_PROJECT=$(gcpProjectId)
+        export GOOGLE_APPLICATION_CREDENTIALS=$(gcpServiceAccount.secureFilePath)
+        export GOOGLE_CLOUD_PROJECT=$(gcpProjectId)
         
-  #       echo "Authenticating with GCP..."
-  #       gcloud auth activate-service-account --key-file=$(gcpServiceAccount.secureFilePath)
-  #       gcloud config set project $(gcpProjectId)
-  #       gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+        echo "Authenticating with GCP..."
+        gcloud auth activate-service-account --key-file=$(gcpServiceAccount.secureFilePath)
+        gcloud config set project $(gcpProjectId)
+        gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
         
-  #       # Build the Docker image with build arguments for dev environment
-  #       docker build --no-cache -f apps/construction/Dockerfile \
-  #         --build-arg ENV="dev" \
-  #         --build-arg VITE_CS_MODE_BASE_NAME="mode/GNC_PCE%20Mode" \
-  #         --build-arg VITE_ESTIMATION_SERVICE_BASE_URL="https://dev.gcp.gnc-hq.com/api/pce" \
-  #         --build-arg VITE_GNC_PCE_ASSISTANT_NAME="projectcostestimator" \
-  #         --build-arg VITE_WEBSOCKET_URL="wss://dev-egpt.gcp.gnc-hq.com/graphql" \
-  #         --build-arg VITE_APPSEC_URL="https://dev-appsec.gcp.gnc-hq.com" \
-  #         -t $(dockerRegistryPath)/construction-app:$(semanticVersion) \
-  #         -t $(dockerRegistryPath)/construction-app:latest \
-  #         .
+        # Build the Docker image with build arguments for dev environment
+        docker build --no-cache -f apps/construction/Dockerfile \
+          --build-arg ENV="dev" \
+          --build-arg VITE_CS_MODE_BASE_NAME="mode/GNC_PCE%20Mode" \
+          --build-arg VITE_ESTIMATION_SERVICE_BASE_URL="https://dev.gcp.gnc-hq.com/api/pce" \
+          --build-arg VITE_GNC_PCE_ASSISTANT_NAME="projectcostestimator" \
+          --build-arg VITE_WEBSOCKET_URL="wss://dev-egpt.gcp.gnc-hq.com/graphql" \
+          --build-arg VITE_APPSEC_URL="https://dev-appsec.gcp.gnc-hq.com" \
+          -t $(dockerRegistryPath)/construction-app:$(semanticVersion) \
+          -t $(dockerRegistryPath)/construction-app:latest \
+          .
         
-  #       # Push both tags
-  #       docker push $(dockerRegistryPath)/construction-app:$(semanticVersion)
-  #       docker push $(dockerRegistryPath)/construction-app:latest
-  #     displayName: 'Authenticate, Build and Push Construction App'
+        # Push both tags
+        docker push $(dockerRegistryPath)/construction-app:$(semanticVersion)
+        docker push $(dockerRegistryPath)/construction-app:latest
+      displayName: 'Authenticate, Build and Push Construction App'
 
-  # - job: BuildDashboardApp
-  #   displayName: 'Build Dashboard App'
-  #   variables:
-  #   - group: terraform-host
-  #   steps:
-  #   - task: DownloadSecureFile@1
-  #     name: 'gcpServiceAccount'
-  #     displayName: 'Download GCP Service Account Key'
-  #     inputs:
-  #       secureFile: 'host-key.json'
+  - job: BuildDashboardApp
+    displayName: 'Build Dashboard App'
+    variables:
+    - group: terraform-host
+    steps:
+    - task: DownloadSecureFile@1
+      name: 'gcpServiceAccount'
+      displayName: 'Download GCP Service Account Key'
+      inputs:
+        secureFile: 'host-key.json'
 
-  #   - script: |
-  #       # Check if gcloud is installed, install if not
-  #       if ! command -v gcloud &> /dev/null; then
-  #         echo "Installing Google Cloud CLI..."
-  #         curl -sSL https://sdk.cloud.google.com | bash
-  #         export PATH=$HOME/google-cloud-sdk/bin:$PATH
-  #       fi
+    - script: |
+        # Check if gcloud is installed, install if not
+        if ! command -v gcloud &> /dev/null; then
+          echo "Installing Google Cloud CLI..."
+          curl -sSL https://sdk.cloud.google.com | bash
+          export PATH=$HOME/google-cloud-sdk/bin:$PATH
+        fi
         
-  #       export GOOGLE_APPLICATION_CREDENTIALS=$(gcpServiceAccount.secureFilePath)
-  #       export GOOGLE_CLOUD_PROJECT=$(gcpProjectId)
+        export GOOGLE_APPLICATION_CREDENTIALS=$(gcpServiceAccount.secureFilePath)
+        export GOOGLE_CLOUD_PROJECT=$(gcpProjectId)
         
-  #       echo "Authenticating with GCP..."
-  #       gcloud auth activate-service-account --key-file=$(gcpServiceAccount.secureFilePath)
-  #       gcloud config set project $(gcpProjectId)
-  #       gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+        echo "Authenticating with GCP..."
+        gcloud auth activate-service-account --key-file=$(gcpServiceAccount.secureFilePath)
+        gcloud config set project $(gcpProjectId)
+        gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
         
-  #       # Build the Docker image with build arguments for dev environment
-  #       docker build --no-cache -f apps/dashboard/Dockerfile \
-  #         --build-arg ENV="dev" \
-  #         --build-arg VITE_ESTIMATION_SERVICE_BASE_URL="https://dev.gcp.gnc-hq.com/api/pce" \
-  #         --build-arg VITE_CS_MODE_BASE_NAME="mode/Dashboard" \
-  #         --build-arg VITE_GNC_PCE_ASSISTANT_NAME="projectcostestimator" \
-  #         --build-arg VITE_WEBSOCKET_URL="wss://dev-egpt.gcp.gnc-hq.com/graphql" \
-  #         --build-arg VITE_APPSEC_URL="https://dev-appsec.gcp.gnc-hq.com" \
-  #         -t $(dockerRegistryPath)/dashboard-app:$(semanticVersion) \
-  #         -t $(dockerRegistryPath)/dashboard-app:latest \
-  #         .
+        # Build the Docker image with build arguments for dev environment
+        docker build --no-cache -f apps/dashboard/Dockerfile \
+          --build-arg ENV="dev" \
+          --build-arg VITE_ESTIMATION_SERVICE_BASE_URL="https://dev.gcp.gnc-hq.com/api/pce" \
+          --build-arg VITE_CS_MODE_BASE_NAME="mode/Dashboard" \
+          --build-arg VITE_GNC_PCE_ASSISTANT_NAME="projectcostestimator" \
+          --build-arg VITE_WEBSOCKET_URL="wss://dev-egpt.gcp.gnc-hq.com/graphql" \
+          --build-arg VITE_APPSEC_URL="https://dev-appsec.gcp.gnc-hq.com" \
+          -t $(dockerRegistryPath)/dashboard-app:$(semanticVersion) \
+          -t $(dockerRegistryPath)/dashboard-app:latest \
+          .
         
-  #       # Push both tags
-  #       docker push $(dockerRegistryPath)/dashboard-app:$(semanticVersion)
-  #       docker push $(dockerRegistryPath)/dashboard-app:latest
-  #     displayName: 'Authenticate, Build and Push Dashboard App'
+        # Push both tags
+        docker push $(dockerRegistryPath)/dashboard-app:$(semanticVersion)
+        docker push $(dockerRegistryPath)/dashboard-app:latest
+      displayName: 'Authenticate, Build and Push Dashboard App'
 
   - job: BuildConstructionSchedularApp
     displayName: 'Build Construction Schedular App'
@@ -434,27 +216,27 @@ stages:
           - script: |
               # Replace placeholders in deployment files with actual values
               
-              # # Construction App Deployment
-              # if [ -f "apps/construction/deployment.yaml" ]; then
-              #   sed -i "s|{{IMAGE_TAG}}|$(dockerRegistryPath)/construction-app:$(semanticVersion)|g" apps/construction/deployment.yaml
-              #   sed -i "s|{{BUILD_ID}}|$(Build.BuildId)|g" apps/construction/deployment.yaml
-              #   echo "Updated construction deployment file"
-              #   cat apps/construction/deployment.yaml
-              # else
-              #   echo "ERROR: apps/construction/deployment.yaml not found!"
-              #   exit 1
-              # fi
+              # Construction App Deployment
+              if [ -f "apps/construction/deployment.yaml" ]; then
+                sed -i "s|{{IMAGE_TAG}}|$(dockerRegistryPath)/construction-app:$(semanticVersion)|g" apps/construction/deployment.yaml
+                sed -i "s|{{BUILD_ID}}|$(Build.BuildId)|g" apps/construction/deployment.yaml
+                echo "Updated construction deployment file"
+                cat apps/construction/deployment.yaml
+              else
+                echo "ERROR: apps/construction/deployment.yaml not found!"
+                exit 1
+              fi
 
-              # # Dashboard App Deployment  
-              # if [ -f "apps/dashboard/deployment.yaml" ]; then
-              #   sed -i "s|{{IMAGE_TAG}}|$(dockerRegistryPath)/dashboard-app:$(semanticVersion)|g" apps/dashboard/deployment.yaml
-              #   sed -i "s|{{BUILD_ID}}|$(Build.BuildId)|g" apps/dashboard/deployment.yaml
-              #   echo "Updated dashboard deployment file"
-              #   cat apps/dashboard/deployment.yaml
-              # else
-              #   echo "ERROR: apps/dashboard/deployment.yaml not found!"
-              #   exit 1
-              # fi
+              # Dashboard App Deployment  
+              if [ -f "apps/dashboard/deployment.yaml" ]; then
+                sed -i "s|{{IMAGE_TAG}}|$(dockerRegistryPath)/dashboard-app:$(semanticVersion)|g" apps/dashboard/deployment.yaml
+                sed -i "s|{{BUILD_ID}}|$(Build.BuildId)|g" apps/dashboard/deployment.yaml
+                echo "Updated dashboard deployment file"
+                cat apps/dashboard/deployment.yaml
+              else
+                echo "ERROR: apps/dashboard/deployment.yaml not found!"
+                exit 1
+              fi
 
               # Construction Schedular App Deployment  
               if [ -f "apps/constructionSchedular/deployment.yaml" ]; then
@@ -468,17 +250,17 @@ stages:
               fi
             displayName: 'Update Deployment Files with Build Values'
 
-          # - script: |
-          #     # Deploy Construction App
-          #     kubectl apply -f apps/construction/deployment.yaml
-          #     kubectl rollout status deployment/construction-app --timeout=300s
-          #   displayName: 'Deploy Construction App to GKE'
+          - script: |
+              # Deploy Construction App
+              kubectl apply -f apps/construction/deployment.yaml
+              kubectl rollout status deployment/construction-app --timeout=300s
+            displayName: 'Deploy Construction App to GKE'
 
-          # - script: |
-          #     # Deploy Dashboard App
-          #     kubectl apply -f apps/dashboard/deployment.yaml
-          #     kubectl rollout status deployment/dashboard-app --timeout=300s
-          #   displayName: 'Deploy Dashboard App to GKE'
+          - script: |
+              # Deploy Dashboard App
+              kubectl apply -f apps/dashboard/deployment.yaml
+              kubectl rollout status deployment/dashboard-app --timeout=300s
+            displayName: 'Deploy Dashboard App to GKE'
 
           - script: |
               # Deploy Construction Schedular App
