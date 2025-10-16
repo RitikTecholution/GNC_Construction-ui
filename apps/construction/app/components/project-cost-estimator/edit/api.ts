@@ -60,7 +60,7 @@ export const useApi = (
       return estimationService.getProjectDetailOptions();
     },
     enabled: true,
-    staleTime: 5 * 60 * 1000, // Data stays fresh for 5 minutes
+    staleTime: 0, // Data stays fresh for 5 minutes
     gcTime: 10 * 60 * 1000, // Cache for 10 minutes
     retry: 2, // Retry failed requests twice
     refetchOnWindowFocus: false, // Don't refetch when window regains focus

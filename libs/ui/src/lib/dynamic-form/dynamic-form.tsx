@@ -481,32 +481,64 @@ export const DynamicForm = forwardRef(function DynamicForm(
         header="Confirm Deletion"
         visible={showConfirm}
         onHide={() => setShowConfirm(false)}
+        draggable={false}
+        modal
+        dismissableMask={false}
         style={{
-          width: "350px",
-          padding: "20px",
+          width: "32rem",
+          zIndex: 1100,
+          position: "relative",
+          padding: "0", // reset any inherited padding
           boxShadow: "0 4px 10px rgba(0, 0, 0, 0.15)",
           borderRadius: "8px"
         }}
-        modal
+        headerStyle={{
+          padding: "1.5rem 1.5rem 1rem 1.5rem",
+          fontSize: "1.1rem"
+        }}
+        contentStyle={{
+          padding: "0 1.5rem 1.5rem 1.5rem",
+          display: "flex",
+          flexDirection: "column",
+          gap: "1.5rem"
+        }}
         footer={
-          <div className="flex justify-end gap-2">
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "flex-end",
+              gap: "1.25rem",
+              marginTop: "1.5rem"
+            }}
+          >
             <button
-              className="p-button p-button-text"
               onClick={() => setShowConfirm(false)}
-              style={{ padding: "8px 16px" }}
+              style={{
+                padding: "8px 16px",
+                fontSize: "0.875rem",
+                backgroundColor: "#F1F5F9",
+                color: "black",
+                border: "none",
+                borderRadius: "4px",
+                cursor: "pointer"
+              }}
             >
               Cancel
             </button>
             <button
-              className="p-button p-button-danger"
               onClick={() => {
                 if (selectedOption) handleDelete(selectedOption);
                 setShowConfirm(false);
               }}
               style={{
                 padding: "8px 16px",
-                backgroundColor: "#ff4d4f",
-                color: "white"
+                fontSize: "0.875rem",
+                backgroundColor: "#c2152e",
+                color: "white",
+                border: "none",
+                borderRadius: "4px",
+                cursor: "pointer",
+                boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)"
               }}
             >
               Delete
@@ -514,7 +546,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
           </div>
         }
       >
-        <p>
+        <p style={{ fontSize: "1rem", color: "#374151" }}>
           Are you sure you want to deactivate{" "}
           <strong>{selectedOption?.label}</strong>?
         </p>

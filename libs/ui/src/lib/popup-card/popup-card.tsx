@@ -6,6 +6,7 @@ import CommonButton from "../common-ui/CommonButon";
 import { useAuthStore } from '@libs/store';
 import axios from "axios";
 import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "react-hot-toast";
 
 interface AddProjectManagerDialogProps {
   visible: boolean;
@@ -81,6 +82,7 @@ export default function AddProjectManagerDialog({
       setPmAbbreviation("");
       setErrors({});
       onClose();
+      toast.success(`Project Manager "${newPM.fullName}" has been Added.`);
       //  Wait for cache to be invalidated and refetched
       await queryClient.invalidateQueries({ queryKey: ["dropdowns"] });
     } catch (error: any) {
@@ -99,122 +101,122 @@ export default function AddProjectManagerDialog({
 
   return (
     <Dialog
-  header="Add Project Manager"
-  visible={visible}
-  draggable={false}
-  onHide={handleCancel}
-  style={{ 
-    width: "32rem", 
-    zIndex: 1100,
-    position: "relative" 
-  }}
-  modal
-  dismissableMask={false}
-  headerStyle={{
-    padding: "1.5rem 1.5rem 1rem 1.5rem",
-    fontSize: "1.1rem",
-  }}
-  contentStyle={{
-    padding: "0 1.5rem 1.5rem 1.5rem",
-    display: "flex", 
-    flexDirection: "column",
-    gap: "1.5rem",
-  }}
->
-  <div className="flex flex-col gap-4">
-    <div className="flex flex-col gap-2">
-      <label
-        htmlFor="pmFullName"
-        className="block text-sm font-medium text-gray-700"
-      >
-        Full Name
-      </label>
-      <InputText
-        id="pmFullName"
-        value={pmFullName}
-        onChange={(e) => {
-          setPmFullName(e.target.value);
-          if (errors.pmFullName) setErrors((prev) => ({ ...prev, pmFullName: "" }));
-        }}
-        placeholder="Enter full name"
-        autoFocus
-        style={{ padding: "0.5rem", fontSize: "1rem", border: "1px solid #ddd" }}
-      />
-      {errors.pmFullName && (
-        <small className="text-red-500">{errors.pmFullName}</small>
-      )}
-    </div>
-
-    <div className="flex flex-col gap-2">
-      <label
-        htmlFor="pmAbbreviation"
-        className="block text-sm font-medium text-gray-700"
-      >
-        Abbreviation &nbsp;
-        <small className="text-xs text-gray-500">(Only 5 characters are allowed)</small>
-      </label>
-      <InputText
-        id="pmAbbreviation"
-        value={pmAbbreviation}
-        onChange={(e) => {
-          const newValue = e.target.value.toUpperCase();
-          const alphanumericOnly = newValue.replace(/[^a-zA-Z0-9]/g, "");
-
-          if (alphanumericOnly.length <= 5) {
-            setPmAbbreviation(alphanumericOnly);
-            if (errors.pmAbbreviation) {
-              setErrors((prev) => ({ ...prev, pmAbbreviation: "" }));
-            }
-          }
-        }}
-        placeholder="Enter abbreviation"
-        style={{ padding: "0.5rem", fontSize: "1rem", border: "1px solid #ddd" }}
-      />
-      {errors.pmAbbreviation && (
-        <small className="text-red-500">{errors.pmAbbreviation}</small>
-      )}
-    </div>
-
-    {errors.api && <div className="text-red-500 mt-2">{errors.api}</div>}
-
-    <div
-      className="flex justify-end gap-3 mt-6"
+      header="Add Project Manager"
+      visible={visible}
+      draggable={false}
+      onHide={handleCancel}
       style={{
+        width: "32rem",
+        zIndex: 1100,
+        position: "relative"
+      }}
+      modal
+      dismissableMask={true}
+      headerStyle={{
+        padding: "1.5rem 1.5rem 1rem 1.5rem",
+        fontSize: "1.1rem",
+      }}
+      contentStyle={{
+        padding: "0 1.5rem 1.5rem 1.5rem",
         display: "flex",
-        justifyContent: "flex-end",
-        gap: "1.25rem",
-        marginTop: "1.5rem",
+        flexDirection: "column",
+        gap: "1.5rem",
       }}
     >
-      <CommonButton
-        className="flex items-center gap-2 rounded-md bg-[#F1F5F9] text-black border-none hover:bg-[#F1F5F9] px-4 py-2"
-        value="Cancel"
-        onClick={handleCancel}
-        style={{
-          padding: "8px 16px",
-          fontSize: "0.875rem",
-          backgroundColor: "#F1F5F9",
-          color: "black",
-          border: "none",
-          cursor: "pointer",
-        }}
-      />
-      <CommonButton
-        className="flex items-center gap-2 rounded-md bg-dark-red text-white border-none hover:bg-[#c2152e] px-4 py-2"
-        value="Add Project Manager"
-        onClick={handleSave}
-        style={{
-          padding: "8px 16px",
-          fontSize: "0.875rem",
-          backgroundColor: "#c2152e",
-          color: "white",
-          border: "none",
-          cursor: "pointer",
-          boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)", // Add a shadow for better visibility
-        }}
-      />
-    </div>
-  </div>
-</Dialog>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2">
+          <label
+            htmlFor="pmFullName"
+            className="block text-sm font-medium text-gray-700"
+          >
+            Full Name
+          </label>
+          <InputText
+            id="pmFullName"
+            value={pmFullName}
+            onChange={(e) => {
+              setPmFullName(e.target.value);
+              if (errors.pmFullName) setErrors((prev) => ({ ...prev, pmFullName: "" }));
+            }}
+            placeholder="Enter full name"
+            autoFocus
+            style={{ padding: "0.5rem", fontSize: "1rem", border: "1px solid #ddd" }}
+          />
+          {errors.pmFullName && (
+            <small className="text-red-500">{errors.pmFullName}</small>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <label
+            htmlFor="pmAbbreviation"
+            className="block text-sm font-medium text-gray-700"
+          >
+            Abbreviation &nbsp;
+            <small className="text-xs text-gray-500">(Only 5 characters are allowed)</small>
+          </label>
+          <InputText
+            id="pmAbbreviation"
+            value={pmAbbreviation}
+            onChange={(e) => {
+              const newValue = e.target.value.toUpperCase();
+              const alphanumericOnly = newValue.replace(/[^a-zA-Z0-9]/g, "");
+
+              if (alphanumericOnly.length <= 5) {
+                setPmAbbreviation(alphanumericOnly);
+                if (errors.pmAbbreviation) {
+                  setErrors((prev) => ({ ...prev, pmAbbreviation: "" }));
+                }
+              }
+            }}
+            placeholder="Enter abbreviation"
+            style={{ padding: "0.5rem", fontSize: "1rem", border: "1px solid #ddd" }}
+          />
+          {errors.pmAbbreviation && (
+            <small className="text-red-500">{errors.pmAbbreviation}</small>
+          )}
+        </div>
+
+        {errors.api && <div className="text-red-500 mt-2">{errors.api}</div>}
+
+        <div
+          className="flex justify-end gap-3 mt-6"
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "1.25rem",
+            marginTop: "1.5rem",
+          }}
+        >
+          <CommonButton
+            className="flex items-center gap-2 rounded-md bg-[#F1F5F9] text-black border-none hover:bg-[#F1F5F9] px-4 py-2"
+            value="Cancel"
+            onClick={handleCancel}
+            style={{
+              padding: "8px 16px",
+              fontSize: "0.875rem",
+              backgroundColor: "#F1F5F9",
+              color: "black",
+              border: "none",
+              cursor: "pointer",
+            }}
+          />
+          <CommonButton
+            className="flex items-center gap-2 rounded-md bg-dark-red text-white border-none hover:bg-[#c2152e] px-4 py-2"
+            value="Add Project Manager"
+            onClick={handleSave}
+            style={{
+              padding: "8px 16px",
+              fontSize: "0.875rem",
+              backgroundColor: "#c2152e",
+              color: "white",
+              border: "none",
+              cursor: "pointer",
+              boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)", // Add a shadow for better visibility
+            }}
+          />
+        </div>
+      </div>
+    </Dialog>
   );
 }
