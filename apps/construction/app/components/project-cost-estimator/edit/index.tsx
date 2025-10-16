@@ -70,6 +70,14 @@ function ProjectCostEstimatorEdit() {
     fieldName: string,
     value: { isChecked: boolean; value: number }
   ) => {
+     setEstimation((prev) => {
+      return {
+        ...prev,
+        preConstruction: preConstructionRef.current?.getAllData(),
+        construction: constructionRef.current?.getAllData(),
+        ...documentsProvidedSectionRef.current?.getAllData(),
+      } as Estimation;
+    });
     if (section === "construction") {
       setConstructionEvaluatedData((prev: any) => {
         const newData = { ...prev };
