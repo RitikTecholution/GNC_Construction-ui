@@ -28,10 +28,11 @@ type CostingCardProps = {
     value: { isChecked: boolean; value: any }
   ) => void;
   enableCheckBox?: boolean
+  disabledUnlockSegments: boolean;
 };
 
 export const CostingCard = forwardRef(function CostingCard(
-  { definition, data, onCheckboxToggle, enableCheckBox } : CostingCardProps,
+  { definition, data, onCheckboxToggle, enableCheckBox, disabledUnlockSegments } : CostingCardProps,
   ref
 ) {
   const defaultValues = {
@@ -181,6 +182,7 @@ export const CostingCard = forwardRef(function CostingCard(
                         {/* Checkbox */}
                         <Checkbox
                           checked={isChecked}
+                          disabled={disabledUnlockSegments}
                           onChange={(e) => {
                             const newChecked = e.checked ?? false;
 

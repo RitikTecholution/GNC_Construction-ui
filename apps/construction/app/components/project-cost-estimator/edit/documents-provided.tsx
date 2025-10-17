@@ -23,10 +23,11 @@ export type DocumentsProvidedRef = {
 
 type DocumentsProvidedProps = {
   data: any;
+  disabledUnlockSegments: boolean
 };
 
 const DocumentsProvided = forwardRef<DocumentsProvidedRef, DocumentsProvidedProps>(
-  ({ data }, ref) => {
+  ({ data, disabledUnlockSegments }, ref) => {
     const form = useForm({
       defaultValues: {
         documents: DOCUMENTS_SECTION_DEFINITION.fields.reduce((acc, field) => {
@@ -90,6 +91,7 @@ const DocumentsProvided = forwardRef<DocumentsProvidedRef, DocumentsProvidedProp
                     <Checkbox
                       inputId={field.name}
                       checked={checked}
+                      disabled={disabledUnlockSegments}
                       onChange={(e) =>
                         fieldApi.setValue(e.checked ?? false)
                       }
@@ -114,6 +116,7 @@ const DocumentsProvided = forwardRef<DocumentsProvidedRef, DocumentsProvidedProp
             definition={CONSTRUCTION_COSTS_SECTION_DEFINITION}
             data={data.constructionCostInclusions}
             enableCommentBox={permission.create || permission.update}
+            disabledUnlockSegments={disabledUnlockSegments}
           />
         </div>
 

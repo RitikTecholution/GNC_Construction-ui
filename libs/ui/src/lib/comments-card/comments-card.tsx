@@ -25,11 +25,13 @@ export const CommentsCard = forwardRef(function CommentsCard(
   {
     definition,
     data,
-    enableCommentBox
+    enableCommentBox,
+    disabledUnlockSegments
   }: {
     definition: CommentsFormData;
     data: ResponseData;
     enableCommentBox: any;
+    disabledUnlockSegments:boolean
   },
   ref
 ) {
@@ -100,6 +102,7 @@ export const CommentsCard = forwardRef(function CommentsCard(
                   <Checkbox
                     inputId={`checkbox-${field.name}`}
                     checked={checkboxField.state.value}
+                    disabled={disabledUnlockSegments}
                     onChange={(e) =>
                       checkboxField.handleChange(e.checked ?? false)
                     }
@@ -128,7 +131,7 @@ export const CommentsCard = forwardRef(function CommentsCard(
                     className="p-inputtext-sm px-3 py-1.5 border border-gray-300 rounded-md bg-white text-gray-600 w-3/4"
                     value={commentField.state.value}
                     onChange={(e) => commentField.handleChange(e.target.value)}
-                    // disabled={isDisabled}
+                    disabled={disabledUnlockSegments}
                   />
                 );
               }}

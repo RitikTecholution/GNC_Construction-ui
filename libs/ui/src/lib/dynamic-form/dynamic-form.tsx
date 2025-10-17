@@ -210,7 +210,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
       toast.success(`Project Manager "${option.label}" has been deactivated.`);
       // Trigger refetch of dropdowns data
       console.log("dropdown API")
-      await queryClient.invalidateQueries({ queryKey: ["dropdowns"] });
+      await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
     } catch (error) {
       console.error(error);
       toast.error("Error deactivating project manager. Please try again.");
