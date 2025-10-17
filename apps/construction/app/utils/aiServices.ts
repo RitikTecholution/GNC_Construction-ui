@@ -320,7 +320,7 @@ export const getResponseAndWidget = async (
       // },
       
       variables: {
-        guestSessionId: window.location.pathname.split("/chat/")[1] || sessionStorage.getItem("chatId") || uuidv4(), //`${user?.email}-${project._id ? project._id : ""}`,
+        guestSessionId: sessionStorage.getItem("chatId") || window.location.pathname.split("/chat/")[1] || uuidv4(), //`${user?.email}-${project._id ? project._id : ""}`,
         sessionId: `${
           DEFAULT_WEBSOCKET_CONFIG.ORGANIZATION_NAME
         }-${chatAssistantName}-${sessionStorage.getItem("chatId") || uuidv4()}`,
@@ -342,7 +342,7 @@ export const getResponseAndWidget = async (
         customMetaData: customMetaData,
         chatPreviewId: `${
           DEFAULT_WEBSOCKET_CONFIG.ORGANIZATION_NAME
-        }-${chatAssistantName}-${ sessionStorage.getItem("chatId") || uuidv4()}`,
+        }-${chatAssistantName}-${uuidv4()}`,
         testQuestion: "",
         testAnswer: "",
         testVariants: "{\"Edit\":[],\"Add\":[],\"Delete\":[]}",
