@@ -434,16 +434,16 @@ function ProjectCostEstimatorEdit() {
             onChangeCallback={onChangeCallback}
           />
 
-          <div
-            className={`flex rounded-lg ${
-              unlockSegments ? "" : "pointer-events-none opacity-80 select-none"
-            }`}
-          >
+            <div
+              className="flex rounded-lg"
+                
+            >
             <div className="flex flex-col w-1/2 mr-5">
               <div className="bg-blue-50 mb-5 rounded-lg">
                 <PreConstruction
                   data={estimation.preConstruction}
                   ref={preConstructionRef}
+                  disabledUnlockSegments={!unlockSegments}
                   onCheckboxToggle={(section, field, value: any) =>
                     handleCheckBoxDataChange(
                       "preConstruction",
@@ -458,6 +458,7 @@ function ProjectCostEstimatorEdit() {
                 <DocumentsProvided
                   data={estimation}
                   ref={documentsProvidedSectionRef}
+                  disabledUnlockSegments={!unlockSegments}
                 />
               </div>
             </div>
@@ -468,6 +469,7 @@ function ProjectCostEstimatorEdit() {
                 ref={constructionRef}
                 overheadAndProfit={overheadAndProfit}
                 cityFactorCostValue={calculatedCityFactorValue}
+                disabledUnlockSegments={!unlockSegments}
                 onCheckboxToggle={(section, field, value: any) =>
                   handleCheckBoxDataChange(
                     "construction",

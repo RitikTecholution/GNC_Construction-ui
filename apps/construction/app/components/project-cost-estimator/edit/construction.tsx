@@ -32,6 +32,7 @@ type ConstructionProps = {
   evaluatedData?: PreConstructionData | null;
   overheadAndProfit?: any;
   cityFactorCostValue?: any;
+  disabledUnlockSegments: boolean;
 };
 
 //city factor
@@ -43,7 +44,7 @@ type ConstructionProps = {
   ],
 };
 const Construction = forwardRef<ConstructionRef, ConstructionProps>(
-  ({ data, onCheckboxToggle, overheadAndProfit, cityFactorCostValue }, ref) => {
+  ({ data, onCheckboxToggle, overheadAndProfit, cityFactorCostValue, disabledUnlockSegments }, ref) => {
     const costingCardRefs = useRef<Record<string, React.RefObject<any>>>(
       Object.fromEntries(
         [...CONSTRUCTION_SECTION_DEFINITIONS, CITY_FACTOR_SECTION_DEFINITION].map((section) => [
@@ -133,6 +134,7 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
             ref={costingCardRefs.current[section.name]}
             definition={section}
             data={data[section.name]}
+            disabledUnlockSegments={disabledUnlockSegments}
             onCheckboxToggle={(fieldName, value) =>
               onCheckboxToggle(
                 section.name as keyof PreConstructionData,
@@ -149,6 +151,7 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
           key={CITY_FACTOR_SECTION_DEFINITION.name}
           ref={costingCardRefs.current[CITY_FACTOR_SECTION_DEFINITION.name]}
           definition={CITY_FACTOR_SECTION_DEFINITION}
+          disabledUnlockSegments={disabledUnlockSegments}
           data={{
             cityFactor: {
               isChecked: data?.cityFactor?.isChecked || false,

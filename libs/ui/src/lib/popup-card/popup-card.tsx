@@ -84,7 +84,7 @@ export default function AddProjectManagerDialog({
       onClose();
       toast.success(`Project Manager "${newPM.fullName}" has been Added.`);
       //  Wait for cache to be invalidated and refetched
-      await queryClient.invalidateQueries({ queryKey: ["dropdowns"] });
+      await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
     } catch (error: any) {
       console.error(error);
       const message =
