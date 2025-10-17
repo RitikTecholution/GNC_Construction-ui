@@ -240,7 +240,7 @@ export const getResponseAndWidget = async (
     url: config.VITE_WEBSOCKET_URL ?? "",
   });
 
-  console.log("[TEST] variables: ", chatAssistantName);
+  console.log("[TEST] variables: ", sessionId, sessionStorage.getItem("chatId"));
   (async () => {
     const subscription = client.iterate({
       query: `subscription Subscription($guestSessionId: String!, $sessionId: String!, $name:String!, $organizationName:String!, $aiModel:String!, $prompt:String!, $userName:String!, $userEmailId:String!, $userId:String!, $requestId:String!,$replyMessage:String!,$customPrompt:String, $notificationSessionId:String,$images:String,$customMetaData:JSON) {
@@ -318,6 +318,7 @@ export const getResponseAndWidget = async (
       //   customMetaData: customMetaData,
       //   // metadata: JSON.stringify({"key": "value"}) // Add your metadata object here
       // },
+      
       variables: {
         guestSessionId: window.location.pathname.split("/chat/")[1] || sessionStorage.getItem("chatId") || uuidv4(), //`${user?.email}-${project._id ? project._id : ""}`,
         sessionId: `${
