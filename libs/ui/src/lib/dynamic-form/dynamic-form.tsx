@@ -244,7 +244,6 @@ export const DynamicForm = forwardRef(function DynamicForm(
             const marginBottom = field.marginBottom === 2 ? "mb-2" : "";
             const isNumberField = (field: FormFieldConfig) =>
               field.type === "number";
-
             return (
               <form.Field
                 key={field.name}
@@ -263,7 +262,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
                       className="block text-sm font-medium mb-1"
                       htmlFor={field.name}
                     >
-                      {field.label}
+                      {field.label === "Duration*" ? "Duration(Weeks)*" : field.label}
                     </label>
 
                     {field.type === "select" ? (
