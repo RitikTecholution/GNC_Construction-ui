@@ -5,6 +5,7 @@ import Navbar from "../../common/navbar";
 import PreConstruction, { PreConstructionRef } from "./pre-construction";
 import ProjectDetails, { ProjectDetailsRef } from "./project-details";
 import TotalCostEstimation from "./total-cost-estimation";
+import { sendSaveStatusMessage, sendSaveLoadingMessage, sendSaveErrorMessage } from "../../../utils/saveStatusMessages";
 import {
   ConstructionData,
   Estimation,
@@ -195,6 +196,12 @@ function ProjectCostEstimatorEdit() {
 
     if (projectDetailsData?.estimationNumber !== "") {
       let data;
+      
+      // Send loading message when save operation starts
+      sendSaveLoadingMessage(
+        projectDetailsData?.estimationNumber || "Project Estimation",
+        "Project Cost Estimation"
+      );
     
       if (!unlockSegments) {
         // Minimal update before segments are unlocked
@@ -239,6 +246,12 @@ function ProjectCostEstimatorEdit() {
       console.log("update");
       updateMutation.mutate(replaceEmptyStringWithNull(data));
     } else {
+      // Send loading message when creating new project
+      sendSaveLoadingMessage(
+        projectDetailsData?.estimationNumber || "New Project Estimation",
+        "Project Cost Estimation"
+      );
+      
       console.log("create");
       createMutation.mutate(projectDetailsRef.current?.getChangedValues());
     }
@@ -311,9 +324,48 @@ function ProjectCostEstimatorEdit() {
 
   useEffect(() => {
     if (updateMutation.isSuccess && updateMutation.data) {
-      setUnlockSegments((updateMutation.data.data as any)?.unlockSegments)
+      setUnlockSegments((updateMutation.data.data as any)?.unlockSegments);
+      
+      // Send success message when save operation completes
+      const projectDetailsData = projectDetailsRef.current?.getFormData();
+      sendSaveStatusMessage(
+        projectDetailsData?.estimationNumber || "Project Estimation",
+        "Project Cost Estimation"
+      );
     }
-  }, [updateMutation.isSuccess, updateMutation.data]);
+    
+    if (updateMutation.isError) {
+      // Send error message when save operation fails
+      const projectDetailsData = projectDetailsRef.current?.getFormData();
+      sendSaveErrorMessage(
+        projectDetailsData?.estimationNumber || "Project Estimation",
+        "Project Cost Estimation",
+        "Failed to save project cost estimation"
+      );
+    }
+  }, [updateMutation.isSuccess, updateMutation.data, updateMutation.isError]);
+
+  // Handle create mutation success and error
+  useEffect(() => {
+    if (createMutation.isSuccess && createMutation.data) {
+      // Send success message when create operation completes
+      const projectDetailsData = projectDetailsRef.current?.getFormData();
+      sendSaveStatusMessage(
+        projectDetailsData?.estimationNumber || "New Project Estimation",
+        "Project Cost Estimation"
+      );
+    }
+    
+    if (createMutation.isError) {
+      // Send error message when create operation fails
+      const projectDetailsData = projectDetailsRef.current?.getFormData();
+      sendSaveErrorMessage(
+        projectDetailsData?.estimationNumber || "New Project Estimation",
+        "Project Cost Estimation",
+        "Failed to create project cost estimation"
+      );
+    }
+  }, [createMutation.isSuccess, createMutation.data, createMutation.isError]);
 
 
   // Helper function to get city factor checked state
