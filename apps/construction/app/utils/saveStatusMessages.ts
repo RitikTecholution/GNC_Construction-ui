@@ -72,47 +72,47 @@ export const sendSaveStatusMessage = (
  * @param itemName - The name of the item being saved (optional)
  * @param itemType - The type of item (optional)
  */
-export const sendSaveLoadingMessage = (
-  itemName?: string,
-  itemType?: string
-) => {
-  const mfApi = (window as typeof window & { hostMicroFrontendApi?: unknown })?.hostMicroFrontendApi;
+// export const sendSaveLoadingMessage = (
+//   itemName?: string,
+//   itemType?: string
+// ) => {
+//   const mfApi = (window as typeof window & { hostMicroFrontendApi?: unknown })?.hostMicroFrontendApi;
   
-  if (!mfApi) {
-    console.warn('Micro frontend API not available');
-    return;
-  }
+//   if (!mfApi) {
+//     console.warn('Micro frontend API not available');
+//     return;
+//   }
 
-  const requestId = uuidv4();
+//   const requestId = uuidv4();
   
-  let message = "Saving...";
-  if (itemName && itemType) {
-    message = `Saving ${itemType} "${itemName}"...`;
-  } else if (itemName) {
-    message = `Saving "${itemName}"...`;
-  } else if (itemType) {
-    message = `Saving ${itemType}...`;
-  }
+//   let message = "Saving...";
+//   if (itemName && itemType) {
+//     message = `Saving ${itemType} "${itemName}"...`;
+//   } else if (itemName) {
+//     message = `Saving "${itemName}"...`;
+//   } else if (itemType) {
+//     message = `Saving ${itemType}...`;
+//   }
 
-  const loadingMessage: StatusMessage = {
-    messageType: STATUS_TYPES.LOADING,
-    message: message,
-    messageId: requestId,
-    time: new Date(),
-    isThinking: true,
-    thinkingResponse: {
-      role: "system",
-      content: itemName && itemType 
-        ? `Saving ${itemType}: ${itemName}` 
-        : "Saving item...",
-      id: uuidv4(),
-    },
-    isStreamEnd: false,
-    modeName: "Project Cost Estimator",
-  };
+//   const loadingMessage: StatusMessage = {
+//     messageType: STATUS_TYPES.LOADING,
+//     message: message,
+//     messageId: requestId,
+//     time: new Date(),
+//     isThinking: true,
+//     thinkingResponse: {
+//       role: "system",
+//       content: itemName && itemType 
+//         ? `Saving ${itemType}: ${itemName}` 
+//         : "Saving item...",
+//       id: uuidv4(),
+//     },
+//     isStreamEnd: false,
+//     modeName: "Project Cost Estimator",
+//   };
 
-  mfApi.dispatch(MF_EVENTS.PROCESS_STATUS, loadingMessage);
-};
+//   mfApi.dispatch(MF_EVENTS.PROCESS_STATUS, loadingMessage);
+// };
 
 /**
  * Send an error status message when save operation fails

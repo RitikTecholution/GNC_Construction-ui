@@ -5,7 +5,7 @@ import Navbar from "../../common/navbar";
 import PreConstruction, { PreConstructionRef } from "./pre-construction";
 import ProjectDetails, { ProjectDetailsRef } from "./project-details";
 import TotalCostEstimation from "./total-cost-estimation";
-import { sendSaveStatusMessage, sendSaveLoadingMessage, sendSaveErrorMessage } from "../../../utils/saveStatusMessages";
+import { sendSaveStatusMessage, sendSaveErrorMessage } from "../../../utils/saveStatusMessages";
 import {
   ConstructionData,
   Estimation,
@@ -198,10 +198,10 @@ function ProjectCostEstimatorEdit() {
       let data;
       
       // Send loading message when save operation starts
-      sendSaveLoadingMessage(
-        projectDetailsData?.estimationNumber || "Project Estimation",
-        "Project Cost Estimation"
-      );
+      // sendSaveLoadingMessage(
+      //   projectDetailsData?.estimationNumber || "Project Estimation",
+      //   "Project Cost Estimation"
+      // );
     
       if (!unlockSegments) {
         // Minimal update before segments are unlocked
@@ -247,10 +247,10 @@ function ProjectCostEstimatorEdit() {
       updateMutation.mutate(replaceEmptyStringWithNull(data));
     } else {
       // Send loading message when creating new project
-      sendSaveLoadingMessage(
-        projectDetailsData?.estimationNumber || "New Project Estimation",
-        "Project Cost Estimation"
-      );
+      // sendSaveLoadingMessage(
+      //   projectDetailsData?.estimationNumber || "New Project Estimation",
+      //   "Project Cost Estimation"
+      // );
       
       console.log("create");
       createMutation.mutate(projectDetailsRef.current?.getChangedValues());
