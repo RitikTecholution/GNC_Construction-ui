@@ -149,10 +149,6 @@ stages:
         docker build --no-cache -f apps/constructionSchedular/Dockerfile \
           --build-arg ENV="dev" \
           --build-arg VITE_CS_MODE_BASE_NAME="mode/Construction%20Schedular" \
-          --build-arg VITE_SCHEDULAR_SERVICE_BASE_URL="https://dev.gcp.gnc-hq.com/api/cs" \
-          --build-arg VITE_GNC_SCHEDULAR_ASSISTANT_NAME="constructionschedular" \
-          --build-arg VITE_WEBSOCKET_URL="wss://dev-egpt.gcp.gnc-hq.com/graphql" \
-          --build-arg VITE_APPSEC_URL="https://dev-appsec.gcp.gnc-hq.com" \
           -t $(dockerRegistryPath)/constructionschedular-app:$(semanticVersion) \
           -t $(dockerRegistryPath)/constructionschedular-app:latest \
           .
