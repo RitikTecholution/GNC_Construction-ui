@@ -8,13 +8,13 @@ import { v4 as uuidv4 } from 'uuid';
  * @param itemType - The type of item (e.g., "form", "project", "estimate") (optional)
  * @param additionalData - Any additional data to include (optional)
  */
+const modeName = "GNC_PCE Mode";
 export const sendSaveStatusMessage = (
   itemName?: string, 
   itemType?: string,
   additionalData?: Record<string, unknown>
 ) => {
   const mfApi = (window as typeof window & { hostMicroFrontendApi?: unknown })?.hostMicroFrontendApi;
-  
   if (!mfApi) {
     console.warn('Micro frontend API not available');
     return;
@@ -47,7 +47,7 @@ export const sendSaveStatusMessage = (
       id: uuidv4(),
     },
     isStreamEnd: true,
-    modeName: "GNC_PCE Mode",
+    modeName: modeName,
     isReadyToPersist: false,
     data: additionalData ? {
       artifactData: {
@@ -126,7 +126,6 @@ export const sendSaveErrorMessage = (
   errorMessage?: string
 ) => {
   const mfApi = (window as typeof window & { hostMicroFrontendApi?: unknown })?.hostMicroFrontendApi;
-  
   if (!mfApi) {
     console.warn('Micro frontend API not available');
     return;
@@ -157,7 +156,7 @@ export const sendSaveErrorMessage = (
       id: uuidv4(),
     },
     isStreamEnd: true,
-    modeName: "GNC_PCE Mode",
+    modeName: modeName,
   };
 
   mfApi.dispatch(MF_EVENTS.PROCESS_STATUS, errorMsg);
@@ -199,7 +198,7 @@ export const sendCreateNewFormMessage = (
       id: uuidv4(),
     },
     isStreamEnd: true,
-    modeName: "GNC_PCE Mode",
+    modeName: modeName,
     isReadyToPersist: false,
   };
 
