@@ -168,7 +168,7 @@ export const useApi = (
      `${apiBaseUrl}/admin/default-values`,
      null,
      undefined,
-     {search: searchValue, segmentCode } // query params
+     {search: searchValue, segmentCode, pageSize: 200 } // query params
    );
    return res.data; // unwrap response
 };
