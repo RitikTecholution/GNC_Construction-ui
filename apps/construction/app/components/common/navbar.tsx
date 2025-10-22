@@ -204,10 +204,26 @@ const Navbar = ({
           className="hover:cursor-pointer"
           onClick={() => navigate("/macroTable")}
           icon="pi pi-external-link"
-          disabled={(!isAdmin && !permission.create && !permission.update && !permission.read)}
-          style={{
-            opacity: ( !isAdmin && !permission.create && !permission.update && !permission.read) ? 0.6 : 1,
-            pointerEvents: (!isAdmin && !permission.create && !permission.update && !permission.read) ? "none" : "auto",
+          disabled={
+            !(
+              isAdmin &&
+              permission.read &&
+              permission.create &&
+              permission.update 
+            )}          
+            style={{
+            opacity: !(
+              isAdmin &&
+              permission.read &&
+              permission.create &&
+              permission.update
+            ) ? 0.6 : 1,
+            pointerEvents: !(
+              isAdmin &&
+              permission.read &&
+              permission.create &&
+              permission.update
+            ) ? "none" : "auto",
           }}
         />
       </div>

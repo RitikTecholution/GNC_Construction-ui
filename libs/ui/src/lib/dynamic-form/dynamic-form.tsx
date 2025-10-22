@@ -221,29 +221,36 @@ export const DynamicForm = forwardRef(function DynamicForm(
     <div
       style={{
         backgroundColor: "#FFF7ED", // bg-orange-50
-        boxShadow: "0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06)", // shadow-md approximation
+        boxShadow: "0 4px 6px rgba(0,0,0,0.1)",
         borderRadius: "0.375rem", // rounded-md
         border: "1px solid #FED7AA", // border-orange-200
         padding: "1.75rem", // p-7 (28px)
       }}
     >
-      <h2 className="text-2xl font-semibold mb-6">Project Details</h2>
+      <h2 style={{ fontSize: "1.5rem", fontWeight: 600, marginBottom: "1.5rem" }}>
+        Project Details
+      </h2>
 
       <form
         onSubmit={(e) => {
           e.preventDefault();
           form.handleSubmit();
         }}
-        className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4"
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(8, minmax(0, 1fr))",
+          gap: "1rem",
+        }}
       >
-        <fieldset disabled={!enableSave} className="contents">
+        <fieldset disabled={!enableSave} style={{ all: "unset", display: "contents" }}>
           {fields.map((field) => {
             const colSpan = Math.min(Math.max(field.colSpan ?? 2, 1), 8);
-            const fieldHeight = field.rowSpan === 2 ? "h-16" : "h-12";
+            const fieldHeight = field.rowSpan === 2 ? "4rem" : "3rem";
             const fieldDisabled = !!field.readonly;
-            const marginBottom = field.marginBottom === 2 ? "mb-2" : "";
+            const marginBottom = field.marginBottom === 2 ? "0.5rem" : "0";
             const isNumberField = (field: FormFieldConfig) =>
               field.type === "number";
+
             return (
               <form.Field
                 key={field.name}
@@ -251,18 +258,28 @@ export const DynamicForm = forwardRef(function DynamicForm(
                 validators={{
                   onChange: field.required
                     ? ({ value }) =>
-                        !value
-                          ? `${field.label.replace("*", "")} is required.`
-                          : undefined
+                      !value
+                        ? `${field.label.replace("*", "")} is required.`
+                        : undefined
                     : undefined,
                 }}
                 children={(fieldState) => (
-                  <div className={`col-span-${colSpan} ${marginBottom}`}>
+                  <div
+                    style={{
+                      gridColumn: `span ${colSpan} / span ${colSpan}`,
+                      marginBottom,
+                    }}
+                  >
                     <label
-                      className="block text-sm font-medium mb-1"
                       htmlFor={field.name}
+                      style={{
+                        display: "block",
+                        fontSize: "0.875rem",
+                        fontWeight: 500,
+                        marginBottom: "0.25rem",
+                      }}
                     >
-                      {field.label === "Duration*" ? "Duration(Weeks)*" : field.label}
+                      {field.label}
                     </label>
 
                     {field.type === "select" ? (
@@ -272,7 +289,6 @@ export const DynamicForm = forwardRef(function DynamicForm(
                         onChange={(e) => {
                           const selectedValue = e.value;
 
-                          // Handle special case for "Add Project Manager"
                           if (
                             field.name === "projectManagerInitials" &&
                             selectedValue === "add_pm"
@@ -288,7 +304,6 @@ export const DynamicForm = forwardRef(function DynamicForm(
                             return updated;
                           });
 
-                          // Auto-populate country if state is selected
                           if (field.name === "stateCode") {
                             const selectedOption = field.options?.find(
                               (opt) =>
@@ -307,52 +322,57 @@ export const DynamicForm = forwardRef(function DynamicForm(
                           onChangeCallback();
                         }}
                         options={[
-                          // Only add this special option for the projectManagerInitials field
                           ...(field.name === "projectManagerInitials"
-                            ? [
-                                {
-                                  label: " Add Project Manager",
-                                  value: "add_pm",
-                                },
-                              ]
+                            ? [{ label: " Add Project Manager", value: "add_pm" }]
                             : []),
                           ...(field.options?.map((opt) =>
                             typeof opt === "string"
                               ? { label: opt, value: opt }
                               : {
-                                  label: opt.name,
-                                  value: opt.code,
-                                  countryName: (opt as any).countryName, // For auto-fill
-                                }
+                                label: opt.name,
+                                value: opt.code,
+                                countryName: (opt as any).countryName,
+                              }
                           ) || []),
                         ]}
                         itemTemplate={(option) => {
                           const isAddOption = option.value === "add_pm";
-                          const isPMField =
-                            field.name === "projectManagerInitials";
+                          const isPMField = field.name === "projectManagerInitials";
 
                           return (
                             <div
-                              className="flex items-center justify-between"
-                              style={{ width: "100%" }}
+                              style={{
+                                position: "absolute",
+                                width: "100%",
+                                display: "flex",
+                                alignItems: "center",
+                                paddingRight: "2rem",
+                              }}
                             >
                               <span
-                                className={`truncate flex-1 ${
-                                  option.value === "add_pm"
-                                    ? "text-blue-500 font-medium cursor-pointer"
-                                    : ""
-                                }`}
+                                style={{
+                                  flex: 1,
+                                  whiteSpace: "nowrap",
+                                  overflow: "hidden",
+                                  textOverflow: "ellipsis",
+                                  color: isAddOption ? "#3B82F6" : undefined,
+                                  fontWeight: isAddOption ? 500 : undefined,
+                                  cursor: isAddOption ? "pointer" : undefined,
+                                }}
                               >
                                 {option.label}
                               </span>
 
-                              {/* Show delete icon ONLY for PM dropdown and not on 'Add PM' */}
+                              {/*  Delete icon locked to far right */}
                               {isPMField && !isAddOption && (
                                 <span
-                                  className="text-red-500 cursor-pointer ml-2 flex-shrink-0"
                                   style={{
                                     position: "absolute",
-                                    marginLeft: "93%",
+                                    right: "2rem",
+                                    top: "50%",
+                                    transform: "translateY(-50%)",
+                                    color: "#EF4444",
+                                    cursor: "pointer",
                                   }}
                                   onMouseDown={(e) => {
                                     e.preventDefault();
@@ -366,12 +386,15 @@ export const DynamicForm = forwardRef(function DynamicForm(
                               )}
                             </div>
                           );
+                          ;
                         }}
                         virtualScrollerOptions={{ itemSize: 56 }}
-                        className={
-                          "flex items-center w-full text-sm py-2 px-3 " +
-                          fieldHeight
-                        }
+                        style={{
+                          width: "100%",
+                          fontSize: "0.875rem",
+                          padding: "0.5rem 0.75rem",
+                          height: fieldHeight,
+                        }}
                         readOnly={fieldDisabled}
                         disabled={!enableSave || field.readonly}
                       />
@@ -379,33 +402,10 @@ export const DynamicForm = forwardRef(function DynamicForm(
                       <InputText
                         readOnly={field.readonly}
                         id={field.name}
-                        style={{
-                          fontSize: "0.875rem",
-                          width: "100%",
-                          backgroundColor: EditedArr.includes(field.name)
-                            ? "#E0F2FE"
-                            : "#FFFFFF", // cyan tint
-                          borderColor: EditedArr.includes(field.name)
-                            ? "#0EA5E9"
-                            : "#D1D5DB",
-                          borderWidth: "1px",
-                          borderStyle: "solid",
-                          borderRadius: "0.5rem",
-                          padding: "0.5rem 0.75rem",
-                          height: fieldHeight,
-                          outline: "none",
-                          boxShadow: EditedArr.includes(field.name)
-                            ? "0 0 6px rgba(14,165,233,0.4)"
-                            : "none",
-                          transition: "all 0.25s ease-in-out",
-                        }}
-                        // className={`p-inputtext-sm w-full ${EditedArr.includes(field.name) ? "bg-blue-400 border-blue-300" : "bg-green-200 border-gray-300"} rounded-md px-3 py-2 ${fieldHeight}`}
                         value={fieldState.state.value}
                         onChange={(e) => {
                           fieldState.handleChange(e.target.value);
-                          setDirtyFields((prev) =>
-                            new Set(prev).add(field.name)
-                          );
+                          setDirtyFields((prev) => new Set(prev).add(field.name));
                         }}
                         onKeyDown={(e) => {
                           if (isNumberField(field)) {
@@ -432,17 +432,37 @@ export const DynamicForm = forwardRef(function DynamicForm(
                         }}
                         inputMode={isNumberField(field) ? "numeric" : undefined}
                         placeholder={field.placeholder || ""}
+                        style={{
+                          fontSize: "0.875rem",
+                          width: "100%",
+                          backgroundColor: EditedArr.includes(field.name)
+                            ? "#E0F2FE"
+                            : "#FFFFFF",
+                          borderColor: EditedArr.includes(field.name)
+                            ? "#0EA5E9"
+                            : "#D1D5DB",
+                          borderWidth: "1px",
+                          borderStyle: "solid",
+                          borderRadius: "0.5rem",
+                          padding: "0.5rem 0.75rem",
+                          height: fieldHeight,
+                          outline: "none",
+                          boxShadow: EditedArr.includes(field.name)
+                            ? "0 0 6px rgba(14,165,233,0.4)"
+                            : "none",
+                          transition: "all 0.25s ease-in-out",
+                        }}
                       />
                     )}
 
                     {fieldState.state.meta.errors?.[0] && (
-                      <p className="text-red-500 text-sm mt-1">
+                      <p style={{ color: "#EF4444", fontSize: "0.875rem", marginTop: "0.25rem" }}>
                         {String(fieldState.state.meta.errors[0])}
                       </p>
                     )}
 
                     {field.helperText && (
-                      <p className="text-sm text-gray-500 mt-1">
+                      <p style={{ fontSize: "0.875rem", color: "#6B7280", marginTop: "0.25rem" }}>
                         {field.helperText}
                       </p>
                     )}
@@ -452,9 +472,15 @@ export const DynamicForm = forwardRef(function DynamicForm(
             );
           })}
         </fieldset>
-        {/* Submit button (optional) */}
+
         {submitButtonText && (
-          <div className="col-span-2 md:col-span-4 lg:col-span-8 text-right mt-4"></div>
+          <div
+            style={{
+              gridColumn: "span 8 / span 8",
+              textAlign: "right",
+              marginTop: "1rem",
+            }}
+          ></div>
         )}
       </form>
 
@@ -462,21 +488,16 @@ export const DynamicForm = forwardRef(function DynamicForm(
         visible={showAddPMDialog}
         onClose={() => setShowAddPMDialog(false)}
         onSave={(fullName, initials) => {
-          // Add the new manager to dropdownsData
           const newPM = { fullName, initials: initials };
-          dropdownsData.projectManagers = [
-            ...dropdownsData.projectManagers,
-            newPM,
-          ];
+          dropdownsData.projectManagers = [...dropdownsData.projectManagers, newPM];
 
-          // Update form field
           form.setFieldValue("projectManagerFullName", initials);
           setDirtyFields((prev) => new Set(prev).add("projectManagerFullName"));
 
-          // Call external onChange callback
           onChangeCallback?.();
         }}
       />
+
       <Dialog
         header="Confirm Deletion"
         visible={showConfirm}
@@ -488,19 +509,19 @@ export const DynamicForm = forwardRef(function DynamicForm(
           width: "32rem",
           zIndex: 1100,
           position: "relative",
-          padding: "0", // reset any inherited padding
+          padding: "0",
           boxShadow: "0 4px 10px rgba(0, 0, 0, 0.15)",
-          borderRadius: "8px"
+          borderRadius: "8px",
         }}
         headerStyle={{
           padding: "1.5rem 1.5rem 1rem 1.5rem",
-          fontSize: "1.1rem"
+          fontSize: "1.1rem",
         }}
         contentStyle={{
           padding: "0 1.5rem 1.5rem 1.5rem",
           display: "flex",
           flexDirection: "column",
-          gap: "1.5rem"
+          gap: "1.5rem",
         }}
         footer={
           <div
@@ -508,7 +529,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
               display: "flex",
               justifyContent: "flex-end",
               gap: "1.25rem",
-              marginTop: "1.5rem"
+              marginTop: "1.5rem",
             }}
           >
             <button
@@ -520,7 +541,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
                 color: "black",
                 border: "none",
                 borderRadius: "4px",
-                cursor: "pointer"
+                cursor: "pointer",
               }}
             >
               Cancel
@@ -538,7 +559,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
                 border: "none",
                 borderRadius: "4px",
                 cursor: "pointer",
-                boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)"
+                boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
               }}
             >
               Delete
@@ -547,8 +568,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
         }
       >
         <p style={{ fontSize: "1rem", color: "#374151" }}>
-          Are you sure you want to deactivate{" "}
-          <strong>{selectedOption?.label}</strong>?
+          Are you sure you want to deactivate <strong>{selectedOption?.label}</strong>?
         </p>
       </Dialog>
     </div>

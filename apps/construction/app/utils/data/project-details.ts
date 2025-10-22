@@ -91,7 +91,7 @@ export const PROJECT_DETAILS_DEFINITION: FormFieldConfig[] = [
   },
   {
     name: "duration",
-    label: "Duration*",
+    label: "Duration(Weeks)*",
     required: true,
     type: "number",
     colSpan: 1,
