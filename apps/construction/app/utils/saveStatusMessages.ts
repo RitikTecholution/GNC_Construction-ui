@@ -47,7 +47,7 @@ export const sendSaveStatusMessage = (
       id: uuidv4(),
     },
     isStreamEnd: true,
-    modeName: "Project Cost Estimator",
+    modeName: "GNC_PCE Mode",
     isReadyToPersist: false,
     data: additionalData ? {
       artifactData: {
@@ -55,7 +55,7 @@ export const sendSaveStatusMessage = (
         artifactTitle: "Save Operation",
         artifactSubTile: message,
         artifactData: additionalData,
-        modeName: "Project Cost Estimator",
+        modeName: "GNC_PCE Moder",
         widgetName: "SaveOperation"
       }
     } : undefined
@@ -157,10 +157,54 @@ export const sendSaveErrorMessage = (
       id: uuidv4(),
     },
     isStreamEnd: true,
-    modeName: "Project Cost Estimator",
+    modeName: "GNC_PCE Mode",
   };
 
   mfApi.dispatch(MF_EVENTS.PROCESS_STATUS, errorMsg);
   
   console.error('Save error message sent:', message);
+};
+
+/**
+ * Send a status message to the host app when a new form is created
+ * @param formType - The type of form being created (optional)
+ */
+export const sendCreateNewFormMessage = (
+  formType?: string
+) => {
+  const mfApi = (window as typeof window & { hostMicroFrontendApi?: unknown })?.hostMicroFrontendApi;
+  
+  if (!mfApi) {
+    console.warn('Micro frontend API not available');
+    return;
+  }
+
+  const requestId = uuidv4();
+  const timestamp = new Date();
+  
+  // Create a descriptive message
+  const message = formType 
+    ? `User is creating a new ${formType}` 
+    : "User is creating a new form";
+
+  const createFormMessage: StatusMessage = {
+    messageType: STATUS_TYPES.SUCCESS,
+    message: message,
+    messageId: requestId,
+    time: timestamp,
+    isThinking: false,
+    thinkingResponse: {
+      role: "system",
+      content: message,
+      id: uuidv4(),
+    },
+    isStreamEnd: true,
+    modeName: "GNC_PCE Mode",
+    isReadyToPersist: false,
+  };
+
+  // Send the message to the host app
+  mfApi.dispatch(MF_EVENTS.PROCESS_STATUS, createFormMessage);
+  
+  console.log('Create new form message sent:', message);
 };

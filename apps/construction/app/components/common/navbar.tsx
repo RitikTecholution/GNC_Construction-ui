@@ -7,6 +7,7 @@ import { Tooltip } from "primereact/tooltip";
 import { BreadCrumb } from 'primereact/breadcrumb';
 import { toast } from "react-hot-toast";
 import { useAuthStore } from "@libs/store";
+import { sendCreateNewFormMessage } from "../../utils/saveStatusMessages";
 
 
 const Navbar = ({
@@ -102,7 +103,12 @@ const Navbar = ({
 
   const createNewForm = () => {
     console.log("show error on page refresh");
-    window.location.href = "/create"
+    
+    // Send status message to host app when creating new form
+    sendCreateNewFormMessage("Project Cost Estimation Form");
+    
+    // window.location.href = "/create"
+    navigate("/create");
   }; 
 
   const params = new URLSearchParams(window.location.search);
