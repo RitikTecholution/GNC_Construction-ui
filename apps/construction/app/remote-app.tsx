@@ -69,7 +69,7 @@ export default function RemoteProjectCostEstimatorApp(): JSX.Element {
 
     return cleanup;
   }, [sessionId, replyMessage, projectContext, persistData]);
-  console.log("RitikChat", sessionStorage.getItem("chatId"), sessionId);
+  
   
   return (
     <QueryClientProvider client={queryClient}>
