@@ -21,7 +21,7 @@ spec:
         image: {{IMAGE_TAG}}
         env:
         - name: VITE_CS_MODE_BASE_NAME
-          value: mode/GNC%20Mode
+          value: mode/GNC_PCE%20Mode
         - name: VITE_ESTIMATION_SERVICE_BASE_URL
           value: https://gcp.gnc-hq.com/api/pce
         - name: VITE_GNC_PCE_ASSISTANT_NAME
