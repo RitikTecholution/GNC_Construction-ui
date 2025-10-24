@@ -323,7 +323,7 @@ export const getResponseAndWidget = async (
         guestSessionId: sessionStorage.getItem("chatId") || uuidv4() || window.location.pathname.split("/chat/")[1], //`${user?.email}-${project._id ? project._id : ""}`,
         sessionId: `${
           DEFAULT_WEBSOCKET_CONFIG.ORGANIZATION_NAME
-        }-${chatAssistantName}-${sessionStorage.getItem("chatId") || uuidv4()}`,
+        }-${chatAssistantName}-${uuidv4()}`,
         name: encodeParam(chatAssistantName) || "projectcostestimator",
         organizationName: encodeParam(
           DEFAULT_WEBSOCKET_CONFIG.ORGANIZATION_NAME
