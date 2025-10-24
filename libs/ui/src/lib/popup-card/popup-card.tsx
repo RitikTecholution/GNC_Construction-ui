@@ -87,8 +87,7 @@ export default function AddProjectManagerDialog({
       await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
     } catch (error: any) {
       console.error(error);
-      const message =
-        error?.response?.data?.message || "Failed to add project manager. Please try again.";
+      const message = error?.response?.data?.error?.message || "Failed to add project manager. Please try again.";
       setErrors({ api: message });
     }
   };

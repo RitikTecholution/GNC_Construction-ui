@@ -23,11 +23,12 @@ type PreConstructionProps = {
   ) => void;
   evaluatedData?: PreConstructionData | null;
   disabledUnlockSegments: boolean;
+   onValuesChange: any;
 };
 
 
 const PreConstruction = forwardRef<PreConstructionRef, PreConstructionProps>(
-  ({ data, onCheckboxToggle, disabledUnlockSegments}, ref) => {
+  ({ data, onCheckboxToggle, disabledUnlockSegments,  onValuesChange}, ref) => {
     // Store refs for each section
     const costingCardRefs = useRef<Record<string, React.RefObject<any>>>(
       Object.fromEntries(
@@ -96,11 +97,14 @@ const PreConstruction = forwardRef<PreConstructionRef, PreConstructionProps>(
             ref={costingCardRefs.current[section.name]}
             definition={section}
             data={data[section.name as keyof PreConstructionData]}
-            onCheckboxToggle={(fieldName, value) =>
+            onCheckboxToggle={(fieldName, value) =>{
               onCheckboxToggle(section.name as keyof PreConstructionData, fieldName, value)
-            }
+              onValuesChange();
+            }}
+            onInputChange={onValuesChange} 
             enableCheckBox={permission.create || permission.update}
             disabledUnlockSegments={disabledUnlockSegments}
+
           />
         ))}
       </div>
