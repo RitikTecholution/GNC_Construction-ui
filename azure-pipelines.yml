@@ -10,6 +10,7 @@ trigger:
     include:
     - apps/construction/*
     - apps/dashboard/*
+    - apps/constructionSchedular/*
 
 pool:
   vmImage: 'ubuntu-latest'
@@ -21,7 +22,7 @@ variables:
   majorVersion: '1'
   minorVersion: '0'
   environment: 'dev'
-  # This creates tags like dev-v1.0.1, staging-v1.0.2, prod-v1.0.3, etc.
+  # This creates tags like dev-v1.0.1, dev-v1.0.2, dev-v1.0.3, etc.
   semanticVersion: '$(environment)-v$(majorVersion).$(minorVersion).$(Build.BuildId)'
 
 stages:
@@ -56,14 +57,14 @@ stages:
         gcloud config set project $(gcpProjectId)
         gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
         
-        # Build the Docker image with build arguments
+        # Build the Docker image with build arguments for dev environment
         docker build --no-cache -f apps/construction/Dockerfile \
           --build-arg ENV="dev" \
           --build-arg VITE_CS_MODE_BASE_NAME="mode/GNC_PCE%20Mode" \
           --build-arg VITE_ESTIMATION_SERVICE_BASE_URL="https://dev.gcp.gnc-hq.com/api/pce" \
           --build-arg VITE_GNC_PCE_ASSISTANT_NAME="projectcostestimator" \
           --build-arg VITE_WEBSOCKET_URL="wss://dev-egpt.gcp.gnc-hq.com/graphql" \
-          --build-arg  VITE_APPSEC_URL="https://dev-appsec.gcp.gnc-hq.com" \
+          --build-arg VITE_APPSEC_URL="https://dev-appsec.gcp.gnc-hq.com" \
           -t $(dockerRegistryPath)/construction-app:$(semanticVersion) \
           -t $(dockerRegistryPath)/construction-app:latest \
           .
@@ -100,14 +101,14 @@ stages:
         gcloud config set project $(gcpProjectId)
         gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
         
-        # Build the Docker image with build arguments
+        # Build the Docker image with build arguments for dev environment
         docker build --no-cache -f apps/dashboard/Dockerfile \
           --build-arg ENV="dev" \
           --build-arg VITE_ESTIMATION_SERVICE_BASE_URL="https://dev.gcp.gnc-hq.com/api/pce" \
           --build-arg VITE_CS_MODE_BASE_NAME="mode/Dashboard" \
           --build-arg VITE_GNC_PCE_ASSISTANT_NAME="projectcostestimator" \
           --build-arg VITE_WEBSOCKET_URL="wss://dev-egpt.gcp.gnc-hq.com/graphql" \
-          --build-arg  VITE_APPSEC_URL="https://dev-appsec.gcp.gnc-hq.com" \
+          --build-arg VITE_APPSEC_URL="https://dev-appsec.gcp.gnc-hq.com" \
           -t $(dockerRegistryPath)/dashboard-app:$(semanticVersion) \
           -t $(dockerRegistryPath)/dashboard-app:latest \
           .
@@ -116,6 +117,47 @@ stages:
         docker push $(dockerRegistryPath)/dashboard-app:$(semanticVersion)
         docker push $(dockerRegistryPath)/dashboard-app:latest
       displayName: 'Authenticate, Build and Push Dashboard App'
+
+  - job: BuildConstructionSchedularApp
+    displayName: 'Build Construction Schedular App'
+    variables:
+    - group: terraform-host
+    steps:
+    - task: DownloadSecureFile@1
+      name: 'gcpServiceAccount'
+      displayName: 'Download GCP Service Account Key'
+      inputs:
+        secureFile: 'host-key.json'
+
+    - script: |
+        # Check if gcloud is installed, install if not
+        if ! command -v gcloud &> /dev/null; then
+          echo "Installing Google Cloud CLI..."
+          curl -sSL https://sdk.cloud.google.com | bash
+          export PATH=$HOME/google-cloud-sdk/bin:$PATH
+        fi
+        
+        export GOOGLE_APPLICATION_CREDENTIALS=$(gcpServiceAccount.secureFilePath)
+        export GOOGLE_CLOUD_PROJECT=$(gcpProjectId)
+        
+        echo "Authenticating with GCP..."
+        gcloud auth activate-service-account --key-file=$(gcpServiceAccount.secureFilePath)
+        gcloud config set project $(gcpProjectId)
+        gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+        
+        # Build the Docker image with build arguments for dev environment
+        docker build --no-cache -f apps/constructionSchedular/Dockerfile \
+          --build-arg ENV="dev" \
+          --build-arg VITE_CS_MODE_BASE_NAME="mode/Construction%20Schedular" \
+          -t $(dockerRegistryPath)/constructionschedular-app:$(semanticVersion) \
+          -t $(dockerRegistryPath)/constructionschedular-app:latest \
+          .
+        
+        # Push both tags
+        docker push $(dockerRegistryPath)/constructionschedular-app:$(semanticVersion)
+        docker push $(dockerRegistryPath)/constructionschedular-app:latest
+      displayName: 'Authenticate, Build and Push Construction Schedular App'
+
 
 # Stage 2: Deploy to GKE
 - stage: DeployToGKE
@@ -192,6 +234,17 @@ stages:
                 echo "ERROR: apps/dashboard/deployment.yaml not found!"
                 exit 1
               fi
+
+              # Construction Schedular App Deployment  
+              if [ -f "apps/constructionSchedular/deployment.yaml" ]; then
+                sed -i "s|{{IMAGE_TAG}}|$(dockerRegistryPath)/constructionschedular-app:$(semanticVersion)|g" apps/constructionSchedular/deployment.yaml
+                sed -i "s|{{BUILD_ID}}|$(Build.BuildId)|g" apps/constructionSchedular/deployment.yaml
+                echo "Updated construction schedular deployment file"
+                cat apps/constructionSchedular/deployment.yaml
+              else
+                echo "ERROR: apps/constructionSchedular/deployment.yaml not found!"
+                exit 1
+              fi
             displayName: 'Update Deployment Files with Build Values'
 
           - script: |
@@ -207,10 +260,17 @@ stages:
             displayName: 'Deploy Dashboard App to GKE'
 
           - script: |
+              # Deploy Construction Schedular App
+              kubectl apply -f apps/constructionSchedular/deployment.yaml
+              kubectl rollout status deployment/constructionschedular-app --timeout=300s
+            displayName: 'Deploy Construction Schedular App to GKE'
+
+          - script: |
               echo "Getting service information..."
               kubectl get services
               echo "Getting pod status..."
-              kubectl get pods -l app=construction-app
-              kubectl get pods -l app=dashboard-app
+              # kubectl get pods -l app=construction-app
+              # kubectl get pods -l app=dashboard-app
+              kubectl get pods -l app=constructionschedular-app
               echo "Deployment completed successfully!"
             displayName: 'Get Service Information'
