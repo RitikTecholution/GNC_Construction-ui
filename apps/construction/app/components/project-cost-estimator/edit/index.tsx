@@ -37,6 +37,8 @@ function ProjectCostEstimatorEdit() {
   const [evaluatedConstructionData, setConstructionEvaluatedData] =
     useState<any>({});
 
+  const [calculationTrigger, setCalculationTrigger] = useState(0); // <-- calculate the total on user input/edit
+
   // refs for all components
   const projectDetailsRef = useRef<ProjectDetailsRef>(null);
   const preConstructionRef = useRef<PreConstructionRef>(null);
@@ -169,7 +171,12 @@ function ProjectCostEstimatorEdit() {
     if (estimation && estimation.preConstruction && estimation.construction) {
       calculateTotals();
     }
-  }, [estimation, evaluatedConstructionData, evaluatedPreConstructionData]);
+  }, [estimation, evaluatedConstructionData, evaluatedPreConstructionData, calculationTrigger]);
+
+   // Function to be called by child components when their values change
+   const handleValuesChange = () => {
+    setCalculationTrigger(prev => prev + 1); // Increment to trigger a re-render
+  };
 
   const [debouncedMutate] = useDebouncedCallback(() => {
     const projectDetailsData = replaceEmptyStringWithNull(projectDetailsRef.current?.getFormData());
@@ -496,6 +503,7 @@ function ProjectCostEstimatorEdit() {
                   data={estimation.preConstruction}
                   ref={preConstructionRef}
                   disabledUnlockSegments={!unlockSegments}
+                  onValuesChange={handleValuesChange}
                   onCheckboxToggle={(section, field, value: any) =>
                     handleCheckBoxDataChange(
                       "preConstruction",
@@ -522,6 +530,7 @@ function ProjectCostEstimatorEdit() {
                 overheadAndProfit={overheadAndProfit}
                 cityFactorCostValue={calculatedCityFactorValue}
                 disabledUnlockSegments={!unlockSegments}
+                onValuesChange={handleValuesChange}
                 onCheckboxToggle={(section, field, value: any) =>
                   handleCheckBoxDataChange(
                     "construction",

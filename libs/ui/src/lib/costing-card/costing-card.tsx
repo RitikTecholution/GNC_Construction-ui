@@ -29,10 +29,11 @@ type CostingCardProps = {
   ) => void;
   enableCheckBox?: boolean
   disabledUnlockSegments: boolean;
+  onInputChange?: () => void;
 };
 
 export const CostingCard = forwardRef(function CostingCard(
-  { definition, data, onCheckboxToggle, enableCheckBox, disabledUnlockSegments } : CostingCardProps,
+  { definition, data, onCheckboxToggle, enableCheckBox, disabledUnlockSegments, onInputChange } : CostingCardProps,
   ref
 ) {
   const defaultValues = {
@@ -201,7 +202,7 @@ export const CostingCard = forwardRef(function CostingCard(
                               isChecked: newChecked,
                               value: formattedValue,
                             });
-
+                            onInputChange?.();
                             if (onCheckboxToggle) {
                               onCheckboxToggle(field.name, {
                                 isChecked: newChecked,
@@ -240,6 +241,7 @@ export const CostingCard = forwardRef(function CostingCard(
                           const numeric = input.replace(/[^0-9.]/g, "");
                           const val = numeric ? `$${numeric}` : "";
                           fieldState.handleChange({ isChecked, value: val });
+                          onInputChange?.();
                         }}
                         onBlur={(e) => {
                           const cleaned = e.target.value.replace(
@@ -253,6 +255,7 @@ export const CostingCard = forwardRef(function CostingCard(
                             isChecked,
                             value: formatted,
                           });
+                          onInputChange?.();
                         }}
                         placeholder="$0.00"
                       />

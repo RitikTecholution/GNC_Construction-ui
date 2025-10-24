@@ -33,6 +33,7 @@ type ConstructionProps = {
   overheadAndProfit?: any;
   cityFactorCostValue?: any;
   disabledUnlockSegments: boolean;
+  onValuesChange: any;
 };
 
 //city factor
@@ -44,7 +45,7 @@ type ConstructionProps = {
   ],
 };
 const Construction = forwardRef<ConstructionRef, ConstructionProps>(
-  ({ data, onCheckboxToggle, overheadAndProfit, cityFactorCostValue, disabledUnlockSegments }, ref) => {
+  ({ data, onCheckboxToggle, overheadAndProfit, cityFactorCostValue, disabledUnlockSegments, onValuesChange }, ref) => {
     const costingCardRefs = useRef<Record<string, React.RefObject<any>>>(
       Object.fromEntries(
         [...CONSTRUCTION_SECTION_DEFINITIONS, CITY_FACTOR_SECTION_DEFINITION].map((section) => [
@@ -135,13 +136,15 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
             definition={section}
             data={data[section.name]}
             disabledUnlockSegments={disabledUnlockSegments}
-            onCheckboxToggle={(fieldName, value) =>
+            onCheckboxToggle={(fieldName, value) =>{
               onCheckboxToggle(
                 section.name as keyof PreConstructionData,
                 fieldName,
                 value
-              )
-            }
+              );
+               onValuesChange();
+            }} 
+             onInputChange={onValuesChange}
             enableCheckBox={permission.create || permission.update}
           />
         ))}
@@ -158,13 +161,14 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
               value:  cityFactorCostValue || 0,
             },
           }}
-          onCheckboxToggle={(fieldName, cityFactorValue) =>
+          onCheckboxToggle={(fieldName, cityFactorValue) =>{
             onCheckboxToggle(
               "cityFactor" as keyof ConstructionData,
               fieldName,
               cityFactorValue
-            )
-          }
+            );
+            onValuesChange(); // trigger on checkbox change
+          }}
          enableCheckBox={permission.create || permission.update}
 
         />
