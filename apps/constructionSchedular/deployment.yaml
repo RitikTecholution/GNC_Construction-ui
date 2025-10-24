@@ -2,22 +2,22 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: constructionschedular-app
+  name: constructionschedular-fe
   namespace: default
   labels:
-    app: constructionschedular-app
+    app: constructionschedular-fe
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: constructionschedular-app
+      app: constructionschedular-fe
   template:
     metadata:
       labels:
-        app: constructionschedular-app
+        app: constructionschedular-fe
     spec:
       containers: 
-      - name: constructionschedular-app
+      - name: constructionschedular-fe
         image: {{IMAGE_TAG}}
         env:
         - name: VITE_CS_MODE_BASE_NAME
@@ -47,11 +47,11 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: constructionschedular-app-service
+  name: constructionschedular-fe-service
   namespace: default
 spec:
   selector:
-    app: constructionschedular-app
+    app: constructionschedular-fe
   ports:
   - protocol: TCP
     port: 80
