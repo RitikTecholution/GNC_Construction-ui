@@ -158,6 +158,7 @@ stages:
         docker push $(dockerRegistryPath)/constructionschedular-app:latest
       displayName: 'Authenticate, Build and Push Construction Schedular App'
 
+
 # Stage 2: Deploy to GKE
 - stage: DeployToGKE
   displayName: 'Deploy to GKE Dev Environment'
