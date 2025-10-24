@@ -1,0 +1,65 @@
+# apps/construction/k8s-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: construction-app
+  namespace: default
+  labels:
+    app: construction-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: construction-app
+  template:
+    metadata:
+      labels:
+        app: construction-app
+    spec:
+      containers: 
+      - name: construction-app
+        image: {{IMAGE_TAG}}
+        env:
+        - name: VITE_CS_MODE_BASE_NAME
+          value: mode/GNC_PCE%20Mode
+        - name: VITE_ESTIMATION_SERVICE_BASE_URL
+          value: https://gcp.gnc-hq.com/api/pce
+        - name: VITE_GNC_PCE_ASSISTANT_NAME
+          value: Projectcostestimator
+        - name: VITE_WEBSOCKET_URL
+          value: wss://egpt.gcp.gnc-hq.com/graphql
+        ports:  
+        - containerPort: 8080
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: construction-app-service
+  namespace: default
+spec:
+  selector:
+    app: construction-app
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 8080
+  type: ClusterIP

@@ -262,7 +262,7 @@ stages:
           - script: |
               # Deploy Construction Schedular App
               kubectl apply -f apps/constructionSchedular/deployment.yaml
-              kubectl rollout status deployment/constructionschedular-app --timeout=300s
+              kubectl rollout status deployment/constructionschedular-fe --timeout=300s
             displayName: 'Deploy Construction Schedular App to GKE'
 
           - script: |
@@ -271,6 +271,6 @@ stages:
               echo "Getting pod status..."
               # kubectl get pods -l app=construction-app
               # kubectl get pods -l app=dashboard-app
-              kubectl get pods -l app=constructionschedular-app
+              kubectl get pods -l app=constructionschedular-fe
               echo "Deployment completed successfully!"
             displayName: 'Get Service Information'
