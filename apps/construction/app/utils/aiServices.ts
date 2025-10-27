@@ -324,6 +324,7 @@ export const getResponseAndWidget = async (
         sessionId: `${
           DEFAULT_WEBSOCKET_CONFIG.ORGANIZATION_NAME
         }-${chatAssistantName}-${uuidv4()}`,
+        chatSessionId: sessionStorage.getItem("chatId") || uuidv4() || window.location.pathname.split("/chat/")[1], // TODO: for testing need to remove once confirmation from riyansh
         name: encodeParam(chatAssistantName) || "projectcostestimator",
         organizationName: encodeParam(
           DEFAULT_WEBSOCKET_CONFIG.ORGANIZATION_NAME
