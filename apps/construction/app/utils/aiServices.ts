@@ -341,9 +341,9 @@ export const getResponseAndWidget = async (
         notificationSessionId: sessionId,
         images: JSON.stringify([]),
         customMetaData: customMetaData,
-        chatPreviewId: `${
-          DEFAULT_WEBSOCKET_CONFIG.ORGANIZATION_NAME
-        }-${chatAssistantName}-${uuidv4()}`,
+        // chatPreviewId: `${
+        //   DEFAULT_WEBSOCKET_CONFIG.ORGANIZATION_NAME
+        // }-${chatAssistantName}-${sessionStorage.getItem("chatId") || uuidv4()}`,
         testQuestion: "",
         testAnswer: "",
         testVariants: "{\"Edit\":[],\"Add\":[],\"Delete\":[]}",
