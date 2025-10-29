@@ -92,6 +92,8 @@ export const DynamicForm = forwardRef(function DynamicForm(
     value: string;
   } | null>(null);
   const EditedArr = data.edited || [];
+  console.log("EAR",EditedArr);
+  
 
   const form = useForm({
     defaultValues: fields.reduce((acc, field) => {
@@ -248,6 +250,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
             const fieldHeight = field.rowSpan === 2 ? "4rem" : "3rem";
             const fieldDisabled = !!field.readonly;
             const marginBottom = field.marginBottom === 2 ? "0.5rem" : "0";
+            console.log("FF",field);
             const isNumberField = (field: FormFieldConfig) =>
               field.type === "number";
 
@@ -394,6 +397,20 @@ export const DynamicForm = forwardRef(function DynamicForm(
                           fontSize: "0.875rem",
                           padding: "0.5rem 0.75rem",
                           height: fieldHeight,
+                          backgroundColor: EditedArr.includes(field.name)
+                            ? "#E0F2FE"
+                            : "#FFFFFF",
+                          borderColor: EditedArr.includes(field.name)
+                            ? "#0EA5E9"
+                            : "#D1D5DB",
+                          borderWidth: "1px",
+                          borderStyle: "solid",
+                          borderRadius: "0.5rem",
+                          outline: "none",
+                          boxShadow: EditedArr.includes(field.name)
+                            ? "0 0 6px rgba(14,165,233,0.4)"
+                            : "none",
+                          transition: "all 0.25s ease-in-out",
                         }}
                         readOnly={fieldDisabled}
                         disabled={!enableSave || field.readonly}
