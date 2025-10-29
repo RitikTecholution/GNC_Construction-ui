@@ -92,7 +92,6 @@ export const DynamicForm = forwardRef(function DynamicForm(
     value: string;
   } | null>(null);
   const EditedArr = data.edited || [];
-  console.log("EAR",EditedArr);
   
 
   const form = useForm({
@@ -162,7 +161,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
     headers?: object
   ) => {
     const { user } = useAuthStore.getState();
-    console.log("user12", user);
+    // console.log("user12", user);
 
     const token = user?.accessToken || sessionStorage.getItem("csrf");
 
@@ -211,7 +210,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
 
       toast.success(`Project Manager "${option.label}" has been deactivated.`);
       // Trigger refetch of dropdowns data
-      console.log("dropdown API")
+      // console.log("dropdown API")
       await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
     } catch (error) {
       console.error(error);
@@ -250,7 +249,6 @@ export const DynamicForm = forwardRef(function DynamicForm(
             const fieldHeight = field.rowSpan === 2 ? "4rem" : "3rem";
             const fieldDisabled = !!field.readonly;
             const marginBottom = field.marginBottom === 2 ? "0.5rem" : "0";
-            console.log("FF",field);
             const isNumberField = (field: FormFieldConfig) =>
               field.type === "number";
 
