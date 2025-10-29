@@ -217,8 +217,12 @@ export function GloablMacroValueTable(props: IAppProps) {
                               {info.formulaKind === "MULTIPLY"
                                 ? `${info.baseField} *`
                                 : info.formulaKind === "EXPRESSION"
-                                ? (parseExpression(JSON.parse(info.expression)).substring(1, parseExpression(JSON.parse(info.expression)).length - 3))
-                                : null}
+                                ? (() => {
+                                  const parsed = parseExpression(
+                                    JSON.parse(info.expression)
+                                  );
+                                  return parsed;
+                                })()                                : null}
                               <span>
                                 <InputText
                                   type="number"
