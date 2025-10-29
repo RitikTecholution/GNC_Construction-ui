@@ -92,6 +92,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
     value: string;
   } | null>(null);
   const EditedArr = data.edited || [];
+  
 
   const form = useForm({
     defaultValues: fields.reduce((acc, field) => {
@@ -160,7 +161,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
     headers?: object
   ) => {
     const { user } = useAuthStore.getState();
-    console.log("user12", user);
+    // console.log("user12", user);
 
     const token = user?.accessToken || sessionStorage.getItem("csrf");
 
@@ -209,7 +210,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
 
       toast.success(`Project Manager "${option.label}" has been deactivated.`);
       // Trigger refetch of dropdowns data
-      console.log("dropdown API")
+      // console.log("dropdown API")
       await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
     } catch (error) {
       console.error(error);
@@ -394,6 +395,20 @@ export const DynamicForm = forwardRef(function DynamicForm(
                           fontSize: "0.875rem",
                           padding: "0.5rem 0.75rem",
                           height: fieldHeight,
+                          backgroundColor: EditedArr.includes(field.name)
+                            ? "#E0F2FE"
+                            : "#FFFFFF",
+                          borderColor: EditedArr.includes(field.name)
+                            ? "#0EA5E9"
+                            : "#D1D5DB",
+                          borderWidth: "1px",
+                          borderStyle: "solid",
+                          borderRadius: "0.5rem",
+                          outline: "none",
+                          boxShadow: EditedArr.includes(field.name)
+                            ? "0 0 6px rgba(14,165,233,0.4)"
+                            : "none",
+                          transition: "all 0.25s ease-in-out",
                         }}
                         readOnly={fieldDisabled}
                         disabled={!enableSave || field.readonly}
