@@ -36,7 +36,9 @@ export const apiConnector = async (
 
     while (!token && attempts < maxAttempts) {
       const { user } = useAuthStore.getState();
-      token = user?.accessToken || sessionStorage.getItem("csrf");
+      token = user?.accessToken || null;
+      console.log("UserAuth for GM", user);
+      
 
       if (!token) {
         attempts++;
