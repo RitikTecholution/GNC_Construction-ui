@@ -7,6 +7,7 @@ export const RoleInitializer = ({ children }: { children: React.ReactNode }) => 
   const setRoles = useAuthStore((state) => state.setRoles);
   const setIsAdmin = useAuthStore((state) => state.setIsAdminRole);
   const setPermissions = useAuthStore((state) => state.setRolePermissions);
+  const setAccessToken = useAuthStore((state) => state.setAccessToken);
   const BASE_URL = process.env.VITE_APPSEC_URL || "";
 
   useEffect(() => {
@@ -16,7 +17,8 @@ export const RoleInitializer = ({ children }: { children: React.ReactNode }) => 
           "GET",
           `${BASE_URL}/api/user/me`
         );
-
+        // console.log("RBAC",data);
+        
         const roles = data?.role || [];
         setRoles(roles);
 
@@ -48,7 +50,7 @@ export const RoleInitializer = ({ children }: { children: React.ReactNode }) => 
             }
           });
         }
-
+        setAccessToken(data.accessToken);
         setPermissions(permissions);
         setIsAdmin(isPceAdmin);
 

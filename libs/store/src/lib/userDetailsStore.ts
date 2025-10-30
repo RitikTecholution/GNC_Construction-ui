@@ -34,6 +34,7 @@ interface AuthState {
   logout: () => void;
   setRoles: (roles: string[]) => void; 
   setRolePermissions: (permissions: Record<string, any>) => void; 
+  setAccessToken: (accessToken: string) => void;
 }
 
 // Create the store
@@ -62,6 +63,10 @@ export const useAuthStore = create<AuthState>((set) => ({
   logout: () => set({ user: null, isLoggedIn: false }),
 
   setOnboardingStep: (onboardingStep: OnboardingStepType) => set({ onboardingStep }),
+
+  setAccessToken: (accessToken: string) => set((state) => ({
+    user: state.user ? { ...state.user, accessToken } : null, 
+}))
 }));
 
 export default useAuthStore;
