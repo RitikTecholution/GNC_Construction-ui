@@ -30,6 +30,7 @@ function ProjectCostEstimatorEdit() {
   
   // State to track isEdited parameter changes for re-rendering
   const [isEditedParam, setIsEditedParam] = useState<string | null>(null);
+  const [iterationParam, setIterationParam] = useState<string | null>(null);
   const [renderKey, setRenderKey] = useState(0);
 
   const [evaluatedPreConstructionData, setPreConstructionEvaluatedData] =
@@ -273,33 +274,43 @@ function ProjectCostEstimatorEdit() {
 
   useEffect(() => {
     const currentIsEdited = searchParams.get('isEdit');
+    const currentIteration = searchParams.get('iteration');
 
-    if (currentIsEdited !== isEditedParam) {
-      console.log('isEdit parameter changed:', { 
-        previous: isEditedParam, 
-        current: currentIsEdited 
+    if (currentIsEdited !== isEditedParam || currentIteration !== iterationParam) {
+      console.log('URL parameters changed:', { 
+        isEdit: { previous: isEditedParam, current: currentIsEdited },
+        iteration: { previous: iterationParam, current: currentIteration }
       });
       
-      // Update the tracked parameter
+      // Update the tracked parameters
       setIsEditedParam(currentIsEdited);
+      setIterationParam(currentIteration);
       
       // Force re-render by incrementing render key
       setRenderKey(prev => prev + 1);
       
-      // Optional: Reset form data or perform other actions when isEdited changes
-      if (currentIsEdited) {
-        console.log('UI re-rendering due to isEdit parameter change');
+      // Optional: Reset form data or perform other actions when parameters change
+      if (currentIsEdited || currentIteration) {
+        console.log('UI re-rendering due to parameter change');
         
         // Call useApi again by triggering refetch
         console.log('Refetching data from API...');
         refetch().then((result) => {
-          toast.success("AI Edited data fetched successfully");
+          if (currentIsEdited) {
+            toast.success("AI Edited data fetched successfully");
+          } else if (currentIteration) {
+            toast.success("Iteration data fetched successfully");
+          }
         }).catch((error) => {
-          toast.error("Failed to fetch AI Edited data");
+          if (currentIsEdited) {
+            toast.error("Failed to fetch AI Edited data");
+          } else if (currentIteration) {
+            toast.error("Failed to fetch iteration data");
+          }
           console.error('Error refetching data:', error);
         });
         
-        // Additional logic when isEdit parameter is present:
+        // Additional logic when parameters are present:
         // - Reset construction and pre-construction data
         resetConstrutionAndPreConstructionData();
         
@@ -311,7 +322,7 @@ function ProjectCostEstimatorEdit() {
         });
       }
     }
-  }, [searchParams, isEditedParam, refetch]);
+  }, [searchParams, isEditedParam, iterationParam, refetch]);
 
   // Helper function to programmatically trigger the isEdit parameter change
   // This can be used for testing or called from other components
@@ -321,13 +332,22 @@ function ProjectCostEstimatorEdit() {
     navigate(`${location.pathname}?${newSearchParams.toString()}`, { replace: true });
   }, [searchParams, navigate, location.pathname]);
 
-  // For debugging: expose helper function to window object in development
+  // Helper function to programmatically trigger the iteration parameter change
+  // This can be used for testing or called from other components
+  const triggerIterationChange = useCallback((value = '1') => {
+    const newSearchParams = new URLSearchParams(searchParams);
+    newSearchParams.set('iteration', value);
+    navigate(`${location.pathname}?${newSearchParams.toString()}`, { replace: true });
+  }, [searchParams, navigate, location.pathname]);
+
+  // For debugging: expose helper functions to window object in development
   useEffect(() => {
     if (process.env.NODE_ENV === 'development') {
       (window as any).triggerIsEditChange = triggerIsEditChange;
-      console.log('Debug: triggerIsEditChange function available on window object');
+      (window as any).triggerIterationChange = triggerIterationChange;
+      console.log('Debug: triggerIsEditChange and triggerIterationChange functions available on window object');
     }
-  }, [triggerIsEditChange]);
+  }, [triggerIsEditChange, triggerIterationChange]);
 
   useEffect(() => {
     if (updateMutation.isSuccess && updateMutation.data) {
