@@ -16,8 +16,48 @@ import { BLANK_TEMPLATE } from "../../../utils/data/blank-estimation";
 import { useApi } from "./api";
 import { replaceEmptyStringWithNull, useDebouncedCallback } from "@libs/utils";
 import { BreadCrumb } from 'primereact/breadcrumb';
-import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
+import { useNavigate, useLocation, useSearchParams, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
+import { Dialog } from "primereact/dialog";
+import { useQueryClient } from "@tanstack/react-query";
+
+
+function deepEqual(a: any, b: any): boolean {
+  if (a === b) return true;
+  if (
+    typeof a !== "object" ||
+    typeof b !== "object" ||
+    a === null ||
+    b === null
+  )
+    return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a)) {
+    if (a.length !== b.length) return false;
+    return a.every((item, index) => deepEqual(item, b[index]));
+  }
+  const akeys = Object.keys(a);
+  const bkeys = Object.keys(b);
+  if (akeys.length !== bkeys.length) return false;
+  return akeys.every((key) => deepEqual(a[key], b[key]));
+}
+
+function deepEqualWithTolerance(a: any, b: any, tolerance = 0.01): boolean {
+  if (typeof a === "number" && typeof b === "number") {
+    return Math.abs(a - b) < tolerance;
+  }
+  if (a === b) return true;
+  if (typeof a !== typeof b) return false;
+  if (typeof a !== "object" || a === null || b === null) return false;
+
+  const keysA = Object.keys(a);
+  const keysB = Object.keys(b);
+  if (keysA.length !== keysB.length) return false;
+
+  return keysA.every(key => deepEqualWithTolerance(a[key], b[key], tolerance));
+}
+
+
 
 function ProjectCostEstimatorEdit() {
   const navigate = useNavigate();
@@ -26,6 +66,8 @@ function ProjectCostEstimatorEdit() {
   const params = useMemo(() => new URLSearchParams(location.search), [location.search]);
   const [estimation, setEstimation] = useState(BLANK_TEMPLATE);
   const [unlockSegments, setUnlockSegments] = useState(false);
+  const [originalEstimation, setOriginalEstimation] = useState(BLANK_TEMPLATE);
+
   const [cityFactorValue, setCityFactorValue] = useState(0);
   
   // State to track isEdited parameter changes for re-rendering
@@ -39,6 +81,10 @@ function ProjectCostEstimatorEdit() {
     useState<any>({});
 
   const [calculationTrigger, setCalculationTrigger] = useState(0); // <-- calculate the total on user input/edit
+
+  // unsaved changes dialog popup
+  const [showUnsavedDialog, setShowUnsavedDialog] = useState(false);
+  const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
 
   // refs for all components
   const projectDetailsRef = useRef<ProjectDetailsRef>(null);
@@ -142,10 +188,227 @@ function ProjectCostEstimatorEdit() {
   const searchField = params.get("searchField") || "";
   const page = parseInt(params.get("page") || "0", 10);
   const queryString = `?search=${encodeURIComponent(search)}&searchField=${encodeURIComponent(searchField)}&page=${page}`;
+
+  // compare unsaved changes starts
+  
+  const getCurrentFormData = (): Estimation => {
+    return {
+      ...structuredClone(estimation),
+      projectDetails: projectDetailsRef.current?.getFormData() as any,
+      preConstruction:
+        preConstructionRef?.current?.getAllData?.() as PreConstructionData,
+      construction:
+        constructionRef?.current?.getAllData?.() as ConstructionData,
+      documentsProvided: documentsProvidedSectionRef?.current?.getAllData()
+        .documentsProvided as any,
+      constructionCostInclusions:
+        documentsProvidedSectionRef?.current?.getAllData()
+          .constructionCostInclusions as any,
+    };
+  };
+
+  const dataWithOutTotals = (data:any)=>{
+    return Object.keys(data).reduce((acc,next)=>{
+      const temp = {...data[next as keyof PreConstructionData]}
+      delete temp[next+'Total'];
+      acc[next] = temp
+      return acc;
+    },{} as any)
+  }
+
+  const normalizeCheckedValues = (obj: any): any =>
+    Array.isArray(obj)
+      ? obj.map(normalizeCheckedValues)
+      : obj && typeof obj === "object"
+      ? "isChecked" in obj && "value" in obj
+        ? {
+            isChecked: obj.isChecked,
+            value: obj.isChecked
+              ? typeof obj.value === "number"
+                ? Number(obj.value.toFixed(2)) // round to 2 decimals
+                : obj.value
+              : undefined,
+          }
+        : Object.fromEntries(
+            Object.entries(obj).map(([k, v]) => [k, normalizeCheckedValues(v)])
+          )
+      : obj;
+
+      const normalizeNumbers = (obj: any, decimals = 2): any => {
+        if (Array.isArray(obj)) {
+          return obj.map(v => normalizeNumbers(v, decimals));
+        }
+        if (obj && typeof obj === "object") {
+          return Object.fromEntries(
+            Object.entries(obj).map(([k, v]) => [k, normalizeNumbers(v, decimals)])
+          );
+        }
+        if (typeof obj === "number") {
+          return Number(obj.toFixed(decimals));
+        }
+        return obj;
+      };
+      
+  
+          
+  const checkForUnsavedChanges = () => {
+    // const queryClient = useQueryClient();
+    // const { id } = useParams();
+    // if(id){
+    //  queryClient.refetchQueries({  queryKey: ["estimation", id] });
+    // }
+    const currentFormData = getCurrentFormData();
+
+    const {
+      categoryCode,
+      city,
+      country,
+      duration,
+      estimationNumber,
+      exitLights,
+      factor,
+      footage,
+      length,
+      locationCode,
+      projectManagerInitials,
+      siteName,
+      siteNumber,
+      spaceConditionCode,
+      stateCode,
+      width,
+    } = originalEstimation!.projectDetails;
+
+    console.log(
+      "orinal",
+      // JSON.stringify(dataWithOutTotals(originalEstimation.construction)),
+      JSON.stringify(dataWithOutTotals(originalEstimation.preConstruction)),
+      // JSON.stringify(dataWithOutTotals(originalEstimation.construction)),
+
+    );
+
+    console.log(
+      "current",
+      // JSON.stringify(dataWithOutTotals({...currentFormData.construction, cityFactor:(currentFormData.construction.cityFactor as any).cityFactor}))
+      JSON.stringify(dataWithOutTotals(currentFormData.preConstruction)),
+      // JSON.stringify(dataWithOutTotals(currentFormData.construction)),
+    );
+
+    console.log(
+      "original projectdetails",
+      JSON.stringify({
+        categoryCode,
+        city,
+        country,
+        duration,
+        estimationNumber,
+        exitLights,
+        factor,
+        footage,
+        length,
+        locationCode,
+        projectManagerInitials,
+        siteName,
+        siteNumber,
+        spaceConditionCode,
+        stateCode,
+        width,
+      }, null)
+    );
+    
+    console.log(
+      "current projectdetails",
+      JSON.stringify({
+        ...currentFormData.projectDetails,
+        siteNumber: currentFormData.projectDetails.siteNumber || "",
+      }, null)
+    );
+
+    const normalize = (val: any) => (val == null ? "" : String(val));
+
+    const normalizeObject = (obj: Record<string, any>) =>
+      Object.fromEntries(
+        Object.entries(obj).map(([k, v]) => [k, normalize(v)])
+      );
+
+    const projectDetailsChanged = !deepEqual(
+      normalizeObject(currentFormData.projectDetails),
+      normalizeObject({
+        categoryCode,
+        city,
+        country,
+        duration,
+        estimationNumber,
+        exitLights,
+        factor,
+        footage,
+        length,
+        locationCode,
+        projectManagerInitials,
+        siteName,
+        siteNumber,
+        spaceConditionCode,
+        stateCode,
+        width,
+      })
+    );
+
+    // const preConstructionChanged = !deepEqual(
+    //   dataWithOutTotals(currentFormData.preConstruction),
+    //   dataWithOutTotals(originalEstimation!.preConstruction)
+    // );
+    const preConstructionChanged = !deepEqual(
+      normalizeCheckedValues(currentFormData.preConstruction),
+      normalizeCheckedValues(originalEstimation!.preConstruction)
+    );
+
+    const constructionChanged = !deepEqual(
+      dataWithOutTotals({...currentFormData.construction, cityFactor:(currentFormData.construction.cityFactor as any).cityFactor}),
+      dataWithOutTotals({...originalEstimation!.construction, cityFactor:(currentFormData.construction.cityFactor as any).cityFactor})
+    );
+    
+
+    const documentsChanged = !deepEqual(
+      currentFormData.documentsProvided,
+      originalEstimation!.documentsProvided
+    );
+
+    const constructionCostInclusionsChanged = !deepEqual(
+      currentFormData.constructionCostInclusions,
+      {...originalEstimation!.constructionCostInclusions, comments: originalEstimation.constructionCostInclusions.comments || ""}
+    );
+
+    console.log("Change detection:", {
+      projectDetailsChanged,
+      preConstructionChanged,
+      constructionChanged,
+      documentsChanged,
+      constructionCostInclusionsChanged,
+    });
+
+    return (
+      projectDetailsChanged ||
+      (unlockSegments &&
+        (
+          preConstructionChanged ||
+          constructionChanged ||
+          documentsChanged ||
+          constructionCostInclusionsChanged
+        ))
+    );
+  };
+
   // Build breadcrumb items
   const recentEstimations = {
     label: "Recent Estimations",
-    command: () => navigate(`/recent-estimations${queryString}`)
+    command: () => {
+      if (checkForUnsavedChanges()) {
+        setPendingNavigation(`/recent-estimations${queryString}`);
+        setShowUnsavedDialog(true);
+        return;
+      }
+      navigate(`/recent-estimations${queryString}`);
+    }
+    
   };
 
   const siteName = [
@@ -267,7 +530,8 @@ function ProjectCostEstimatorEdit() {
 
   useEffect(() => {
     if (data && data.data) {
-      setEstimation(data.data as Estimation);
+      setEstimation(structuredClone(data.data) as Estimation);
+      setOriginalEstimation(structuredClone(data.data) as Estimation);
       setUnlockSegments(data.data.unlockSegments);
     }
   }, [data]);
@@ -495,6 +759,8 @@ function ProjectCostEstimatorEdit() {
               data={data}
               onSave={handleSubmit}
               dirtyData={projectDetailsRef.current?.getChangedValues()}
+              checkForUnsavedChanges = {checkForUnsavedChanges}
+
             />
           </div>
           <div className="mb-0">
@@ -566,6 +832,40 @@ function ProjectCostEstimatorEdit() {
           <TotalCostEstimation data={computedTotals} />
         </div>
       )}
+
+      {/* unsaved changes dialog popup  */}
+      <Dialog
+        header="Unsaved Changes"
+        visible={showUnsavedDialog}
+        style={{ width: "30vw" }}
+        onHide={() => setShowUnsavedDialog(false)}
+        footer={
+          <div className="flex justify-end gap-2">
+            <button
+              className="p-button p-component p-button-text"
+              onClick={() => setShowUnsavedDialog(false)}
+            >
+              Cancel
+            </button>
+            <button
+              className="p-button p-component p-button-danger"
+              onClick={() => {
+                setShowUnsavedDialog(false);
+                if (pendingNavigation) {
+                  navigate(pendingNavigation);
+                  setPendingNavigation(null);
+                }
+              }}
+            >
+              Discard Changes & Proceed
+            </button>
+          </div>
+        }
+      >
+        <p>
+          There are unsaved changes. Are you sure you want to leave this page?
+        </p>
+      </Dialog>
     </div>
   );
 }

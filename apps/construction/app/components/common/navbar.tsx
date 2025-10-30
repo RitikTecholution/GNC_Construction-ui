@@ -1,5 +1,5 @@
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { CommonButton } from "@libs/ui";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { estimationService } from "../../service.instances";
@@ -8,16 +8,19 @@ import { BreadCrumb } from 'primereact/breadcrumb';
 import { toast } from "react-hot-toast";
 import { useAuthStore } from "@libs/store";
 import { sendCreateNewFormMessage } from "../../utils/saveStatusMessages";
+import { Dialog } from "primereact/dialog";
 
 
 const Navbar = ({
   data,
   onSave,
   dirtyData,
+  checkForUnsavedChanges
 }: {
   data: any;
   onSave: any;
   dirtyData: any;
+  checkForUnsavedChanges:any
 }) => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -27,6 +30,11 @@ const Navbar = ({
   const permission = useAuthStore((state) => state.rolePermissions);
   const isAdmin = useAuthStore((state) => state.isAdminRole);
   console.log("navbar admin", isAdmin, permission)
+
+  // unsaved changes dialog popup
+  const [showUnsavedDialog, setShowUnsavedDialog] = useState(false);
+  const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
+  
   //  Automatically redirect to /edit/1 if data is undefined and current ID is not 1
   useEffect(() => {
     const isEditRoute = !isNaN(Number(id)); // if id is a number, it's an /edit/:id route
@@ -119,9 +127,14 @@ const Navbar = ({
   const goToNext = () => {
     if (!id) return;
   
+    if (checkForUnsavedChanges()) {
+      setPendingNavigation(`/edit/${parseInt(id, 10) + 1}?search=${search}&searchField=${searchField}&page=${page}`);
+      setShowUnsavedDialog(true);
+      return;
+    }
+  
     const numericId = parseInt(id, 10);
   
-    // Prevent going to next if there's no data
     if (data == undefined) {
       console.warn("No data available for next item");
       return;
@@ -133,12 +146,19 @@ const Navbar = ({
   const goToPrevious = () => {
     if (!id) return;
   
+    if (checkForUnsavedChanges()) {
+      setPendingNavigation(`/edit/${parseInt(id, 10) - 1}?search=${search}&searchField=${searchField}&page=${page}`);
+      setShowUnsavedDialog(true);
+      return;
+    }
+  
     const numericId = parseInt(id, 10);
   
     if (numericId > 1) {
       navigate(`/edit/${numericId - 1}?search=${search}&searchField=${searchField}&page=${page}`);
     }
   };
+  
 
   return (
     <div className="flex items-center justify-between px-6 py-4 border-gray-500 shadow-sm bg-white">
@@ -235,6 +255,40 @@ const Navbar = ({
       </div>
       {/* Tooltip Component */}
       <Tooltip target="[data-pr-tooltip]" position="bottom" />
+
+      {/* unsaved changes dialog popup  */}
+      <Dialog
+        header="Unsaved Changes"
+        visible={showUnsavedDialog}
+        style={{ width: "30vw" }}
+        onHide={() => setShowUnsavedDialog(false)}
+        footer={
+          <div className="flex justify-end gap-2">
+            <button
+              className="p-button p-component p-button-text"
+              onClick={() => setShowUnsavedDialog(false)}
+            >
+              Cancel
+            </button>
+            <button
+              className="p-button p-component p-button-danger"
+              onClick={() => {
+                setShowUnsavedDialog(false);
+                if (pendingNavigation) {
+                  navigate(pendingNavigation);
+                  setPendingNavigation(null);
+                }
+              }}
+            >
+              Discard Changes & Proceed
+            </button>
+          </div>
+        }
+      >
+        <p>
+          There are unsaved changes. Are you sure you want to leave this page?
+        </p>
+      </Dialog>
     </div>
   );
 };

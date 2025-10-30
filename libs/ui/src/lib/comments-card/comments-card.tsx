@@ -54,17 +54,18 @@ export const CommentsCard = forwardRef(function CommentsCard(
   // Expose getFormData() method via ref
   useImperativeHandle(ref, () => ({
     getFormData: () => {
-      const values = form.state.values;
-      return {
-        fields: values.fields.reduce((acc, field) => {
-          acc[field.name] = {
-            isChecked: field.isChecked,
-            comment: field.comment,
-          };
-          return acc;
-        }, {} as Record<string, { isChecked: boolean; comment: string }>),
-        comments: values.comments,
-      };
+      const formValues = form.state.values.fields;
+      const transformed = definition.fields.reduce((acc, field, idx) => {
+        const valueObj = formValues[idx];
+        
+        acc[field.name] = {
+          isChecked: valueObj.isChecked,
+          ...(valueObj.comment&& {comment: valueObj.comment || ""})
+        };
+        return {...acc, comments: form.state.values.comments,};
+      }, {} as Record<string, { isChecked: boolean; comment: string } | string>);
+
+      return transformed;
     },
   }));
 
