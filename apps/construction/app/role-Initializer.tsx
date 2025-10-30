@@ -26,30 +26,53 @@ export const RoleInitializer = ({ children }: { children: React.ReactNode }) => 
           (role: any) => role.name?.toLowerCase().includes(GNC_PCE) // Adjust for other roles if needed
         );
         const isPceAdmin = roles.some(
-          (role: any) => role.name?.toLowerCase().includes(GNC_PCE) && role.name?.toLowerCase().includes(ADMIN) // Adjust for other roles if needed
+          (role: any) => role.name === "Admin"
         );
+        const isPceProjectManager = roles.some(
+          (role: any) => role.name === "Project Manager"
+        );
+        const isPceProjectUser = roles.some(
+          (role: any) => role.name === "Read-Only User"
+        );
+
         const permissions = {
           read: false,
           create: false,
           update: false,
           delete: false,
         };
-
-        if (gncPcePermissionsData?.permissions?.length) {
-          gncPcePermissionsData.permissions.forEach((perm: any) => {
-            const permName = perm.name?.toLowerCase() || '';
-
-            if (permName.includes('read')) {
-              permissions.read = true;
-            } else if (permName.includes('create')) {
-              permissions.create = true;
-            } else if (permName.includes('update')) {
-              permissions.update = true;
-            } else if (permName.includes('delete')) {
-              permissions.delete = true;
-            }
-          });
+        // If admin, full permissions
+        if (isPceAdmin) {
+          permissions.read = true;
+          permissions.create = true;
+          permissions.update = true;
+          permissions.delete = true;
         }
+        //  If project manager
+        else if (isPceProjectManager) {
+          permissions.read = true;
+          permissions.create = true;
+          permissions.update = true;
+          permissions.delete = false;
+        }
+        //  If project user
+        else if (isPceProjectUser) {
+          permissions.read = true;
+          permissions.create = false;
+          permissions.update = false;
+          permissions.delete = false;
+        }
+        //  Otherwise use backend permissions
+        // else if (gncPcePermissionsData?.permissions?.length) {
+        //   gncPcePermissionsData.permissions.forEach((perm: any) => {
+        //     const permName = perm.name?.toLowerCase() || '';
+        //     if (permName.includes('read')) permissions.read = true;
+        //     else if (permName.includes('create')) permissions.create = true;
+        //     else if (permName.includes('update')) permissions.update = true;
+        //     else if (permName.includes('delete')) permissions.delete = true;
+        //   });
+        // }
+
         setAccessToken(data.accessToken);
         setPermissions(permissions);
         setIsAdmin(isPceAdmin);

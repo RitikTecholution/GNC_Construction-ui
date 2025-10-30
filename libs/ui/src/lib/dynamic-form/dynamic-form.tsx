@@ -393,7 +393,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
                         style={{
                           width: "100%",
                           fontSize: "0.875rem",
-                          padding: "0.5rem 0.75rem",
+                          padding: "0 0.75rem",
                           height: fieldHeight,
                           backgroundColor: EditedArr.includes(field.name)
                             ? "#E0F2FE"
