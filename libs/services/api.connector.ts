@@ -1,9 +1,8 @@
-import { AxiosRequestHeaders, Method } from "axios";
 import axios from "axios";
 import { useAuthStore } from "@libs/store";
 
 export const axiosInstance = axios.create({});
-const { user } = useAuthStore.getState();
+
 const handleUnauthorized = () => {
     window.location.href = "accessDenied"
 };
@@ -20,43 +19,49 @@ axiosInstance.interceptors.response.use(
   }
 );
 
-
-export const apiConnector = (
-  method: Method,
+export const apiConnector = async (
+  method: string,
   url: string,
-  bodyData?: object | null,
-  headers?: AxiosRequestHeaders,
-  params?: string | object
+  bodyData?: unknown,
+  headers?: Record<string, string>,
+  params?: Record<string, unknown>
 ) => {
-  console.log("user1123", user)
-  const csrfToken = sessionStorage.getItem('csrf') || getCookie('next-auth.csrf-token'); // Retrieve CSRF from sessionStorage or Cookie
-  const accessToken = user?.accessToken || sessionStorage.getItem('token'); // Get access token from the user or sessionStorage
+  // Function to wait for token to be available
+  const getAuthToken = async (): Promise<string | null> => {
+    let attempts = 0;
+    const maxAttempts = 10;
+    const delay = (ms: number) => new Promise((res) => setTimeout(res, ms));
 
-  console.log('CSRF Token:', csrfToken);
-  console.log('Access Token:', accessToken);
+    let token: string | null = null;
 
-  const cookies = csrfToken ? `next-auth.csrf-token=${csrfToken}` : ''; // Build the cookie string
+    while (!token && attempts < maxAttempts) {
+      const { user } = useAuthStore.getState();
+      token = user?.accessToken || sessionStorage.getItem("csrf");
+
+      if (!token) {
+        attempts++;
+        await delay(100); // wait 100ms before checking again
+      }
+    }
+
+    if (!token) {
+      console.warn("Authorization token not available after retries.");
+    }
+
+    return token;
+  };
+
+  const token = await getAuthToken();
 
   return axios({
-    method,
-    url,
-    data: bodyData ?? null,
+    method: method,
+    url: url,
+    data: bodyData,
     headers: {
       ...headers,
-      ...(accessToken && { Authorization: `Bearer ${accessToken}` })
+      Authorization: token ? `Bearer ${token}` : undefined,
     },
-    params: params ?? undefined,
-    withCredentials: true
+    params: params,
   });
 };
-
-// Utility function to get cookie by name
-function getCookie(name: string): string | null {
-  const value = `; ${document.cookie}`;
-  console.log("cookiee",value )
-  const parts = value.split(`; ${name}=`);
-  console.log("parts", parts)
-  if (parts.length === 2) return parts.pop()?.split(';').shift() || null;
-  return null;
-}
 
