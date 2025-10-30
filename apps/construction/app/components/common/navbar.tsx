@@ -232,23 +232,14 @@ const Navbar = ({
           icon="pi pi-external-link"
           disabled={
             !(
-              isAdmin &&
-              permission.read &&
-              permission.create &&
-              permission.update 
+              isAdmin 
             )}          
             style={{
             opacity: !(
-              isAdmin &&
-              permission.read &&
-              permission.create &&
-              permission.update
+              isAdmin 
             ) ? 0.6 : 1,
             pointerEvents: !(
-              isAdmin &&
-              permission.read &&
-              permission.create &&
-              permission.update
+              isAdmin 
             ) ? "none" : "auto",
           }}
         />
