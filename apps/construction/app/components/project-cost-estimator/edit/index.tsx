@@ -352,6 +352,7 @@ function ProjectCostEstimatorEdit() {
       })
     );
 
+    
     // const preConstructionChanged = !deepEqual(
     //   dataWithOutTotals(currentFormData.preConstruction),
     //   dataWithOutTotals(originalEstimation!.preConstruction)
