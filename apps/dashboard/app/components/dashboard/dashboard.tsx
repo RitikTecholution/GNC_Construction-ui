@@ -27,7 +27,8 @@ function DashboardPage() {
   const estimationCount = data?.data?.meta?.totalCount ?? 0;
    // fetch me API data from store to pass to child componentss
   const permisison = useAuthStore((state) => state.rolePermissions);
-
+  const isViewEstimatioEnable = useAuthStore((state) => state.isAdminRole)
+  // console.log("dashboard amdin role check", isViewEstimatioEnable)
   if (isLoading) {
     return (
       <div
@@ -69,7 +70,7 @@ function DashboardPage() {
       icon: "pi pi-home",
       buttonColor: "#fce7f3",
       buttonTextColor: "#db2777",
-      disabled: !(permisison.create || permisison.update || permisison.read),
+      disabled: !isViewEstimatioEnable, //  TODO: for now disabling the RBAC for Dashboard 
       action: () => {
         // window.location.href = `${window.location.origin}/mode/GNC_PCE%20Mode`;
         mfApi.dispatch(MF_EVENTS.SWITCH_CURRENT_MODE, {

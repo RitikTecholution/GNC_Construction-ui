@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { apiConnector } from '@libs/services';
 import { useAuthStore } from '@libs/store';
-import { GNC_PCE,ADMIN, DASHBOARD } from '.../../../apps/construction/app/utils/constants';
+import { GNC_PCE, ADMIN, DASHBOARD } from '.../../../apps/construction/app/utils/constants';
 
 export const RoleInitializer = ({ children }: { children: React.ReactNode }) => {
   const setRoles = useAuthStore((state) => state.setRoles);
@@ -12,16 +12,19 @@ export const RoleInitializer = ({ children }: { children: React.ReactNode }) => 
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const { data } = await apiConnector(
-          "GET",
-          `${BASE_URL}/api/user/me`
-        );
+        const res = await fetch(`${BASE_URL}/api/user/me`, {
+          method: "GET",
+          credentials: "include",
+        });
 
+        const data = await res.json();
+        // console.log("RBAC dashboard", data);
         const roles = data?.role || [];
         setRoles(roles);
 
-        const gncPcePermissionsData = roles.find(
-          (role: any) => role.name?.toLowerCase().includes("dashboard") // Adjust for other roles if needed
+        //  Identify Dashboard-related roles for now if the API is success then giving admin access
+        const isDashboardAdmin = roles.some(
+          (role: any) => role.name === "Dashboard Admin || Dashboard Manager || Dashboard User || Dashboard Read-Only User"
         );
 
         const permissions = {
@@ -31,31 +34,19 @@ export const RoleInitializer = ({ children }: { children: React.ReactNode }) => 
           delete: false,
         };
 
-        if (gncPcePermissionsData?.permissions?.length) {
-          gncPcePermissionsData.permissions.forEach((perm: any) => {
-            const permName = perm.name?.toLowerCase() || '';
-            console.log("perm123456", perm);
+        //  Role-based permission logic
+        // if (isDashboardAdmin) {
+        //   console.log("isadminnnnn1234")
+        //   permissions.read = true;
+        //   permissions.create = true;
+        //   permissions.update = true;
+        //   permissions.delete = true;
+        // } 
 
-            if (permName.includes('read')) {
-              permissions.read = true;
-            } else if (permName.includes('create')) {
-              permissions.create = true;
-            } else if (permName.includes('update')) {
-              permissions.update = true;
-            } else if (permName.includes('delete')) {
-              permissions.delete = true;
-            }
-          });
-        }
-
-        console.log("dashboard permission", permissions);
         setPermissions(permissions);
-        // setIsAdmin(hasAdminRole);
-
-        const hasAdminRole = roles.some((role: any) =>
-          role.name?.toLowerCase().includes("admin")
-        );
-        setIsAdmin(hasAdminRole);
+        if (data && data?.role) {
+          setIsAdmin(true);
+        }
 
       } catch (err) {
         console.error("RoleInitializer fetch failed", err);
