@@ -161,7 +161,7 @@ export const useApi = (
   };
 };
 
-// Global Macro APis
+// Global Macro APIs
  const fetchDefaultValues = async (segmentCode: string, searchValue: string) => {
   const res = await apiConnector(
      "GET",

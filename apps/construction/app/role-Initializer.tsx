@@ -13,10 +13,12 @@ export const RoleInitializer = ({ children }: { children: React.ReactNode }) => 
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const { data } = await apiConnector(
-          "GET",
-          `${BASE_URL}/api/user/me`
-        );
+        const res = await fetch(`${BASE_URL}/api/user/me`, {
+          method: "GET",
+          credentials: "include",
+        });
+        // console.log("RBAC",data);
+        const data = await res.json();
         // console.log("RBAC",data);
         
         const roles = data?.role || [];
