@@ -227,13 +227,13 @@ export const getResponseAndWidget = async (
   };
   const formattedQuery =
      `User Query: ${userQuery}` +
-     (!projectContext || JSON.stringify(projectContext) === "{}"
+     (JSON.stringify(projectContext) === "{}"
        ? ""
        : ` Project Context: ${
            typeof projectContext === "string"
              ? projectContext
              : JSON.stringify(projectContext)
-  } $$$json${JSON.stringify(promptPayload)}$$$`);
+  }`) + ` $$$json${JSON.stringify(promptPayload)}$$$` ;
   const requestId = `requestId-${uuidv4()}`;
   
 
