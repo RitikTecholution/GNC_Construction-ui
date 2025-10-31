@@ -37,7 +37,7 @@ export const apiConnector = async (
     while (!token && attempts < maxAttempts) {
       const { user } = useAuthStore.getState();
       token = user?.accessToken || null;
-      console.log("UserAuth for GM", user);
+      console.log("UserAuth for Global macro", user);
       
 
       if (!token) {
