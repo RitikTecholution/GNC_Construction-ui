@@ -741,6 +741,20 @@ function ProjectCostEstimatorEdit() {
     (isCityFactorChecked ? calculatedCityFactorValue : 0);
   const overheadAndProfit = parseFloat((baseForOverhead * 0.15).toFixed(2));
 
+  // make the form empty or clear the form 
+  useEffect(() => {
+    if (location.pathname === "/create") {
+      setEstimation(BLANK_TEMPLATE);
+      setOriginalEstimation(BLANK_TEMPLATE);
+      resetConstrutionAndPreConstructionData();
+      setComputedTotals({
+        preConstructionTotal: 0,
+        constructionTotal: 0,
+        totalProjectCostEstimation: 0,
+      });
+    }
+  }, [location.pathname]);
+
 
   return (
     <div key={renderKey}>
