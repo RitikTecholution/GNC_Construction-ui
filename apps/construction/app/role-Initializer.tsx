@@ -76,6 +76,7 @@ export const RoleInitializer = ({ children }: { children: React.ReactNode }) => 
         // }
 
         setAccessToken(data.accessToken);
+        sessionStorage.setItem('pce_token',data?.accessToken)
         setPermissions(permissions);
         setIsAdmin(isPceAdmin);
 

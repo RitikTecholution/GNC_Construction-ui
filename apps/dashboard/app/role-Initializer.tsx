@@ -7,6 +7,8 @@ export const RoleInitializer = ({ children }: { children: React.ReactNode }) => 
   const setRoles = useAuthStore((state) => state.setRoles);
   const setIsAdmin = useAuthStore((state) => state.setIsAdminRole);
   const setPermissions = useAuthStore((state) => state.setRolePermissions);
+  const setAccessToken = useAuthStore((state) => state.setAccessToken);
+
   const BASE_URL = process.env.VITE_APPSEC_URL || "";
 
   useEffect(() => {
@@ -42,7 +44,8 @@ export const RoleInitializer = ({ children }: { children: React.ReactNode }) => 
         //   permissions.update = true;
         //   permissions.delete = true;
         // } 
-
+        
+        setAccessToken(data.accessToken);
         setPermissions(permissions);
         if (data && data?.role) {
           setIsAdmin(true);
