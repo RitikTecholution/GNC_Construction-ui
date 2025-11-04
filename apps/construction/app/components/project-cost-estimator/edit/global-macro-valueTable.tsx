@@ -82,13 +82,13 @@ export function GloablMacroValueTable(props: IAppProps) {
         <div className="flex gap-4">
           <span className="p-input-icon-left flex gap-2">
             <IconField iconPosition="left">
-              <InputIcon className="pi pi-search"> </InputIcon>
+              <InputIcon className="pi pi-search ml-2"> </InputIcon>
               <InputText
                 type="search"
                 placeholder="Search"
                 value={globalFilter}
                 onInput={(e) => setGlobalFilter(e.currentTarget.value)}
-                className="w-96 ml-2 p-2 pl-8"
+                className="w-96 ml-2 p-2 pl-8 border-[1px] border-gray-300 rounded-md"
               />
             </IconField>
           </span>
@@ -167,7 +167,7 @@ export function GloablMacroValueTable(props: IAppProps) {
 
 
   return (
-    <div className="w-11/12 m-auto mt-5">
+    <div className="w-11/12 m-auto mt-6">
       <BackNavigation
         textMessage="Back to Project Cost Estimator"
         onBackClick={() => {
@@ -226,7 +226,7 @@ export function GloablMacroValueTable(props: IAppProps) {
                               <span>
                                 <InputText
                                   type="number"
-                                  className="w-[8rem] text-center"
+                                  className="w-32 border pt-2 pb-2 border-gray-300 text-center"
                                   readOnly={editedRowKey !== info.keyLabel}
                                   onChange={(e) =>
                                     handleValueChange(
@@ -273,7 +273,7 @@ export function GloablMacroValueTable(props: IAppProps) {
                                       info.rateOrValue
                                     );
                                   }}
-                                  className="w-14  text-black h-8 border-gray-900 shadow-sm cursor-pointerfont-semibold rounded-md flex justify-center items-center hover:text-white hover:bg-blue-400"
+                                  className="w-14 border-[0.5px] border-solid text-black h-8 border-gray-500 shadow-sm cursor-pointer font-semibold rounded-md flex justify-center items-center hover:text-white hover:bg-[#60A5FA]"
                                 >
                                   Edit
                                 </span>
