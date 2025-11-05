@@ -1,7 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import  {SiteDetails}  from "./site-details";
-import SiteConstructionDetails from "./construction-details";
-import ProjectTabs from "./minute-details-tabs";
 
 function ConstructionSchedularEdit() {
 
