@@ -69,6 +69,7 @@ export const useApi = (
 
   const updateMutation = useMutation({
     mutationFn: (payload: any) => estimationService.updateEstimation(payload),
+    retry: 2,
     onError: (error) => {
       console.error("Update failed:", error);
     },
