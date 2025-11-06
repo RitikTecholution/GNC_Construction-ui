@@ -44,6 +44,7 @@ module.exports = {
       'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'development'),
       'process.env.VITE_CW_BACKEND_URL': JSON.stringify(process.env.VITE_CW_BACKEND_URL),
       'process.env.VITE_APPSEC_URL': JSON.stringify(process.env.VITE_APPSEC_URL),
+      'process.env.VITE_WEBSOCKET_URL': JSON.stringify(process.env.VITE_WEBSOCKET_URL),
     }),
   ],
 
