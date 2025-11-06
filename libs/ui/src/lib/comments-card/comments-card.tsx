@@ -107,7 +107,7 @@ export const CommentsCard = forwardRef(function CommentsCard(
                     onChange={(e) =>
                       checkboxField.handleChange(e.checked ?? false)
                     }
-                    className="h-4 text-blue-600 border-gray-300 rounded"
+                    className="custom-black-checkbox h-4 text-blue-600 border-gray-300 rounded"
                   />
                   <label
                     htmlFor={`checkbox-${field.name}`}

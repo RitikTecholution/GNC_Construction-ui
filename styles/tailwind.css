@@ -35,3 +35,18 @@
 .small-tooltip {
   font-size: 0.75rem; /* adjust size */
 }
+
+/* disabled checkbox styling */
+@layer components {
+  /* Unchecked box */
+  .custom-black-checkbox .p-checkbox-box {
+    border-color: #000000 !important; 
+    background-color: #ffffff !important; 
+  }
+
+  /* Checked box (p-highlight = checked/active state) */
+  .custom-black-checkbox .p-checkbox-box.p-highlight {
+    border-color: #000000 !important;
+    background-color: #ffffff !important;
+  }
+}

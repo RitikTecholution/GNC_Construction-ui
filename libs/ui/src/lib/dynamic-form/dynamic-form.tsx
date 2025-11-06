@@ -221,7 +221,7 @@ export const DynamicForm = forwardRef(function DynamicForm(
   return (
     <div
       style={{
-        backgroundColor: "#FFF7ED", // bg-orange-50
+        backgroundColor: "#FFEDD5", // bg-orange-100
         boxShadow: "0 4px 6px rgba(0,0,0,0.1)",
         borderRadius: "0.375rem", // rounded-md
         border: "1px solid #FED7AA", // border-orange-200

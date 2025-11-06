@@ -54,7 +54,7 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
         ])
       )
     );
-
+    
     const permission = useAuthStore((state) => state.rolePermissions);
 
     const getAllData = () => {
@@ -138,7 +138,7 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
             disabledUnlockSegments={disabledUnlockSegments}
             onCheckboxToggle={(fieldName, value) =>{
               onCheckboxToggle(
-                section.name as keyof PreConstructionData,
+                section.name as keyof ConstructionData,
                 fieldName,
                 value
               );

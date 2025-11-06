@@ -95,7 +95,7 @@ const DocumentsProvided = forwardRef<DocumentsProvidedRef, DocumentsProvidedProp
                       onChange={(e) =>
                         fieldApi.setValue(e.checked ?? false)
                       }
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded w-1/4"
+                      className="custom-black-checkbox w-4 h-4 text-blue-600 border-gray-300 rounded w-1/4"
                     />
                     <label
                       className="text-gray-700 text-sm w-3/4"
