@@ -212,7 +212,7 @@ export const CostingCard = forwardRef(function CostingCard(
                               });
                             }
                           }}
-                          className="h-4 custom-green-checkbox border-gray-300 rounded"
+                          className="custom-black-checkbox h-4 custom-green-checkbox border-gray-300 rounded"
                         />
 
                         {/* Label */}
