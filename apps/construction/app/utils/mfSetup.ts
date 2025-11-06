@@ -75,9 +75,9 @@ export const setupMicroFrontend = (config: SetupConfig) => {
 
       console.log("Request received in GNC Mode Test:", request);
 
-      await fetchProjectContext(request.projectId as string, {
-        setProjectContext,
-      });
+      // await fetchProjectContext(request.projectId as string, {
+      //   setProjectContext,
+      // });
 
       await getResponseAndWidget(
         request,
