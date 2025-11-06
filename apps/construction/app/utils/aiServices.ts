@@ -13,7 +13,7 @@ import { useAuthStore } from "@libs/store";
 // Replaced invalid alias import with local config sourced from env
 const config = {
   VITE_GNC_PCE_ASSISTANT_NAME: "projectcostestimator",
-  VITE_WEBSOCKET_URL: process.env.VITE_WEBSOCKET_URL || "wss://dev-egpt.gcp.gnc-hq.com/graphql",
+  VITE_WEBSOCKET_URL:  process.env.VITE_WEBSOCKET_URL || "wss://dev-egpt.gcp.gnc-hq.com/graphql",
 };
 
 
