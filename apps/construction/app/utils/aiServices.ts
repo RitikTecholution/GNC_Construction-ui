@@ -1,6 +1,7 @@
 import { createClient } from "graphql-ws";
 import { v4 as uuidv4 } from "uuid";
 import { encodeParam, replaceAsteriskInAnchor } from "./helpers";
+import { fetchAccessToken } from "./helpers";
 import {
   DEFAULT_WEBSOCKET_CONFIG,
   MF_EVENTS,
@@ -220,8 +221,9 @@ export const getResponseAndWidget = async (
   const { user, isLoggedIn } = useAuthStore.getState();
 
   const userQuery = request.message;
+  const accessToken = await fetchAccessToken();
   const promptPayload = {
-  access_token: user?.accessToken,
+  access_token: accessToken || user?.accessToken,
   chat_session_id: sessionId,
   estimation_number: window.location.pathname.split("/edit/")[1] || "",
   };
@@ -247,6 +249,7 @@ export const getResponseAndWidget = async (
   });
 
   console.log("[TEST] variables: ", sessionId, sessionStorage.getItem("chatId"));
+
   (async () => {
     const subscription = client.iterate({
       query: `subscription Subscription($guestSessionId: String!, $sessionId: String!, $name:String!, $organizationName:String!, $aiModel:String!, $prompt:String!, $userName:String!, $userEmailId:String!, $userId:String!, $requestId:String!,$replyMessage:String!,$customPrompt:String, $notificationSessionId:String,$images:String,$customMetaData:JSON) {
