@@ -38,6 +38,7 @@ module.exports = {
 
     new HtmlWebpackPlugin({
       template: "./app/index.html",
+      hash: true,
     }),
     // Add DefinePlugin to inject environment variables
     new webpack.DefinePlugin({

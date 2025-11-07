@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { estimationService } from "../../service.instances";
 import { ProgressSpinner } from "primereact/progressspinner";
+// eslint-disable-next-line @nx/enforce-module-boundaries
 import { IMicroFrontendApi, MF_EVENTS } from "../../../../../apps/construction/app/utils/constants";
 import { useAuthStore } from "@libs/store";
 
