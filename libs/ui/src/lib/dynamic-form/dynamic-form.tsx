@@ -180,43 +180,100 @@ export const DynamicForm = forwardRef(function DynamicForm(
 
   const queryClient = useQueryClient();
 
-  const handleDelete = async (option: { label: string; value: string }) => {
-    try {
-      await callApi(
-        "PATCH",
-        `${apiBaseUrl}/estimations/project-manager/deactivate`,
-        { initials: option.value }
-      );
+const handleDelete = async (option: { label: string; value: string }) => {
+  try {
+    await callApi(
+      "PATCH",
+      `${apiBaseUrl}/estimations/project-manager/deactivate`,
+      { initials: option.value }
+    );
 
-      // Remove from dropdownsData
-      dropdownsData.projectManagers = dropdownsData.projectManagers.filter(
-        (pm: any) => pm.initials !== option.value
-      );
+    // Remove from dropdownsData
+    dropdownsData.projectManagers = dropdownsData.projectManagers.filter(
+      (pm: any) => pm.initials !== option.value
+    );
 
       // Also update form field if the deleted PM is selected
-      if (form.state.values.projectManagerInitials === option.value) {
-        form.setFieldValue("projectManagerInitials", "");
-        form.setFieldValue("projectManagerFullName", "");
-      }
-
-      setDirtyFields((prev) => {
-        const updated = new Set(prev);
-        updated.add("projectManagerInitials");
-        updated.add("projectManagerFullName");
-        return updated;
-      });
-
-      onChangeCallback?.();
-
-      toast.success(`Project Manager "${option.label}" has been deactivated.`);
-      // Trigger refetch of dropdowns data
-      // console.log("dropdown API")
-      await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
-    } catch (error) {
-      console.error(error);
-      toast.error("Error deactivating project manager. Please try again.");
+    if (form.state.values.projectManagerInitials === option.value) {
+      form.setFieldValue("projectManagerInitials", "");
+      form.setFieldValue("projectManagerFullName", "");
     }
-  };
+
+    setDirtyFields((prev) => {
+      const updated = new Set(prev);
+      updated.add("projectManagerInitials");
+      updated.add("projectManagerFullName");
+      return updated;
+    });
+
+    onChangeCallback?.();
+
+    toast.success(`Project Manager "${option.label}" has been deactivated.`);
+    await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
+
+  } catch (error: any) {
+    if (error?.response?.status === 401) {
+      // Token expired — refresh via /me
+      try {
+        const BASE_URL = process.env.VITE_APPSEC_URL || "";
+        const res = await fetch(`${BASE_URL}/api/user/me`, {
+          method: "GET",
+          credentials: "include",
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          if (data.accessToken) {
+            const { setAccessToken } = require("@libs/store").useAuthStore.getState();
+            setAccessToken(data.accessToken);
+            sessionStorage.setItem("pce_token", data.accessToken);
+
+            // Retry delete after refreshing token
+            try {
+              await callApi(
+                "PATCH",
+                `${apiBaseUrl}/estimations/project-manager/deactivate`,
+                { initials: option.value }
+              );
+
+              // Update UI state again
+              dropdownsData.projectManagers = dropdownsData.projectManagers.filter(
+                (pm: any) => pm.initials !== option.value
+              );
+
+              if (form.state.values.projectManagerInitials === option.value) {
+                form.setFieldValue("projectManagerInitials", "");
+                form.setFieldValue("projectManagerFullName", "");
+              }
+
+              setDirtyFields((prev) => {
+                const updated = new Set(prev);
+                updated.add("projectManagerInitials");
+                updated.add("projectManagerFullName");
+                return updated;
+              });
+
+              onChangeCallback?.();
+              toast.success(`Project Manager "${option.label}" has been deactivated.`);
+              await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
+              return;
+            } catch (retryError: any) {
+              console.error("Retry failed after refreshing token:", retryError);
+              toast.error("Failed to deactivate project manager after token refresh.");
+              return;
+            }
+          }
+        }
+      } catch (err) {
+        console.error("Failed to refresh accessToken via /me", err);
+      }
+    }
+
+    console.error(error);
+    toast.error("Error deactivating project manager. Please try again.");
+  }
+};
+
 
   return (
     <div
