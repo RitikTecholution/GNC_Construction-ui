@@ -51,46 +51,105 @@ export default function AddProjectManagerDialog({
   const queryClient = useQueryClient();
 
   const handleSave = async () => {
-    const newErrors: typeof errors = {};
+  const newErrors: typeof errors = {};
 
-    if (!pmFullName.trim()) newErrors.pmFullName = "Full Name is required";
-    if (!pmAbbreviation.trim()) newErrors.pmAbbreviation = "Abbreviation is required";
+  if (!pmFullName.trim()) newErrors.pmFullName = "Full Name is required";
+  if (!pmAbbreviation.trim()) newErrors.pmAbbreviation = "Abbreviation is required";
 
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
-    }
+  if (Object.keys(newErrors).length > 0) {
+    setErrors(newErrors);
+    return;
+  }
 
-    try {
-      const response = await callApi(
-        'POST',
-        `${apiBaseUrl}/estimations/project-manager/add`,
-        {
-          fullName: pmFullName.trim(),
-          initials: pmAbbreviation.trim(),
+  try {
+    const response = await callApi(
+      "POST",
+      `${apiBaseUrl}/estimations/project-manager/add`,
+      {
+        fullName: pmFullName.trim(),
+        initials: pmAbbreviation.trim(),
+      }
+    );
+
+    const newPM = {
+      fullName: response.data?.fullName ?? pmFullName.trim(),
+      initials: response.data?.initials ?? pmAbbreviation.trim(),
+    };
+
+    onSave(newPM.fullName, newPM.initials);
+
+    setPmFullName("");
+    setPmAbbreviation("");
+    setErrors({});
+    onClose();
+    toast.success(`Project Manager "${newPM.fullName}" has been added.`);
+    await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
+
+  } catch (error: any) {
+    if (error?.response?.status === 401) {
+      // Handle unauthorized: attempt to refresh accessToken
+      try {
+        const BASE_URL = process.env.VITE_APPSEC_URL || "";
+        const res = await fetch(`${BASE_URL}/api/user/me`, {
+          method: "GET",
+          credentials: "include",
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          if (data.accessToken) {
+            // Update Zustand store and sessionStorage
+            const { setAccessToken } = require("@libs/store").useAuthStore.getState();
+            setAccessToken(data.accessToken);
+            sessionStorage.setItem("pce_token", data.accessToken);
+
+            // Retry the original request once after token refresh
+            try {
+              const retryResponse = await callApi(
+                "POST",
+                `${apiBaseUrl}/estimations/project-manager/add`,
+                {
+                  fullName: pmFullName.trim(),
+                  initials: pmAbbreviation.trim(),
+                }
+              );
+
+              const newPM = {
+                fullName: retryResponse.data?.fullName ?? pmFullName.trim(),
+                initials: retryResponse.data?.initials ?? pmAbbreviation.trim(),
+              };
+
+              onSave(newPM.fullName, newPM.initials);
+              setPmFullName("");
+              setPmAbbreviation("");
+              setErrors({});
+              onClose();
+              toast.success(`Project Manager "${newPM.fullName}" has been added.`);
+              await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
+              return; // exit after successful retry
+            } catch (retryError: any) {
+              console.error("Retry failed after refreshing token:", retryError);
+              const message =
+                retryError?.response?.data?.error?.message ||
+                "Failed to add project manager after token refresh.";
+              setErrors({ api: message });
+              return;
+            }
+          }
         }
-      );
-
-      const newPM = {
-        fullName: response.data?.fullName ?? pmFullName.trim(),
-        initials: response.data?.initials ?? pmAbbreviation.trim(),
-      };
-
-      onSave(newPM.fullName, newPM.initials);
-
-      setPmFullName("");
-      setPmAbbreviation("");
-      setErrors({});
-      onClose();
-      toast.success(`Project Manager "${newPM.fullName}" has been Added.`);
-      //  Wait for cache to be invalidated and refetched
-      await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
-    } catch (error: any) {
-      console.error(error);
-      const message = error?.response?.data?.error?.message || "Failed to add project manager. Please try again.";
-      setErrors({ api: message });
+      } catch (err) {
+        console.error("Failed to refresh accessToken via /me", err);
+      }
     }
-  };
+
+    console.error(error);
+    const message =
+      error?.response?.data?.error?.message ||
+      "Failed to add project manager. Please try again.";
+    setErrors({ api: message });
+  }
+};
+
   const handleCancel = () => {
     setPmFullName("");
     setPmAbbreviation("");

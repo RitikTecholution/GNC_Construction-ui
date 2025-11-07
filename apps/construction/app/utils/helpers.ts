@@ -83,6 +83,12 @@ export const fetchUserMe = async (): Promise<{
 export const fetchAccessToken = async (): Promise<string | null> => {
   try {
     const result = await fetchUserMe();
+    if (result.accessToken) {
+      // Update Zustand store and sessionStorage
+      const { setAccessToken } = require("@libs/store").useAuthStore.getState();
+      setAccessToken(result.accessToken);
+      sessionStorage.setItem("pce_token", result.accessToken);
+    }
     return result.success ? result.accessToken || null : null;
   } catch (err) {
     console.error("fetchAccessToken failed:", err);
