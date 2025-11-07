@@ -62,6 +62,34 @@ export class ApiWrapper<T> {
       },
       (error) => Promise.reject(error)
     );
+    
+    // Adding a response interceptor to handle 401 errors
+    this.axiosInstance.interceptors.response.use(
+      (response) => response,
+      async (error) => {
+        if (error.response && error.response.status === 401) {
+          // Call /me API to refresh accessToken
+          try {
+            const BASE_URL = process.env.VITE_APPSEC_URL || "";
+            const res = await fetch(`${BASE_URL}/api/user/me`, {
+              method: "GET",
+              credentials: "include",
+            });
+            if (res.ok) {
+              const data = await res.json();
+              if (data.accessToken) {
+                const { setAccessToken } = require("@libs/store").useAuthStore.getState();
+                setAccessToken(data.accessToken);
+                sessionStorage.setItem("pce_token", data.accessToken);
+              }
+            }
+          } catch (err) {
+            console.error("Failed to refresh accessToken via /me", err);
+          }
+        }
+        return Promise.reject(error);
+      }
+    );
   }
 
   // Create a new resource

@@ -163,15 +163,40 @@ export const useApi = (
 };
 
 // Global Macro APIs
- const fetchDefaultValues = async (segmentCode: string, searchValue: string) => {
-  const res = await apiConnector(
-     "GET",
-     `${apiBaseUrl}/admin/default-values`,
-     null,
-     undefined,
-     {search: searchValue, segmentCode, pageSize: 200 } // query params
-   );
-   return res.data; // unwrap response
+const fetchDefaultValues = async (segmentCode: string, searchValue: string) => {
+  try {
+    const res = await apiConnector(
+      "GET",
+      `${apiBaseUrl}/admin/default-values`,
+      null,
+      undefined,
+      { search: searchValue, segmentCode, pageSize: 200 }
+    );
+    return res.data;
+  } catch (error: any) {
+    if (error?.response?.status === 401) {
+      // Call /me API to refresh accessToken
+      try {
+        const BASE_URL = process.env.VITE_APPSEC_URL || "";
+        const res = await fetch(`${BASE_URL}/api/user/me`, {
+          method: "GET",
+          credentials: "include",
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.accessToken) {
+            // Update Zustand store and sessionStorage
+            const { setAccessToken } = require("@libs/store").useAuthStore.getState();
+            setAccessToken(data.accessToken);
+            sessionStorage.setItem("pce_token", data.accessToken);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to refresh accessToken via /me", err);
+      }
+    }
+    throw error;
+  }
 };
 export const useDefaultValues = (segmentCode: string, searchValue: string) => {
   return useQuery({
