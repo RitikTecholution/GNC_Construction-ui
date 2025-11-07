@@ -9,6 +9,7 @@ export const RoleInitializer = ({ children }: { children: React.ReactNode }) => 
   useEffect(() => {
     const fetchUser = async () => {
       try {
+        // #TODO: Replace with proper BASE_URL from env
         const { data } = await axios.get("https://dev-cw-appsec.techo.camp/api/user/me", {
           withCredentials: true,
           headers: { "Content-Type": "application/json" },

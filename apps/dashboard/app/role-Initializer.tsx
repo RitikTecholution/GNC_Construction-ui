@@ -17,6 +17,7 @@ export const RoleInitializer = ({ children }: { children: React.ReactNode }) => 
         const res = await fetch(`${BASE_URL}/api/user/me`, {
           method: "GET",
           credentials: "include",
+          cache: "no-store"
         });
 
         const data = await res.json();

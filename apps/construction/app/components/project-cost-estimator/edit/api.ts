@@ -181,6 +181,7 @@ const fetchDefaultValues = async (segmentCode: string, searchValue: string) => {
         const res = await fetch(`${BASE_URL}/api/user/me`, {
           method: "GET",
           credentials: "include",
+          cache: "no-store"
         });
         if (res.ok) {
           const data = await res.json();
