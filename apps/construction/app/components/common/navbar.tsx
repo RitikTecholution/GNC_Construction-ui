@@ -108,7 +108,7 @@ const Navbar = ({
     }
   };
   
-
+  // create new form UI
   const createNewForm = () => {
     console.log("show error on page refresh");
     
