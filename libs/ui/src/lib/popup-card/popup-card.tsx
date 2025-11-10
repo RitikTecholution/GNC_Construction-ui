@@ -6,6 +6,7 @@ import CommonButton from "../common-ui/CommonButon";
 import { useAuthStore } from '@libs/store';
 import axios from "axios";
 import { useQueryClient } from "@tanstack/react-query";
+import { EstimationService } from "@libs/services";
 import { toast } from "react-hot-toast";
 
 interface AddProjectManagerDialogProps {
@@ -77,7 +78,8 @@ export default function AddProjectManagerDialog({
     };
 
     onSave(newPM.fullName, newPM.initials);
-    await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
+    await EstimationService.refreshDropdowns();
+    // await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
     setPmFullName("");
     setPmAbbreviation("");
     setErrors({});
@@ -120,7 +122,10 @@ export default function AddProjectManagerDialog({
               };
 
               onSave(newPM.fullName, newPM.initials);
-              await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
+              await EstimationService.refreshDropdowns();
+              console.log("refresh dropdown api got called");
+              
+              // await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
               setPmFullName("");
               setPmAbbreviation("");
               setErrors({});
