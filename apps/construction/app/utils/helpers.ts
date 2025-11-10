@@ -49,10 +49,6 @@ export const fetchUserMe = async (): Promise<{
       method: "GET",
       credentials: "include",
       cache: "no-store",
-      headers: {
-        "Cache-Control": "no-cache",
-        "Pragma": "no-cache",
-      },
     });
 
     if (!res.ok) {
