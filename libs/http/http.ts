@@ -58,6 +58,12 @@ export class ApiWrapper<T> {
           console.warn("Authorization token not available after retries.");
         }
 
+        //  Add Cache-Control headers globally
+        requestConfig.headers["Cache-Control"] =
+          "no-store, no-cache, must-revalidate, max-age=0";
+        requestConfig.headers["Pragma"] = "no-cache"; // optional, for legacy browsers
+        requestConfig.headers["Expires"] = "0"; // optional
+
         return requestConfig;
       },
       (error) => Promise.reject(error)
