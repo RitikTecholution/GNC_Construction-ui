@@ -121,7 +121,7 @@ const Construction = forwardRef<ConstructionRef, ConstructionProps>(
       getBaseConstructionTotal,
     }));
 
-    console.log("cityFactorCostValue", cityFactorCostValue);
+    // console.log("cityFactorCostValue", cityFactorCostValue);
 
     return (
       <div>
