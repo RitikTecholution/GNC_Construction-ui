@@ -16,7 +16,6 @@ const config = {
   VITE_GNC_PCE_ASSISTANT_NAME: "projectcostestimator",
   VITE_WEBSOCKET_URL:  process.env.VITE_WEBSOCKET_URL || "wss://egpt.gcp.gnc-hq.com/graphql",
 };
-console.log("WS_URL", process.env.VITE_WEBSOCKET_URL);
 
 
 export const extractWaitMessage = (inputString: string): string => {
@@ -220,7 +219,6 @@ export const getResponseAndWidget = async (
     setArtifactContext,
   } = callbacks;
   const { user, isLoggedIn } = useAuthStore.getState();
-
   const userQuery = request.message;
   const accessToken = await fetchAccessToken();
   const promptPayload = {
@@ -249,7 +247,7 @@ export const getResponseAndWidget = async (
     url: config.VITE_WEBSOCKET_URL ?? "",
   });
 
-  console.log("[TEST] variables: ", sessionId, sessionStorage.getItem("chatId"));
+  console.log("[TEST] variables: ", process.env.VITE_WEBSOCKET_URL, config.VITE_WEBSOCKET_URL);
 
   (async () => {
     const subscription = client.iterate({
