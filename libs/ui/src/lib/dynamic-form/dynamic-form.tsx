@@ -173,6 +173,10 @@ export const DynamicForm = forwardRef(function DynamicForm(
       headers: {
         "Content-Type": "application/json",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        //  Added cache control headers 
+      'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+      'Pragma': 'no-cache',
+      'Expires': '0',
         ...headers,
       },
     });
