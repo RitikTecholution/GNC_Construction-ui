@@ -43,35 +43,39 @@ export const fetchUserMe = async (): Promise<{
   error?: string;
 }> => {
   const BASE_URL = process.env.VITE_APPSEC_URL || "";
-  
+
   try {
     const res = await fetch(`${BASE_URL}/api/user/me`, {
       method: "GET",
       credentials: "include",
-      cache: "no-store"
+      cache: "no-store",
+      headers: {
+        "Cache-Control": "no-cache",
+        "Pragma": "no-cache",
+      },
     });
 
     if (!res.ok) {
       console.error("Failed to fetch /me:", res.status);
       return {
         success: false,
-        error: `HTTP ${res.status}: ${res.statusText}`
+        error: `HTTP ${res.status}: ${res.statusText}`,
       };
     }
 
     const data = await res.json();
-    
+
     return {
       success: true,
       data,
       accessToken: data.accessToken,
-      roles: data?.role || []
+      roles: data?.role || [],
     };
   } catch (err) {
     console.error("fetchUserMe failed:", err);
     return {
       success: false,
-      error: err instanceof Error ? err.message : "Unknown error occurred"
+      error: err instanceof Error ? err.message : "Unknown error occurred",
     };
   }
 };
