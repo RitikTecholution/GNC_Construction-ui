@@ -120,6 +120,7 @@ export default function AddProjectManagerDialog({
               };
 
               onSave(newPM.fullName, newPM.initials);
+              await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
               setPmFullName("");
               setPmAbbreviation("");
               setErrors({});
