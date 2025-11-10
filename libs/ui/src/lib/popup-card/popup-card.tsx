@@ -77,13 +77,13 @@ export default function AddProjectManagerDialog({
     };
 
     onSave(newPM.fullName, newPM.initials);
-
+    await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
     setPmFullName("");
     setPmAbbreviation("");
     setErrors({});
     onClose();
     toast.success(`Project Manager "${newPM.fullName}" has been added.`);
-    await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
+    // await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
 
   } catch (error: any) {
     if (error?.response?.status === 401) {
