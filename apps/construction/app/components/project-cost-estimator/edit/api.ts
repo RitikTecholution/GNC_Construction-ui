@@ -43,8 +43,8 @@ export const useApi = (
       return estimationService.findEstimation(queryKey[1] as number);
     },
     enabled: !!id, // calls API only if Url contains ID
-    staleTime: 2, // Data stays fresh for 5 minutes
-    gcTime: 2 * 60 * 1000, // Cache for 10 minutes
+    staleTime: 0, // Data stays fresh for 5 minutes
+    gcTime: 0, // Cache for 10 minutes
     retry: 2, // Retry failed requests twice
     refetchOnWindowFocus: false, // Don't refetch when window regains focus
   });
@@ -204,8 +204,8 @@ export const useDefaultValues = (segmentCode: string, searchValue: string) => {
     queryKey: ["defaultValues", segmentCode, searchValue],
     queryFn: () => fetchDefaultValues(segmentCode,searchValue),
     enabled: !!segmentCode, // only call if segmentCode exists
-    staleTime: 2 * 60 * 1000, // 2 mins
-    gcTime: 5 * 60 * 1000,   // 5 mins
+    staleTime: 0, // 2 mins
+    gcTime: 0,   // 5 mins
     retry: 2,
     refetchOnWindowFocus: false,
     refetchOnMount: "always"
