@@ -18,10 +18,6 @@ export const RoleInitializer = ({ children }: { children: React.ReactNode }) => 
           method: "GET",
           credentials: "include",
           cache: "no-store",
-          headers: {
-            "Cache-Control": "no-cache",
-            "Pragma": "no-cache",
-          }
         });
 
         const data = await res.json();

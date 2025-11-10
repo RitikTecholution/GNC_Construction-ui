@@ -93,10 +93,6 @@ export default function AddProjectManagerDialog({
         const res = await fetch(`${BASE_URL}/api/user/me`, {
           method: "GET",
           credentials: "include",
-          headers: {
-            "Cache-Control": "no-cache",
-            "Pragma": "no-cache",
-          }
         });
 
         if (res.ok) {

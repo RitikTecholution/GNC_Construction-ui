@@ -75,10 +75,6 @@ export class ApiWrapper<T> {
               method: "GET",
               credentials: "include",
               cache: "no-store",
-              headers: {
-                "Cache-Control": "no-cache",
-                "Pragma": "no-cache",
-              }
             });
             if (res.ok) {
               const data = await res.json();
