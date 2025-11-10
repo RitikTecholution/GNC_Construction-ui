@@ -62,7 +62,7 @@ export class ApiWrapper<T> {
       },
       (error) => Promise.reject(error)
     );
-    
+
     // Adding a response interceptor to handle 401 errors
     this.axiosInstance.interceptors.response.use(
       (response) => response,
@@ -74,12 +74,17 @@ export class ApiWrapper<T> {
             const res = await fetch(`${BASE_URL}/api/user/me`, {
               method: "GET",
               credentials: "include",
-              cache: "no-store"
+              cache: "no-store",
+              headers: {
+                "Cache-Control": "no-cache",
+                "Pragma": "no-cache",
+              }
             });
             if (res.ok) {
               const data = await res.json();
               if (data.accessToken) {
-                const { setAccessToken } = require("@libs/store").useAuthStore.getState();
+                const { setAccessToken } =
+                  require("@libs/store").useAuthStore.getState();
                 setAccessToken(data.accessToken);
                 sessionStorage.setItem("pce_token", data.accessToken);
               }
@@ -112,15 +117,16 @@ export class ApiWrapper<T> {
     const params = new URLSearchParams(window.location.search);
     const isEditParam = params.get("isEdit");
     const isEdit = isEditParam === "true";
-    if(isEdit){
-      const baseURL  = process.env.VITE_ELLM_SERVICE_BASE_URL || "";
+    if (isEdit) {
+      const baseURL = process.env.VITE_ELLM_SERVICE_BASE_URL || "";
       const response: AxiosResponse<ApiResponse<T>> =
-      await this.axiosInstance.get(`${baseURL}/utility/rag-agent/edited-metadata?estimation_number=${id}&chatbot_id=5fd5629b-5000-457b-b9f7-56e34d6d3148`);
+        await this.axiosInstance.get(
+          `${baseURL}/utility/rag-agent/edited-metadata?estimation_number=${id}&chatbot_id=5fd5629b-5000-457b-b9f7-56e34d6d3148`
+        );
       return response.data;
-    }
-    else{
+    } else {
       const response: AxiosResponse<ApiResponse<T>> =
-      await this.axiosInstance.get(`/${this.resource}/${id}`);
+        await this.axiosInstance.get(`/${this.resource}/${id}`);
       return response.data;
     }
   }

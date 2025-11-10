@@ -20,7 +20,11 @@ export const RoleInitializer = ({
         const res = await fetch(`${BASE_URL}/api/user/me`, {
           method: "GET",
           credentials: "include",
-          cache: "no-store"
+          cache: "no-store",
+          headers: {
+            "Cache-Control": "no-cache",
+            "Pragma": "no-cache",
+          }
         });
 
         if (!res.ok) {
