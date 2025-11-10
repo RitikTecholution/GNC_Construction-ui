@@ -209,7 +209,7 @@ const handleDelete = async (option: { label: string; value: string }) => {
     onChangeCallback?.(); // it will trigger an evaluate API call and update the values for each dropdown
 
     toast.success(`Project Manager "${option.label}" has been deactivated.`);
-   
+    await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
 
   } catch (error: any) {
     if (error?.response?.status === 401) {
