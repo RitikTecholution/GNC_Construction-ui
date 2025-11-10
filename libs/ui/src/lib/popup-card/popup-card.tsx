@@ -120,12 +120,13 @@ export default function AddProjectManagerDialog({
               };
 
               onSave(newPM.fullName, newPM.initials);
+              await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
               setPmFullName("");
               setPmAbbreviation("");
               setErrors({});
               onClose();
               toast.success(`Project Manager "${newPM.fullName}" has been added.`);
-              await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
+              // await queryClient.refetchQueries({ queryKey: ["dropdowns"] });
               return; // exit after successful retry
             } catch (retryError: any) {
               console.error("Retry failed after refreshing token:", retryError);
