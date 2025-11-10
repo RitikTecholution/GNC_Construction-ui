@@ -518,7 +518,7 @@ function ProjectCostEstimatorEdit() {
         };
       }
     
-      console.log("update");
+      // console.log("update");
       updateMutation.mutate(replaceEmptyStringWithNull(data));
     } else {
       // Send loading message when creating new project
