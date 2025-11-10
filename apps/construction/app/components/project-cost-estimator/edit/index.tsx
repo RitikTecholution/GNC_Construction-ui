@@ -755,6 +755,7 @@ function ProjectCostEstimatorEdit() {
         constructionTotal: 0,
         totalProjectCostEstimation: 0,
       });
+      setTimeout(() => setUnlockSegments(false),0);
     }
   }, [location.pathname]);
 
