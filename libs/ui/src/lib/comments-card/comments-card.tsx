@@ -111,7 +111,7 @@ export const CommentsCard = forwardRef(function CommentsCard(
                   />
                   <label
                     htmlFor={`checkbox-${field.name}`}
-                    className="text-gray-700 text-sm"
+                    className="text-gray-900 text-sm"
                   >
                     {field.label}
                   </label>

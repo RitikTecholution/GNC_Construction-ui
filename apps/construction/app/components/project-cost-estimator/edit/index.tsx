@@ -803,7 +803,7 @@ function ProjectCostEstimatorEdit() {
                 
             >
             <div className="flex flex-col w-1/2 mr-5">
-              <div className="bg-blue-100 mb-5 rounded-lg">
+              <div className="bg-[#BAD3F5] mb-5 rounded-lg">
                 <PreConstruction
                   data={estimation.preConstruction}
                   ref={preConstructionRef}
@@ -819,7 +819,7 @@ function ProjectCostEstimatorEdit() {
                   }
                 />
               </div>
-              <div className="bg-green-100 rounded-lg">
+              <div className="bg-[#BEEDCE] rounded-lg">
                 <DocumentsProvided
                   data={estimation}
                   ref={documentsProvidedSectionRef}
@@ -828,7 +828,7 @@ function ProjectCostEstimatorEdit() {
               </div>
             </div>
 
-            <div className="w-1/2  bg-blue-100 rounded-lg">
+            <div className="w-1/2  bg-[#BAD3F5] rounded-lg">
               <Construction
                 data={estimation.construction}
                 ref={constructionRef}
