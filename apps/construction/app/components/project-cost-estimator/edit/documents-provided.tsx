@@ -98,7 +98,7 @@ const DocumentsProvided = forwardRef<DocumentsProvidedRef, DocumentsProvidedProp
                       className="custom-black-checkbox w-4 h-4 text-blue-600 border-gray-300 rounded w-1/4"
                     />
                     <label
-                      className="text-gray-700 text-sm w-3/4"
+                      className="text-gray-900 text-sm w-3/4"
                       htmlFor={field.name}
                     >
                       {field.label}
