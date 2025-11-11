@@ -756,6 +756,7 @@ function ProjectCostEstimatorEdit() {
         totalProjectCostEstimation: 0,
       });
       setTimeout(() => setUnlockSegments(false),0);
+      setRenderKey(prev => prev + 1); // added this force re-render to clear the dirty fields in yellow section
     }
   }, [location.pathname]);
 
