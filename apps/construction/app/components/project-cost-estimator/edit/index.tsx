@@ -493,7 +493,7 @@ function ProjectCostEstimatorEdit() {
             constructionData.cityFactor &&
             constructionData.cityFactor.cityFactor
           ) {
-            console.log("constructionData.cityFactor", constructionData.cityFactor)
+            // console.log("constructionData.cityFactor", constructionData.cityFactor)
             constructionData.cityFactor = constructionData.cityFactor.cityFactor;
           }
           const documentsProvidedData =
