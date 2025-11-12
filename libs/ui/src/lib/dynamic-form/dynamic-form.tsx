@@ -92,7 +92,8 @@ export const DynamicForm = forwardRef(function DynamicForm(
     value: string;
   } | null>(null);
   const EditedArr = data.edited || [];
-  
+  const isAdmin = useAuthStore((state) => state.isAdminRole);
+
 
   const form = useForm({
     defaultValues: fields.reduce((acc, field) => {
@@ -384,7 +385,7 @@ const handleDelete = async (option: { label: string; value: string }) => {
                           onChangeCallback();
                         }}
                         options={[
-                          ...(field.name === "projectManagerInitials"
+                          ...(field.name === "projectManagerInitials" && isAdmin
                             ? [{ label: " Add Project Manager", value: "add_pm" }]
                             : []),
                           ...(field.options?.map((opt) =>
@@ -426,7 +427,7 @@ const handleDelete = async (option: { label: string; value: string }) => {
                               </span>
 
                               {/*  Delete icon locked to far right */}
-                              {isPMField && !isAddOption && (
+                              {isPMField && !isAddOption && isAdmin && (
                                 <span
                                   style={{
                                     position: "absolute",
@@ -450,7 +451,7 @@ const handleDelete = async (option: { label: string; value: string }) => {
                           );
                           ;
                         }}
-                        virtualScrollerOptions={{ itemSize: 56 }}
+                        virtualScrollerOptions={{ itemSize:50 }}
                         style={{
                           width: "100%",
                           fontSize: "0.875rem",
