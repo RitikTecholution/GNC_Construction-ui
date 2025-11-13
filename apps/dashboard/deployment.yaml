@@ -93,6 +93,6 @@ spec:
   ports:
   - protocol: TCP
     name: http
-    port: 80
+    port: 80 # PORT exposed to the outside world
     targetPort: 8081  # Routes to nginx.conf port
   type: ClusterIP

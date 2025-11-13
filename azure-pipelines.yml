@@ -1,21 +1,13 @@
-# Azure DevOps Pipeline for React Apps to GKE Deployment
-# Repository: https://gnc-projects.visualstudio.com/GNC%20Mod/_git/gnc-mod-frontend
-# This pipeline automatically detects which app folders changed and only builds/deploys those apps
-
-
-# Azure DevOps Pipeline for React Apps to GKE Deployment
-# Repository: https://gnc-projects.visualstudio.com/GNC%20Mod/_git/gnc-mod-frontend
-
 trigger:
   branches:
     include:
     - dev
-    
   paths:
     include:
     - apps/construction/*
     - apps/dashboard/*
     - apps/constructionSchedular/*
+    - libs/*
 
 pool:
   vmImage: 'ubuntu-latest'
@@ -27,19 +19,137 @@ variables:
   majorVersion: '1'
   minorVersion: '0'
   environment: 'dev'
-  # This creates tags like dev-v1.0.1, dev-v1.0.2, dev-v1.0.3, etc.
   semanticVersion: '$(environment)-v$(majorVersion).$(minorVersion).$(Build.BuildId)'
 
 stages:
-# Stage 1: Build and Push Docker Images to Artifact Registry
+# Stage 1: Detect Changes and Set Build Flags
+- stage: DetectChanges
+  displayName: 'Detect Changed Apps'
+  jobs:
+  - job: AnalyzeChanges
+    displayName: 'Analyze Git Changes'
+    steps:
+    - checkout: self
+      fetchDepth: 0
+      
+    - bash: |
+        echo "=== Analyzing Changed Files ==="
+        echo "Build Reason: $(Build.Reason)"
+        echo "Source Version: $(Build.SourceVersion)"
+        
+        # Get changed files based on build reason
+        if [ "$(Build.Reason)" = "PullRequest" ]; then
+          echo "Pull Request detected - comparing against target branch"
+          CHANGED_FILES=$(git diff --name-only origin/$(System.PullRequest.TargetBranch)...HEAD)
+        elif [ "$(Build.Reason)" = "Manual" ]; then
+          echo "Manual trigger - checking all files in last commit"
+          CHANGED_FILES=$(git diff-tree --no-commit-id --name-only -r HEAD)
+        else
+          echo "Push detected - checking changed files in this push"
+          if [ -n "$(Build.SourceVersion)" ] && [ -n "$(Build.SourceVersionMessage)" ]; then
+            BEFORE_SHA=$(git rev-parse HEAD^)
+            echo "Comparing $(echo $BEFORE_SHA | cut -c1-8)...$(Build.SourceVersion | cut -c1-8)"
+            CHANGED_FILES=$(git diff --name-only $BEFORE_SHA HEAD)
+          else
+            echo "Fallback: checking last commit"
+            CHANGED_FILES=$(git diff-tree --no-commit-id --name-only -r HEAD)
+          fi
+        fi
+        
+        echo ""
+        echo "Changed files:"
+        echo "$CHANGED_FILES"
+        echo ""
+        
+        # Initialize flags
+        BUILD_CONSTRUCTION=false
+        BUILD_DASHBOARD=false
+        BUILD_SCHEDULAR=false
+        LIBS_CHANGED=false
+        
+        # Check if libs folder changed
+        if echo "$CHANGED_FILES" | grep -q "libs/"; then
+          LIBS_CHANGED=true
+          echo "Changes detected in libs/ - ALL APPS WILL BE BUILT"
+          BUILD_CONSTRUCTION=true
+          BUILD_DASHBOARD=true
+          BUILD_SCHEDULAR=true
+        else
+          echo "No changes in libs/ - checking individual apps"
+          
+          # Check for Construction app changes
+          if echo "$CHANGED_FILES" | grep -q "apps/construction/"; then
+            BUILD_CONSTRUCTION=true
+            echo "Changes detected in apps/construction/ - WILL BUILD & DEPLOY"
+          else
+            echo "No changes in apps/construction/ - WILL SKIP"
+          fi
+          
+          # Check for Dashboard app changes
+          if echo "$CHANGED_FILES" | grep -q "apps/dashboard/"; then
+            BUILD_DASHBOARD=true
+            echo "Changes detected in apps/dashboard/ - WILL BUILD & DEPLOY"
+          else
+            echo "No changes in apps/dashboard/ - WILL SKIP"
+          fi
+          
+          # Check for Construction Schedular app changes
+          if echo "$CHANGED_FILES" | grep -q "apps/constructionSchedular/"; then
+            BUILD_SCHEDULAR=true
+            echo "Changes detected in apps/constructionSchedular/ - WILL BUILD & DEPLOY"
+          else
+            echo "No changes in apps/constructionSchedular/ - WILL SKIP"
+          fi
+        fi
+        
+        # Set pipeline variables for next stages
+        echo "##vso[task.setvariable variable=buildConstruction;isOutput=true]$BUILD_CONSTRUCTION"
+        echo "##vso[task.setvariable variable=buildDashboard;isOutput=true]$BUILD_DASHBOARD"
+        echo "##vso[task.setvariable variable=buildSchedular;isOutput=true]$BUILD_SCHEDULAR"
+        echo "##vso[task.setvariable variable=libsChanged;isOutput=true]$LIBS_CHANGED"
+        
+        echo ""
+        echo "=== Build Plan ==="
+        echo "Libs Changed: $LIBS_CHANGED"
+        echo "Construction App: $BUILD_CONSTRUCTION"
+        echo "Dashboard App: $BUILD_DASHBOARD"
+        echo "Construction Schedular: $BUILD_SCHEDULAR"
+        
+        # Fail if no changes detected in any app
+        if [ "$BUILD_CONSTRUCTION" = "false" ] && [ "$BUILD_DASHBOARD" = "false" ] && [ "$BUILD_SCHEDULAR" = "false" ]; then
+          echo ""
+          echo "WARNING: No changes detected in any app folders"
+          echo "Pipeline will continue but no apps will be built/deployed"
+        fi
+      name: detectChanges
+      displayName: 'Detect App Changes'
+
+# Stage 2: Build and Push Docker Images (Only for changed apps)
 - stage: BuildAndPush
   displayName: 'Build and Push Docker Images'
+  dependsOn: DetectChanges
+  condition: succeeded()
+  variables:
+    buildConstruction: $[ stageDependencies.DetectChanges.AnalyzeChanges.outputs['detectChanges.buildConstruction'] ]
+    buildDashboard: $[ stageDependencies.DetectChanges.AnalyzeChanges.outputs['detectChanges.buildDashboard'] ]
+    buildSchedular: $[ stageDependencies.DetectChanges.AnalyzeChanges.outputs['detectChanges.buildSchedular'] ]
+    libsChanged: $[ stageDependencies.DetectChanges.AnalyzeChanges.outputs['detectChanges.libsChanged'] ]
   jobs:
-  - job: BuildConstructionApp
-    displayName: 'Build Construction App'
+  - job: BuildApps
+    displayName: 'Build Changed Apps'
     variables:
     - group: terraform-host
     steps:
+    - checkout: self
+      
+    - bash: |
+        echo "=== Build Configuration ==="
+        echo "Libs Changed: $(libsChanged)"
+        echo "Build Construction: $(buildConstruction)"
+        echo "Build Dashboard: $(buildDashboard)"
+        echo "Build Schedular: $(buildSchedular)"
+      displayName: 'Show Build Plan'
+      
     - task: DownloadSecureFile@1
       name: 'gcpServiceAccount'
       displayName: 'Download GCP Service Account Key'
@@ -47,7 +157,7 @@ stages:
         secureFile: 'host-key.json'
     
     - script: |
-        # Check if gcloud is installed, install if not
+        # Install gcloud if not present
         if ! command -v gcloud &> /dev/null; then
           echo "Installing Google Cloud CLI..."
           curl -sSL https://sdk.cloud.google.com | bash
@@ -61,8 +171,14 @@ stages:
         gcloud auth activate-service-account --key-file=$(gcpServiceAccount.secureFilePath)
         gcloud config set project $(gcpProjectId)
         gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+      displayName: 'Setup GCP Authentication'
+    
+    # Build Construction App if changed
+    - script: |
+        echo "========================================="
+        echo "Building Construction App"
+        echo "========================================="
         
-        # Build the Docker image with build arguments for dev environment
         docker build --no-cache -f apps/construction/Dockerfile \
           --build-arg ENV="dev" \
           --build-arg VITE_CS_MODE_BASE_NAME="mode/GNC_PCE%20Mode" \
@@ -74,39 +190,20 @@ stages:
           -t $(dockerRegistryPath)/construction-app:latest \
           .
         
-        # Push both tags
+        echo "Pushing Construction App Docker image..."
         docker push $(dockerRegistryPath)/construction-app:$(semanticVersion)
         docker push $(dockerRegistryPath)/construction-app:latest
-      displayName: 'Authenticate, Build and Push Construction App'
+        
+        echo "Construction App build complete!"
+      condition: eq(variables['buildConstruction'], 'true')
+      displayName: 'Build & Push Construction App'
 
-  - job: BuildDashboardApp
-    displayName: 'Build Dashboard App'
-    variables:
-    - group: terraform-host
-    steps:
-    - task: DownloadSecureFile@1
-      name: 'gcpServiceAccount'
-      displayName: 'Download GCP Service Account Key'
-      inputs:
-        secureFile: 'host-key.json'
-
+    # Build Dashboard App if changed
     - script: |
-        # Check if gcloud is installed, install if not
-        if ! command -v gcloud &> /dev/null; then
-          echo "Installing Google Cloud CLI..."
-          curl -sSL https://sdk.cloud.google.com | bash
-          export PATH=$HOME/google-cloud-sdk/bin:$PATH
-        fi
+        echo "========================================="
+        echo "Building Dashboard App"
+        echo "========================================="
         
-        export GOOGLE_APPLICATION_CREDENTIALS=$(gcpServiceAccount.secureFilePath)
-        export GOOGLE_CLOUD_PROJECT=$(gcpProjectId)
-        
-        echo "Authenticating with GCP..."
-        gcloud auth activate-service-account --key-file=$(gcpServiceAccount.secureFilePath)
-        gcloud config set project $(gcpProjectId)
-        gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
-        
-        # Build the Docker image with build arguments for dev environment
         docker build --no-cache -f apps/dashboard/Dockerfile \
           --build-arg ENV="dev" \
           --build-arg VITE_ESTIMATION_SERVICE_BASE_URL="https://dev.gcp.gnc-hq.com/api/pce" \
@@ -118,39 +215,20 @@ stages:
           -t $(dockerRegistryPath)/dashboard-app:latest \
           .
         
-        # Push both tags
+        echo "Pushing Dashboard App Docker image..."
         docker push $(dockerRegistryPath)/dashboard-app:$(semanticVersion)
         docker push $(dockerRegistryPath)/dashboard-app:latest
-      displayName: 'Authenticate, Build and Push Dashboard App'
+        
+        echo "Dashboard App build complete!"
+      condition: eq(variables['buildDashboard'], 'true')
+      displayName: 'Build & Push Dashboard App'
 
-  - job: BuildConstructionSchedularApp
-    displayName: 'Build Construction Schedular App'
-    variables:
-    - group: terraform-host
-    steps:
-    - task: DownloadSecureFile@1
-      name: 'gcpServiceAccount'
-      displayName: 'Download GCP Service Account Key'
-      inputs:
-        secureFile: 'host-key.json'
-
+    # Build Construction Schedular App if changed
     - script: |
-        # Check if gcloud is installed, install if not
-        if ! command -v gcloud &> /dev/null; then
-          echo "Installing Google Cloud CLI..."
-          curl -sSL https://sdk.cloud.google.com | bash
-          export PATH=$HOME/google-cloud-sdk/bin:$PATH
-        fi
+        echo "========================================="
+        echo "Building Construction Schedular App"
+        echo "========================================="
         
-        export GOOGLE_APPLICATION_CREDENTIALS=$(gcpServiceAccount.secureFilePath)
-        export GOOGLE_CLOUD_PROJECT=$(gcpProjectId)
-        
-        echo "Authenticating with GCP..."
-        gcloud auth activate-service-account --key-file=$(gcpServiceAccount.secureFilePath)
-        gcloud config set project $(gcpProjectId)
-        gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
-        
-        # Build the Docker image with build arguments for dev environment
         docker build --no-cache -f apps/constructionSchedular/Dockerfile \
           --build-arg ENV="dev" \
           --build-arg VITE_CS_MODE_BASE_NAME="mode/Construction%20Schedular" \
@@ -158,20 +236,29 @@ stages:
           -t $(dockerRegistryPath)/constructionschedular-app:latest \
           .
         
-        # Push both tags
+        echo "Pushing Construction Schedular App Docker image..."
         docker push $(dockerRegistryPath)/constructionschedular-app:$(semanticVersion)
         docker push $(dockerRegistryPath)/constructionschedular-app:latest
-      displayName: 'Authenticate, Build and Push Construction Schedular App'
+        
+        echo "Construction Schedular App build complete!"
+      condition: eq(variables['buildSchedular'], 'true')
+      displayName: 'Build & Push Construction Schedular App'
 
-
-# Stage 2: Deploy to GKE
+# Stage 3: Deploy to GKE (Only changed apps)
 - stage: DeployToGKE
   displayName: 'Deploy to GKE Dev Environment'
-  dependsOn: BuildAndPush
+  dependsOn: 
+  - DetectChanges
+  - BuildAndPush
   condition: succeeded()
+  variables:
+    buildConstruction: $[ stageDependencies.DetectChanges.AnalyzeChanges.outputs['detectChanges.buildConstruction'] ]
+    buildDashboard: $[ stageDependencies.DetectChanges.AnalyzeChanges.outputs['detectChanges.buildDashboard'] ]
+    buildSchedular: $[ stageDependencies.DetectChanges.AnalyzeChanges.outputs['detectChanges.buildSchedular'] ]
+    libsChanged: $[ stageDependencies.DetectChanges.AnalyzeChanges.outputs['detectChanges.libsChanged'] ]
   jobs:
   - deployment: DeployApps
-    displayName: 'Deploy Applications to GKE'
+    displayName: 'Deploy Apps to GKE'
     environment: 'gke-dev'
     variables:
     - group: terraform-dev
@@ -180,15 +267,23 @@ stages:
         deploy:
           steps:
           - checkout: self
+          
+          - bash: |
+              echo "=== Deployment Plan ==="
+              echo "Libs Changed: $(libsChanged)"
+              echo "Deploy Construction: $(buildConstruction)"
+              echo "Deploy Dashboard: $(buildDashboard)"
+              echo "Deploy Schedular: $(buildSchedular)"
+            displayName: 'Show Deployment Plan'
 
           - task: DownloadSecureFile@1
             name: 'gcpServiceAccount'
             displayName: 'Download GCP Dev Service Account Key'
             inputs:
               secureFile: 'dev-key.json'
-
+              
           - script: |
-              # Check if gcloud is installed, install if not
+              # Install gcloud if not present
               if ! command -v gcloud &> /dev/null; then
                 echo "Installing Google Cloud CLI..."
                 curl -sSL https://sdk.cloud.google.com | bash
@@ -213,69 +308,95 @@ stages:
               
               echo "Connecting to GKE cluster..."
               gcloud container clusters get-credentials $(gkeCluster) --region $(gkeRegion) --project $(gcpProjectId)
-            displayName: 'Authenticate with GCP and Configure kubectl'
-
+            displayName: 'Setup GCP and kubectl'
+            
+          # Deploy Construction App if it was built
           - script: |
-              # Replace placeholders in deployment files with actual values
+              echo "========================================="
+              echo "Deploying Construction App"
+              echo "========================================="
               
-              # Construction App Deployment
-              if [ -f "apps/construction/deployment.yaml" ]; then
-                sed -i "s|{{IMAGE_TAG}}|$(dockerRegistryPath)/construction-app:$(semanticVersion)|g" apps/construction/deployment.yaml
-                sed -i "s|{{BUILD_ID}}|$(Build.BuildId)|g" apps/construction/deployment.yaml
-                echo "Updated construction deployment file"
-                cat apps/construction/deployment.yaml
-              else
-                echo "ERROR: apps/construction/deployment.yaml not found!"
-                exit 1
-              fi
-
-              # Dashboard App Deployment  
-              if [ -f "apps/dashboard/deployment.yaml" ]; then
-                sed -i "s|{{IMAGE_TAG}}|$(dockerRegistryPath)/dashboard-app:$(semanticVersion)|g" apps/dashboard/deployment.yaml
-                sed -i "s|{{BUILD_ID}}|$(Build.BuildId)|g" apps/dashboard/deployment.yaml
-                echo "Updated dashboard deployment file"
-                cat apps/dashboard/deployment.yaml
-              else
-                echo "ERROR: apps/dashboard/deployment.yaml not found!"
-                exit 1
-              fi
-
-              # Construction Schedular App Deployment  
-              if [ -f "apps/constructionSchedular/deployment.yaml" ]; then
-                sed -i "s|{{IMAGE_TAG}}|$(dockerRegistryPath)/constructionschedular-app:$(semanticVersion)|g" apps/constructionSchedular/deployment.yaml
-                sed -i "s|{{BUILD_ID}}|$(Build.BuildId)|g" apps/constructionSchedular/deployment.yaml
-                echo "Updated construction schedular deployment file"
-                cat apps/constructionSchedular/deployment.yaml
-              else
-                echo "ERROR: apps/constructionSchedular/deployment.yaml not found!"
-                exit 1
-              fi
-            displayName: 'Update Deployment Files with Build Values'
-
-          - script: |
-              # Deploy Construction App
+              # Update deployment file with new image tag
+              sed -i "s|{{IMAGE_TAG}}|$(dockerRegistryPath)/construction-app:$(semanticVersion)|g" apps/construction/deployment.yaml
+              sed -i "s|{{BUILD_ID}}|$(Build.BuildId)|g" apps/construction/deployment.yaml
+              
+              echo "Applying deployment..."
               kubectl apply -f apps/construction/deployment.yaml
+              
+              echo "Waiting for rollout to complete..."
               kubectl rollout status deployment/construction-app --timeout=300s
-            displayName: 'Deploy Construction App to GKE'
+              
+              echo "Construction App deployed successfully!"
+            condition: eq(variables['buildConstruction'], 'true')
+            displayName: 'Deploy Construction App'
 
+          # Deploy Dashboard App if it was built
           - script: |
-              # Deploy Dashboard App
+              echo "========================================="
+              echo "Deploying Dashboard App"
+              echo "========================================="
+              
+              # Update deployment file with new image tag
+              sed -i "s|{{IMAGE_TAG}}|$(dockerRegistryPath)/dashboard-app:$(semanticVersion)|g" apps/dashboard/deployment.yaml
+              sed -i "s|{{BUILD_ID}}|$(Build.BuildId)|g" apps/dashboard/deployment.yaml
+              
+              echo "Applying deployment..."
               kubectl apply -f apps/dashboard/deployment.yaml
+              
+              echo "Waiting for rollout to complete..."
               kubectl rollout status deployment/dashboard-app --timeout=300s
-            displayName: 'Deploy Dashboard App to GKE'
+              
+              echo "Dashboard App deployed successfully!"
+            condition: eq(variables['buildDashboard'], 'true')
+            displayName: 'Deploy Dashboard App'
 
+          # Deploy Construction Schedular App if it was built
           - script: |
-              # Deploy Construction Schedular App
+              echo "========================================="
+              echo "Deploying Construction Schedular App"
+              echo "========================================="
+              
+              # Update deployment file with new image tag
+              sed -i "s|{{IMAGE_TAG}}|$(dockerRegistryPath)/constructionschedular-app:$(semanticVersion)|g" apps/constructionSchedular/deployment.yaml
+              sed -i "s|{{BUILD_ID}}|$(Build.BuildId)|g" apps/constructionSchedular/deployment.yaml
+              
+              echo "Applying deployment..."
               kubectl apply -f apps/constructionSchedular/deployment.yaml
+              
+              echo "Waiting for rollout to complete..."
               kubectl rollout status deployment/constructionschedular-fe --timeout=300s
-            displayName: 'Deploy Construction Schedular App to GKE'
-
+              
+              echo "Construction Schedular App deployed successfully!"
+            condition: eq(variables['buildSchedular'], 'true')
+            displayName: 'Deploy Construction Schedular App'
+            
           - script: |
-              echo "Getting service information..."
+              echo "========================================="
+              echo "DEPLOYMENT SUMMARY"
+              echo "========================================="
+              
+              if [ "$(buildConstruction)" = "true" ]; then
+                echo ""
+                echo "Construction App Status:"
+                kubectl get pods -l app=construction-app
+              fi
+              
+              if [ "$(buildDashboard)" = "true" ]; then
+                echo ""
+                echo "Dashboard App Status:"
+                kubectl get pods -l app=dashboard-app
+              fi
+              
+              if [ "$(buildSchedular)" = "true" ]; then
+                echo ""
+                echo "Construction Schedular Status:"
+                kubectl get pods -l app=constructionschedular-fe
+              fi
+              
+              echo ""
+              echo "Services:"
               kubectl get services
-              echo "Getting pod status..."
-              # kubectl get pods -l app=construction-app
-              # kubectl get pods -l app=dashboard-app
-              kubectl get pods -l app=constructionschedular-fe
+              
+              echo ""
               echo "Deployment completed successfully!"
-            displayName: 'Get Service Information'
+            displayName: 'Deployment Summary'

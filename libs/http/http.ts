@@ -20,6 +20,7 @@ export type MetaData = {
 };
 
 export type PaginationList<T> = { items: T[]; meta: MetaData };
+// class based component for API interactions
 
 export class ApiWrapper<T> {
   private axiosInstance: AxiosInstance;
