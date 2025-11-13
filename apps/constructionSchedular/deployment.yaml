@@ -55,6 +55,6 @@ spec:
     app: constructionschedular-fe
   ports:
   - protocol: TCP
-    port: 80
+    port: 80 # PORT exposed to the outside world
     targetPort: 8080
   type: ClusterIP
