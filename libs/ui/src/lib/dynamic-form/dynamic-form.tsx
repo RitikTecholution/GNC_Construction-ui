@@ -397,39 +397,8 @@ const handleDelete = async (option: { label: string; value: string }) => {
 
                           onChangeCallback();
                         }}
-                        // options={[
-                        //   ...(field.options?.map((opt) => {
-                        //     if (typeof opt === "string") return { label: opt, value: opt };
-
-                        //     const isPMField = field.name === "projectManagerInitials";
-                        //     let disabled = false;
-
-                        //     if (isPMField) {
-                        //       const currentPM = data?.projectManagerInitials; // from getAPI
-
-                        //       // Check if this option exists in dropdown options API
-                        //       const existsInOptions = dropdownsData.projectManagers?.some(
-                        //         (pm: any) => pm.initials === opt.code
-                        //       );
-
-                        //       // 🔒 If currentPM is NOT in dropdown API → disable that PM
-                        //       if (!existsInOptions && opt.code === currentPM) {
-                        //         disabled = true;
-                        //       }
-                        //     }
-
-                        //     return {
-                        //       label: opt.name,
-                        //       value: opt.code,
-                        //       countryName: (opt as any).countryName,
-                        //       disabled, // PrimeReact respects this if you use optionDisabled="disabled"
-                        //     };
-                        //   }) || []),
-
-
-                        // ]}
                         options={[
-                          // ✅ Keep Add Project Manager option for admins
+                          //  Keep Add Project Manager option for admins
                           ...(field.name === "projectManagerInitials" && isAdmin
                             ? [{ label: " Add Project Manager", value: "add_pm" }]
                             : []),
