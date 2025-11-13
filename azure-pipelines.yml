@@ -16,6 +16,7 @@ trigger:
     - apps/construction/*
     - apps/dashboard/*
     - apps/constructionSchedular/*
+    - libs/*
 
 pool:
   vmImage: 'ubuntu-latest'
