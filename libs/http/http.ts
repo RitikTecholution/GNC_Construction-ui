@@ -33,7 +33,7 @@ export class ApiWrapper<T> {
       headers: config.headers,
     });
 
-    // Add a request interceptor to attach the auth token
+    // Add a request interceptor to attach the auth token:
     this.axiosInstance.interceptors.request.use(
       async (requestConfig) => {
         // Wait for the token to be available in Zustand or sessionStorage
