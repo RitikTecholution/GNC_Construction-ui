@@ -199,9 +199,22 @@ const handleDelete = async (option: { label: string; value: string }) => {
     );
 
       // Also update form field if the deleted PM is selected
+    // If deleted PM is currently selected → pick next available one
     if (form.state.values.projectManagerInitials === option.value) {
-      form.setFieldValue("projectManagerInitials", "");
-      form.setFieldValue("projectManagerFullName", "");
+      const deletedIndex = dropdownsData.projectManagers.findIndex(
+        (pm: any) => pm.initials === option.value
+      );
+
+      // Get next PM or previous if last one
+      const nextPM = dropdownsData.projectManagers[0];
+
+      if (nextPM) {
+        form.setFieldValue("projectManagerInitials", nextPM.initials);
+        form.setFieldValue("projectManagerFullName", nextPM.fullName);
+      } else {
+        form.setFieldValue("projectManagerInitials", "");
+        form.setFieldValue("projectManagerFullName", "");
+      }
     }
 
     setDirtyFields((prev) => {
@@ -384,20 +397,72 @@ const handleDelete = async (option: { label: string; value: string }) => {
 
                           onChangeCallback();
                         }}
+                        // options={[
+                        //   ...(field.options?.map((opt) => {
+                        //     if (typeof opt === "string") return { label: opt, value: opt };
+
+                        //     const isPMField = field.name === "projectManagerInitials";
+                        //     let disabled = false;
+
+                        //     if (isPMField) {
+                        //       const currentPM = data?.projectManagerInitials; // from getAPI
+
+                        //       // Check if this option exists in dropdown options API
+                        //       const existsInOptions = dropdownsData.projectManagers?.some(
+                        //         (pm: any) => pm.initials === opt.code
+                        //       );
+
+                        //       // 🔒 If currentPM is NOT in dropdown API → disable that PM
+                        //       if (!existsInOptions && opt.code === currentPM) {
+                        //         disabled = true;
+                        //       }
+                        //     }
+
+                        //     return {
+                        //       label: opt.name,
+                        //       value: opt.code,
+                        //       countryName: (opt as any).countryName,
+                        //       disabled, // PrimeReact respects this if you use optionDisabled="disabled"
+                        //     };
+                        //   }) || []),
+
+
+                        // ]}
                         options={[
+                          // ✅ Keep Add Project Manager option for admins
                           ...(field.name === "projectManagerInitials" && isAdmin
                             ? [{ label: " Add Project Manager", value: "add_pm" }]
                             : []),
-                          ...(field.options?.map((opt) =>
-                            typeof opt === "string"
-                              ? { label: opt, value: opt }
-                              : {
-                                label: opt.name,
-                                value: opt.code,
-                                countryName: (opt as any).countryName,
+
+                          ...(field.options?.map((opt) => {
+                            if (typeof opt === "string") return { label: opt, value: opt };
+
+                            const isPMField = field.name === "projectManagerInitials";
+                            let disabled = false;
+
+                            if (isPMField) {
+                              const currentPM = data?.projectManagerInitials; // from GET API
+
+                              // Check if this option exists in dropdown API list
+                              const existsInOptions = dropdownsData.projectManagers?.some(
+                                (pm: any) => pm.initials === opt.code
+                              );
+
+                              // 🔒 If currentPM not found in dropdown list → disable it
+                              if (!existsInOptions && opt.code === currentPM) {
+                                disabled = true;
                               }
-                          ) || []),
+                            }
+
+                            return {
+                              label: opt.name,
+                              value: opt.code,
+                              countryName: (opt as any).countryName,
+                              disabled, // respected by PrimeReact
+                            };
+                          }) || []),
                         ]}
+                        optionDisabled="disabled"
                         itemTemplate={(option) => {
                           const isAddOption = option.value === "add_pm";
                           const isPMField = field.name === "projectManagerInitials";
@@ -451,7 +516,7 @@ const handleDelete = async (option: { label: string; value: string }) => {
                           );
                           ;
                         }}
-                        virtualScrollerOptions={{ itemSize:50 }}
+                        virtualScrollerOptions={{ itemSize:56 }}
                         style={{
                           width: "100%",
                           fontSize: "0.875rem",
