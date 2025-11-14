@@ -286,9 +286,13 @@ const handleDelete = async (option: { label: string; value: string }) => {
         console.error("Failed to refresh accessToken via /me", err);
       }
     }
-
-    console.error(error);
-    toast.error("Error deactivating project manager. Please try again.");
+    else if(error?.response?.data?.error?.code === 403) {
+      toast.error(`Error: ${error.response.data?.error.message}`);
+    }
+    else{
+      toast.error("Error deactivating project manager. Please try again.");
+    }
+    console.error("Error deactivating project manager:", error);
   }
 };
 
