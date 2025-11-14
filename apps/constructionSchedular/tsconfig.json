@@ -1,19 +1,24 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "jsx": "react-jsx",
-    "allowJs": true,
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true,
-    "strict": false,
-    "noImplicitReturns": false,
-    "noFallthroughCasesInSwitch": false
+    "baseUrl": "../../",
+    "paths": {
+      "@libs/ui": ["libs/ui/src/index.ts"],
+      "@libs/auth": ["libs/auth/src/index.ts"],
+      "@libs/store": ["libs/store/src/index.ts"],
+      "@libs/services": ["libs/services/index.ts"],
+      "@libs/utils": ["libs/utils"]
+    },
+    "types": ["node", "jest", "@testing-library/jest-dom"]
   },
-  "files": [],
-  "include": [],
+  "include": [
+    "app/**/*",
+  ],
   "references": [
-    {
-      "path": "./tsconfig.app.json"
-    }
+    { "path": "../../libs/ui" },
+    { "path": "../../libs/auth" },
+    { "path": "../../libs/store" },
+    { "path": "../../libs/services" },
+    { "path": "../../libs/utils" }
   ]
 }

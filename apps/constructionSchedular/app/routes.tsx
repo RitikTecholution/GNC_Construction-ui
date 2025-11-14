@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import App from './app';
 import ConstructionSchedularHome from './components/construction-schedular-home/construction-schedular-home';
-
+import ConstructionSchedulerEdit from './components/construction-schedular-home/csEdit/csIndex'
 // --- 1️⃣ Extract dynamic base path (like host app does)
 const getBasePath = () => {
   const pathname = window.location.pathname;
@@ -32,6 +32,7 @@ const routes = [
     children: [
       { index: true, element: <ConstructionSchedularHome /> },
       { path: 'schedular', element: <ConstructionSchedularHome /> },
+      { path: 'construction-schedular', element: <ConstructionSchedulerEdit /> },
     ],
   },
 ];
