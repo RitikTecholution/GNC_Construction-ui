@@ -45,7 +45,7 @@ export function SiteDetails() {
   const colSpanClass = (n: number) => `col-span-${n}`;
 
   return (
-    <div className="p-6 bg-orange-50 rounded-lg shadow-md">
+    <div className="p-4 bg-orange-100">
       <form
         onSubmit={(e) => {
           e.preventDefault();
