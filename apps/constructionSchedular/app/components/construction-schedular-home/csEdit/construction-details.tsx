@@ -153,28 +153,30 @@ export default function SiteConstructionDetails() {
             <Dropdown
               value="D Format"
               options={[{ label: "‘D’ Format", value: "D Format" }]}
-              className="w-full text-xs h-8"
+              className="w-full text-xs h-8 items-center"
             />
             <Dropdown
               value="New"
               options={[{ label: "New", value: "New" }]}
-              className="w-full text-xs h-8"
+              className="w-full text-xs h-8 items-center"
             />
             <Dropdown
               value="Alive"
               options={[{ label: "Alive", value: "Alive" }]}
-              className="w-full text-xs h-8"
+              className="w-full text-xs h-8 items-center"
             />
 
             <div className="flex justify-between gap-2 mt-4">
-              {["<", ">", "+", "🔍"].map((val) => (
-                <CommonButton
-                  key={val}
-                  value={val}
-                  className="w-8 h-8 bg-white rounded flex items-center justify-center text-lg"
-                  onClick={() => console.log(`${val} clicked`)}
-                />
-              ))}
+              {["pi pi-chevron-left", "pi pi-chevron-right", "pi pi-plus"].map(
+                (icon) => (
+                  <CommonButton
+                    key={icon}
+                    icon={icon}
+                    className="w-8 h-8 bg-white rounded flex items-center justify-center text-lg"
+                    onClick={() => console.log(`${icon} clicked`)}
+                  />
+                )
+              )}
             </div>
           </div>
         </div>
@@ -223,7 +225,7 @@ export default function SiteConstructionDetails() {
                     children={(fld) => (
                       <Dropdown
                         id={fieldName}
-                        className="w-full h-8 text-xs"
+                        className="w-full h-8 text-xs items-center"
                         value={fld.state.value ?? ""}
                         options={field.options || []}
                         onChange={(e) => fld.handleChange(e.value)}
