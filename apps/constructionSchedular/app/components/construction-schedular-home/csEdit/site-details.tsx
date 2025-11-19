@@ -47,7 +47,7 @@ export function SiteDetails({ data }: SiteDetailsProps) {
     if (data) {
       // console.log("Populating form with API data:", data);
       const response = data.data.details;
-      console.log(response);
+      // console.log(response);
       
       // Map API response fields to form fields
       // Adjust these mappings based on your actual API response structure
