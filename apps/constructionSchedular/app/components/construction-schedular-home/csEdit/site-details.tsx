@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useEffect } from "react";
 import { useForm } from "@tanstack/react-form";
 import { InputText } from "primereact/inputtext";
 
@@ -33,14 +34,78 @@ export const siteInfoFields = [
   { name: "partial", label: "Partial", type: "text", colSpan: 2 },
 ];
 
-export function SiteDetails() {
+interface SiteDetailsProps {
+  data?: any; // API response data
+}
+
+export function SiteDetails({ data }: SiteDetailsProps) {
+  // Create default values from siteInfoFields, but populate with API data if available
+  const getDefaultValues = () => {
+    const defaults = Object.fromEntries(siteInfoFields.map((f) => [f.name, ""]));
+    
+    // If we have API data, populate the form fields
+    if (data) {
+      // Map API response fields to form fields
+      // Adjust these mappings based on your actual API response structure
+      return {
+        ...defaults,
+        siteName: data.siteName || data.site_name || "",
+        landlord: data.landlord || "",
+        market: data.market || "",
+        address: data.address || "",
+        manager: data.manager || "",
+        division: data.division || "",
+        latitude: data.latitude || "",
+        address2: data.address2 || data.address_2 || "",
+        telephone: data.telephone || data.phone || "",
+        region: data.region || "",
+        longitude: data.longitude || "",
+        city: data.city || "",
+        opened: data.opened || data.openedDate || "",
+        type: data.type || "",
+        fixtureFormat: data.fixtureFormat || data.fixture_format || "",
+        county: data.county || "",
+        expiration: data.expiration || data.expirationDate || "",
+        number: data.number || data.siteNumber || "",
+        sales: data.sales || data.salesSF || "",
+        state: data.state || "",
+        zipCode: data.zipCode || data.zip_code || "",
+        closed: data.closed || data.closedDate || "",
+        former: data.former || "",
+        footage: data.footage || "",
+        country: data.country || "",
+        location: data.location || "",
+        full: data.full || "",
+        partial: data.partial || "",
+      };
+    }
+    
+    return defaults;
+  };
+
   const form = useForm({
-    defaultValues: Object.fromEntries(siteInfoFields.map((f) => [f.name, ""])),
+    defaultValues: getDefaultValues(),
     onSubmit: async (values) => {
       console.log("Submitted:", values);
       alert("Form submitted!");
     },
   });
+
+  // Update form values when data changes
+  useEffect(() => {
+    if (data) {
+      console.log("Updating site details form with new data:", data);
+      const newValues = getDefaultValues();
+      
+      // Update each field individually using proper typing
+      siteInfoFields.forEach((field) => {
+        const value = (newValues as any)[field.name];
+        if (value !== undefined) {
+          form.setFieldValue(field.name as any, value);
+        }
+      });
+    }
+  }, [data]);
 
   const colSpanClass = (n: number) => `col-span-${n}`;
 

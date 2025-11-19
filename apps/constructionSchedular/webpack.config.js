@@ -15,7 +15,7 @@ module.exports = {
 
   output: {
     path: path.resolve(__dirname, "dist"),
-    filename: "bundle.js",
+    filename: "bundle.[contenthash].js",
     publicPath: "auto",
   },
 
@@ -34,6 +34,7 @@ module.exports = {
 
     new HtmlWebpackPlugin({
       template: "./app/index.html",
+      hash: true,
     }),
     // Add DefinePlugin to inject environment variables
     new webpack.DefinePlugin({
