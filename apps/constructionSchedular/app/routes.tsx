@@ -32,7 +32,7 @@ const routes = [
     children: [
       { index: true, element: <ConstructionSchedularHome /> },
       { path: 'schedular', element: <ConstructionSchedularHome /> },
-      { path: 'construction-schedular', element: <ConstructionSchedulerEdit /> },
+      { path: 'construction-schedule', element: <ConstructionSchedulerEdit /> },
     ],
   },
 ];
