@@ -8,17 +8,21 @@ export const useConstructionSchedulerData = () => {
       console.log("Fetching construction scheduler data...");
       const response = await apiConnector(
         "GET",
-        `${BASE_URL}/sites/7739`, // Replace with your actual API endpoint
+        `${BASE_URL}/sites/66`,
         undefined,
-        { "Content-Type": "application/json" }
+        { 
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        }
       );
       console.log("Construction scheduler data fetched:", response.data);
       return response.data;
     },
-    // Optional: Configure query options
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes (formerly cacheTime)
-    refetchOnWindowFocus: false,
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
+    refetchOnReconnect: true,
     retry: 3,
   });
 };
