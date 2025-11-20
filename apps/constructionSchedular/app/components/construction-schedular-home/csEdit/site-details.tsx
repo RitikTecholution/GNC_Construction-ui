@@ -112,6 +112,16 @@ export function SiteDetails({ data }: SiteDetailsProps) {
   }, [data]);
 
   const colSpanClass = (n: number) => `col-span-${n}`;
+  const getInputWidthClass = (feildName: string) => {
+    switch (feildName) {
+      case "state":
+        return "w-32";
+      case "market":
+        return "w-20";
+      default:
+        return "w-28";
+    }
+  }
 
   return (
     <div className="p-4 bg-orange-100">
@@ -131,8 +141,8 @@ export function SiteDetails({ data }: SiteDetailsProps) {
                 className={`${colSpanClass(field.colSpan)} flex items-center`}
               >
                 <label
-                  className={`text-sm font-medium text-gray-700 whitespace-nowrap text-right mr-2 ${
-                    field.name === "state" ? "w-40" : "w-28"
+                  className={`text-sm font-medium text-gray-700 whitespace-nowrap text-center ${
+                    getInputWidthClass(field.name) 
                   }`}
                 >
                   {field.label}:
