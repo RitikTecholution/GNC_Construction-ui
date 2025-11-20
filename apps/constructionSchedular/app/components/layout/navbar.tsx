@@ -7,7 +7,7 @@ import {
 
 export function Navbar() {
   const [fieldContactModal, setFieldContactModal] = useState(false);
-  const [leaserInfoModal, setLeaserInfoModal] = useState(false);
+  const [leaseInfoModal, setLeaseInfoModal] = useState(false);
 
   const handleSave = (data: any) => {
     setFieldContactModal(false);
@@ -66,7 +66,7 @@ export function Navbar() {
 
           <button
             className="p-2 border border-[#CBD5E1] rounded hover:cursor-pointer hover:bg-gray-100"
-            onClick={() => setLeaserInfoModal(true)}
+            onClick={() => setLeaseInfoModal(true)}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -106,8 +106,8 @@ export function Navbar() {
       />
 
       <LeaseInformationModal
-        visible={leaserInfoModal}
-        onHide={() => setLeaserInfoModal(false)}
+        visible={leaseInfoModal}
+        onHide={() => setLeaseInfoModal(false)}
       />
     </>
   );
