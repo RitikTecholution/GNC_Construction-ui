@@ -217,17 +217,21 @@ export function LeaseInformationModal({
         {/* PENALTY + COMMENTS */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-white border border-[#E2E8F0] rounded-lg p-4">
-            <p className="font-semibold text-base text-[#0F172A mb-2">
+            <p className="font-semibold text-base text-[#0F172A] mb-2">
               Penalty
             </p>
-            <InputTextarea autoResize rows={5} variant="filled" className="w-full" />
+            <p className="bg-[#F8FAFC] p-2 min-h-32 rounded-lg break-words whitespace-normal">
+              lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam
+            </p>
           </div>
 
           <div className="bg-white border border-[#E2E8F0] rounded-lg p-4">
             <p className="font-semibold text-base text-[#0F172A] mb-2">
               Comments
             </p>
-            <InputTextarea autoResize rows={5} variant="filled" className="w-full" />
+            <p className="bg-[#F8FAFC] min-h-32 p-2 rounded-lg break-words whitespace-normal">
+              lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam
+            </p>
           </div>
         </div>
       </div>
