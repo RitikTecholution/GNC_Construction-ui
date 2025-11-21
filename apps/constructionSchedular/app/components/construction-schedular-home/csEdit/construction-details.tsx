@@ -132,7 +132,7 @@ export default function SiteConstructionDetails() {
   });
 
   return (
-    <div className="w-full overflow-x-auto p-4 bg-[#dce9f9] flex rounded-lg border-1 border-blue-300">
+    <div className="w-full overflow-x-auto p-3 bg-[#dce9f9] flex rounded-lg border-1 border-blue-300">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -141,8 +141,8 @@ export default function SiteConstructionDetails() {
         className="flex gap-4 min-w-[1400px] col-span-5 col-span-1 col-span-2 col-span-3 col-span-4 col-span-6 col-span-7 col-span-8 col-span-9 col-span-10 col-span-11 col-span-12"
       >
         {/* === Section 1 / Sidebar === */}
-        <div className="w-48 bg-[#bcd2f0] rounded-md p-4 flex flex-col justify-between">
-          <div className="flex flex-col items-center gap-3 w-full">
+        <div className="w-44 bg-[#bcd2f0] rounded-md p-4 flex flex-col justify-between">
+          <div className="flex flex-col items-center gap-2 w-full">
             {/* <div className="bg-white w-full h-20 flex items-center justify-center text-3xl font-semibold rounded-md">
               1/5
             </div> */}
