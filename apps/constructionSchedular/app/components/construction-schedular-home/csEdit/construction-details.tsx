@@ -1,20 +1,21 @@
-import React from "react";
+import React, { useState } from "react";
 import { useForm } from "@tanstack/react-form";
 import { InputText } from "primereact/inputtext";
 import { Dropdown } from "primereact/dropdown";
 import { Checkbox } from "primereact/checkbox";
 import { CommonButton } from "@libs/ui";
+import { Calendar } from "primereact/calendar";
 
 export const constructionInfoFields = [
   { label: "Approved", type: "text", name: "approved" },
-  { label: "Contact Sheeet", type: "text", name: "contactSheet" },
+  { label: "Contact Sheeet", type: "date", name: "contactSheet" },
   {
     label: "Fixture Relocation",
     type: "checkbox",
     name: "fixtureRelocation",
     colspan: 3,
   },
-  { label: "Lease Status", type: "text", name: "leaseStatus" },
+  { label: "Lease Status", type: "dropdown", name: "leaseStatus" },
   {
     label: "Distributon",
     type: "dropdown",
@@ -25,7 +26,7 @@ export const constructionInfoFields = [
     ],
   },
   { label: "Inventory", type: "checkbox", name: "inventory", colspan: 3 },
-  { label: "Lease Signed", type: "text", name: "leaseSigned" },
+  { label: "Lease Signed", type: "date", name: "leaseSigned" },
   {
     label: "Space Condition",
     type: "dropdown",
@@ -116,7 +117,7 @@ export const constructionInfoFields = [
     name: "newDevelopment",
     addMargin: true,
   },
-  { label: "Grand Open", type: "text", name: "grandOpen" },
+  { label: "Grand Open", type: "date", name: "grandOpen" },
   { label: "Sign", type: "checkbox", name: "sign", colspan: 3 },
   { type: "empty" },
   { type: "empty" },
@@ -124,13 +125,14 @@ export const constructionInfoFields = [
 ];
 
 export default function SiteConstructionDetails() {
+  const [salesSF, setSalesSF] = useState<Date | null>(null);
   const form = useForm({
     defaultValues: {} as any,
     onSubmit: async ({ value }) => console.log("Form Values:", value),
   });
 
   return (
-    <div className="w-full overflow-x-auto p-6 bg-[#dce9f9] flex rounded-lg">
+    <div className="w-full overflow-x-auto p-4 bg-[#dce9f9] flex rounded-lg border-1 border-blue-300">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -139,31 +141,36 @@ export default function SiteConstructionDetails() {
         className="flex gap-4 min-w-[1400px] col-span-5 col-span-1 col-span-2 col-span-3 col-span-4 col-span-6 col-span-7 col-span-8 col-span-9 col-span-10 col-span-11 col-span-12"
       >
         {/* === Section 1 / Sidebar === */}
-        <div className="w-48 bg-[#dce9f9] rounded-md p-4 flex flex-col justify-between shadow-md">
+        <div className="w-48 bg-[#bcd2f0] rounded-md p-4 flex flex-col justify-between">
           <div className="flex flex-col items-center gap-3 w-full">
-            <div className="bg-white w-full h-20 flex items-center justify-center text-3xl font-semibold rounded-md">
+            {/* <div className="bg-white w-full h-20 flex items-center justify-center text-3xl font-semibold rounded-md">
               1/5
+            </div> */}
+            <div className="bg-white w-full h-20 flex items-center justify-center rounded-md">
+              <span className="text-4xl font-semibold">1</span>
+              <span className="text-2xl font-semibold h-6">/</span>
+              <span className="text-xl font-semibold mt-4">5</span>
             </div>
 
             <InputText
-              className="w-full text-center text-sm rounded-md"
+              className="w-full flex items-center justify-center text-center rounded-md font-semibold text-4xl"
               defaultValue="4337-1"
             />
 
             <Dropdown
               value="D Format"
               options={[{ label: "‘D’ Format", value: "D Format" }]}
-              className="w-full text-xs h-8 items-center"
+              className="w-full text-xs h-8 items-center text-neutral-700"
             />
             <Dropdown
               value="New"
               options={[{ label: "New", value: "New" }]}
-              className="w-full text-xs h-8 items-center"
+              className="w-full text-xs h-8 items-center text-neutral-700"
             />
             <Dropdown
               value="Alive"
               options={[{ label: "Alive", value: "Alive" }]}
-              className="w-full text-xs h-8 items-center"
+              className="w-full text-xs h-8 items-center text-neutral-700"
             />
 
             <div className="flex justify-between gap-2 mt-4">
@@ -172,7 +179,7 @@ export default function SiteConstructionDetails() {
                   <CommonButton
                     key={icon}
                     icon={icon}
-                    className="w-8 h-8 bg-white rounded flex items-center justify-center text-lg"
+                    className="w-11 h-10 bg-white rounded flex items-center justify-center text-lg"
                     onClick={() => console.log(`${icon} clicked`)}
                   />
                 )
@@ -182,7 +189,7 @@ export default function SiteConstructionDetails() {
         </div>
 
         {/* === Section 2–4 Dynamic Fields === */}
-        <div className="grid grid-cols-13 gap-x-2 gap-y-4">
+        <div className="grid grid-cols-13 gap-x-5 gap-y-4">
           {constructionInfoFields.map((field, index) => {
             // if (field.type === "empty") {
             //   return <div key={`empty-${index}`} />;
@@ -234,6 +241,22 @@ export default function SiteConstructionDetails() {
                   />
                 )}
 
+                {field.type === "date" && (
+                  <form.Field
+                    name={fieldName}
+                    children={(fld) => (
+                      <Calendar
+                        value={salesSF}
+                        onChange={(e) => setSalesSF(e.value ?? null)}
+                        dateFormat="mm/dd/yy"
+                        showIcon
+                        placeholder="Select Sales SF Date"
+                        className="cs-calendar w-50 h-8"
+                      />
+                    )}
+                  />
+                )}
+
                 {field.type === "checkbox" && (
                   <div
                     className={`${
@@ -265,7 +288,7 @@ export default function SiteConstructionDetails() {
           })}
         </div>
         {/* verticall divider */}
-        <div className="border-l-2 border-dotted border-gray-400 h-100 mx-4"></div>
+        <div className="border-l-2 border-dotted border-gray-300 h-100 mx-4"></div>
         {/* === Section 5: Static Fields === */}
         <div className="mt-2 bg-[#dce9f9] rounded-md grid grid-cols-4 ">
           {/* Turnover */}
@@ -276,10 +299,13 @@ export default function SiteConstructionDetails() {
             <form.Field
               name="turnover"
               children={(fld) => (
-                <InputText
-                  className="flex-1 h-8 text-xs"
-                  value={fld.state.value ?? ""}
-                  onChange={(e) => fld.handleChange(e.target.value)}
+                <Calendar
+                  value={salesSF}
+                  onChange={(e) => setSalesSF(e.value ?? null)}
+                  dateFormat="mm/dd/yy"
+                  showIcon
+                  placeholder="Select Sales SF Date"
+                  className="cs-calendar w-50 h-8"
                 />
               )}
             />
@@ -293,7 +319,7 @@ export default function SiteConstructionDetails() {
           ].map((item) => (
             <div
               key={item.name}
-              className="flex items-center col-span-4 mt-3 ml-[7rem]"
+              className="flex items-center col-span-4 mt-3 ml-25"
             >
               <form.Field
                 name={item.name}
@@ -317,15 +343,15 @@ export default function SiteConstructionDetails() {
           ))}
 
           {/* LS to TO & TO to RS */}
-          <div className="flex items-center col-span-2">
-            <label className="w-24 text-sm text-gray-700 text-right mr-2">
+          <div className="flex items-center col-span-2 col-start-1">
+          <label className="w-24 text-sm text-gray-700 text-right mr-2">
               LS to TO:
             </label>
             <form.Field
               name="lsToTo"
               children={(fld) => (
                 <InputText
-                  className="w-16 h-8 text-xs"
+                  className="w-18 h-8 text-xs ml-3"
                   value={fld.state.value ?? ""}
                   onChange={(e) => fld.handleChange(e.target.value)}
                 />
@@ -333,7 +359,7 @@ export default function SiteConstructionDetails() {
             />
           </div>
           <div className="flex items-center col-span-2">
-            <label className="ml-2 w-20 text-sm text-gray-700 text-right mr-2">
+            <label className="ml-1 w-16 text-sm text-gray-700 text-right mr-2">
               TO to RS:
             </label>
             <form.Field
@@ -356,10 +382,13 @@ export default function SiteConstructionDetails() {
             <form.Field
               name="rentStart"
               children={(fld) => (
-                <InputText
-                  className="flex-1 h-8 text-xs"
-                  value={fld.state.value ?? ""}
-                  onChange={(e) => fld.handleChange(e.target.value)}
+                <Calendar
+                  value={salesSF}
+                  onChange={(e) => setSalesSF(e.value ?? null)}
+                  dateFormat="mm/dd/yy"
+                  showIcon
+                  placeholder="Select Sales SF Date"
+                  className="cs-calendar w-50 h-8"
                 />
               )}
             />
@@ -373,10 +402,13 @@ export default function SiteConstructionDetails() {
             <form.Field
               name="hardRent"
               children={(fld) => (
-                <InputText
-                  className="flex-1 h-8 text-xs"
-                  value={fld.state.value ?? ""}
-                  onChange={(e) => fld.handleChange(e.target.value)}
+                <Calendar
+                  value={salesSF}
+                  onChange={(e) => setSalesSF(e.value ?? null)}
+                  dateFormat="mm/dd/yy"
+                  showIcon
+                  placeholder="Select Sales SF Date"
+                  className="cs-calendar w-50 h-8"
                 />
               )}
             />
@@ -390,17 +422,20 @@ export default function SiteConstructionDetails() {
             <form.Field
               name="open"
               children={(fld) => (
-                <InputText
-                  className="flex-1 h-8 text-xs"
-                  value={fld.state.value ?? ""}
-                  onChange={(e) => fld.handleChange(e.target.value)}
+                <Calendar
+                  value={salesSF}
+                  onChange={(e) => setSalesSF(e.value ?? null)}
+                  dateFormat="mm/dd/yy"
+                  showIcon
+                  placeholder="Select Sales SF Date"
+                  className="cs-calendar w-50 h-8"
                 />
               )}
             />
           </div>
 
           {/* Actual Open */}
-          <div className="flex items-center col-span-4 mt-3 ml-[7rem]">
+          <div className="flex items-center col-span-4 mt-3 ml-[6.4rem]">
             <form.Field
               name="actualOpen"
               children={(fld) => (

@@ -50,3 +50,16 @@
     background-color: #ffffff !important;
   }
 }
+
+/* calender styles */
+/* Calendar Icon Button */
+.cs-calendar .p-datepicker-trigger {
+  background: white !important;       /* White background */
+  border: 1px solid #ccc !important;
+  color: black !important;            /* Icon color */
+}
+
+/* Ensure the calendar icon inside is black */
+.cs-calendar .p-datepicker-trigger .p-button-icon {
+  color: black !important;
+}
