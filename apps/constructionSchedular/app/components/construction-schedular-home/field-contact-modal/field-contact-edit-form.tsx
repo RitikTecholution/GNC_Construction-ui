@@ -25,6 +25,11 @@ const getDiff = (original: any, updated: any) => {
 export function FieldContactEditForm({
   defaultValues,
 }: FieldContactEditFormProps) {
+  const estimationNumber =
+    Number(
+      new URLSearchParams(window.location.search).get("estimationNumber"),
+    ) || 66;
+
   const form = useForm({
     defaultValues,
     onSubmit: ({ value }) => handleSave(value),
@@ -44,7 +49,7 @@ export function FieldContactEditForm({
 
     updateRd(
       {
-        siteNumber: 66,
+        siteNumber: estimationNumber,
         payload: changedPayload,
       },
       {
