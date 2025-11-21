@@ -71,7 +71,7 @@ export function SiteDetails({ data }: SiteDetailsProps) {
         county: response.county || "NA",
         expiration: response.expiration || response.expirationDate || "NA",
         number: response.number || response.siteNumber || "NA",
-        sales:  response.salesSF || response.sales || "NA",
+        salesSF:  response.salesSF || response.sales || "NA",
         state: response.state || "NA",
         zipCode: response.zipCode || response.zip_code || "NA",
         closed: response.closed || response.closedDate || "NA",
