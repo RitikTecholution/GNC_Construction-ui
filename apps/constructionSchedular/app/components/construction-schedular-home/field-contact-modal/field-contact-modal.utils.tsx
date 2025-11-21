@@ -11,7 +11,7 @@ export type FormInputProps = {
 
 export interface FieldContactData {
   name: string | null;
-  type: "RD" | "DM";
+  title:string | null;
   address: string | null;
   city: string | null;
   county: string | null;
