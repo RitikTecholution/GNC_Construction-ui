@@ -9,15 +9,22 @@ import { toast } from "react-hot-toast";
 import { ProgressSpinner } from "primereact/progressspinner";
 
 function ConstructionSchedularEdit() {
-    const params = new URLSearchParams(window.location.search);
-  const [currentEstimation, setCurrentEstimation] = useState<number>(params.get('estimationNumber') ? Number(params.get('estimationNumber')) : 66);
+  const params = new URLSearchParams(window.location.search);
+  const [currentEstimation, setCurrentEstimation] = useState<number>(
+    params.get("estimationNumber") ? Number(params.get("estimationNumber")) : 66
+  );
+  const [headerState, setHeaderState] = useState<string>("closed");
+  const [storeHeader, setStoreHeader] = useState<string>("");
   // API call using TanStack Query
-  const { data, isLoading, error, refetch } = useConstructionSchedulerData(currentEstimation);
+  const { data, isLoading, error, refetch } =
+    useConstructionSchedulerData(currentEstimation);
 
   // Log data when it changes
   useEffect(() => {
     if (data) {
-      console.log("Construction scheduler data updated:", data);
+      console.log("Construction scheduler data updated:", data.data);
+      setHeaderState(data.data.header.status || "closed");
+      setStoreHeader(data.data.header.storeType || "");
     }
   }, [data]);
 
@@ -25,7 +32,12 @@ function ConstructionSchedularEdit() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-       <ProgressSpinner style={{width: '50px', height: '50px'}} strokeWidth="8" fill="var(--surface-ground)" animationDuration=".5s" />
+        <ProgressSpinner
+          style={{ width: "50px", height: "50px" }}
+          strokeWidth="8"
+          fill="var(--surface-ground)"
+          animationDuration=".5s"
+        />
       </div>
     );
   }
@@ -50,28 +62,40 @@ function ConstructionSchedularEdit() {
   // Main render
   const navigateLeft = () => {
     const neighbors = data.data.neighbors;
-    if(neighbors.hasPrevious){
-        setCurrentEstimation(neighbors.prevCenterNbr);
-        window.history.replaceState(null, "", `?estimationNumber=${neighbors.prevCenterNbr}`);
-    }
-    else{
-        toast.error("No previous estimation available");
+    if (neighbors.hasPrevious) {
+      setCurrentEstimation(neighbors.prevCenterNbr);
+      window.history.replaceState(
+        null,
+        "",
+        `?estimationNumber=${neighbors.prevCenterNbr}`
+      );
+    } else {
+      toast.error("No previous estimation available");
     }
   };
   //   Navigate right function can be added similarly
   const navigateRight = () => {
     const neighbors = data.data.neighbors;
-    if(neighbors.hasNext){
-        setCurrentEstimation(neighbors.nextCenterNbr);
-         window.history.replaceState(null, "", `?estimationNumber=${neighbors.nextCenterNbr}`);
-    }
-    else{
-        toast.error("No next estimation available");
+    if (neighbors.hasNext) {
+      setCurrentEstimation(neighbors.nextCenterNbr);
+      window.history.replaceState(
+        null,
+        "",
+        `?estimationNumber=${neighbors.nextCenterNbr}`
+      );
+    } else {
+      toast.error("No next estimation available");
     }
   };
   return (
     <div>
-      <Navbar navigateLeft={navigateLeft} navigateRight={navigateRight} estimationNumber={currentEstimation} />
+      <Navbar
+        storeHeader={storeHeader}
+        header={headerState}
+        navigateLeft={navigateLeft}
+        navigateRight={navigateRight}
+        estimationNumber={currentEstimation}
+      />
       <div className="p-6 space-y-5 bg-white rounded-lg shadow-md">
         <div className="p-2 bg-orange-100 rounded-lg shadow-sm">
           <SiteDetails data={data} />

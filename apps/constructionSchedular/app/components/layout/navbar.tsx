@@ -1,21 +1,48 @@
 import * as React from "react";
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Search, Image, User } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, Image, User, X } from "lucide-react";
 import { Button } from "primereact/button";
 import {
   FieldContactModal,
   LeaseInformationModal,
 } from "../construction-schedular-home";
+import { IconField } from "primereact/iconfield";
+import { InputIcon } from "primereact/inputicon";
+import { InputText } from "primereact/inputtext";
+import { AutoComplete } from "primereact/autocomplete";
 interface NavbarProps {
     estimationNumber?: number;
     navigateLeft?: () => void;
     navigateRight?: () => void;
+    header?: string;
+    storeHeader?: string;
 }
 
 export function Navbar(props: NavbarProps) {
   const [fieldContactModal, setFieldContactModal] = useState(false);
   const [leaseInfoModal, setLeaseInfoModal] = useState(false);
+  const [searchValue, setSearchValue] = useState("");
+  const [isSearchExpanded, setIsSearchExpanded] = useState(false);
+  const [searchSuggestions, setSearchSuggestions] = useState<string[]>([]);
 
+  const handleSave = (data: any) => {
+    setFieldContactModal(false);
+  };
+
+  const toggleSearch = () => {
+    setIsSearchExpanded(!isSearchExpanded);
+    if (!isSearchExpanded) {
+      // Clear search value when closing
+      setSearchValue("");
+      setSearchSuggestions([]);
+    }
+  };
+
+  const search = (event: any) => {
+    // Generate auto-suggestions based on the query
+    const suggestions = [...Array(10).keys()].map(item => event.query + '-' + item);
+    setSearchSuggestions(suggestions);
+  };
   return (
     <div>
       <div className="w-full border-b border-[0.5px] border-gray-200 bg-white px-6 py-3 flex items-center justify-between">
@@ -34,27 +61,60 @@ export function Navbar(props: NavbarProps) {
             <div className="flex items-center gap-2">
               <span className="text-2xl font-semibold">{props.estimationNumber}</span>
               <span className="text-sm bg-orange-200 text-orange-800 px-2 py-0.5 rounded-md font-semibold">
-                Closed
+                {props.header}
               </span>
             </div>
 
-            <span className="text-sm text-gray-600">Corporate Store</span>
+            <span className="text-sm text-gray-600">{props.storeHeader}</span>
           </div>
         </div>
-        {/* RIGHT SECTION */}
-        <div className="flex items-center gap-3">
-          <Button
-            tooltip="Search"
-            tooltipOptions={{ position: "bottom" }}
-            style={{
-              backgroundColor: "white",
-              border: "1px solid #CBD5E1",
-              padding: "12px",
-            }}
+         {/* RIGHT SECTION */}
+      <div className="flex items-center gap-3">
+        {/* Search Section */}
+        {isSearchExpanded ? (
+          <div className="flex items-center gap-2">
+            <IconField iconPosition="left">
+              <InputIcon className="pi pi-search"> </InputIcon>
+              {/* <InputText
+              autoComplete={["off","false"].join(" ")}
+                type="search"
+                placeholder="Search"
+                value={searchValue}
+                onInput={(e) => setSearchValue(e.currentTarget.value)}
+                className="w-96 ml-4 pl-8 border-[1px] border-gray-300 rounded-md"
+                autoFocus
+              /> */}
+              <AutoComplete 
+                placeholder="Search" 
+                // className="w-96 ml-4 pl-8 border-[1px] border-gray-300 rounded-md" 
+                value={searchValue} 
+                suggestions={searchSuggestions} 
+                completeMethod={search} 
+                onChange={(e) => setSearchValue(e.value)} 
+                autoFocus
+              />
+            </IconField>
+            <Button 
+              onClick={toggleSearch}
+              tooltip="Close search" 
+              tooltipOptions={{position:'bottom'}} 
+              style={{backgroundColor: 'white', border:'1px solid #CBD5E1', padding: '12px'}} 
+              className="border border-gray-300 bg-white rounded hover:cursor-pointer hover:bg-gray-100"
+            >
+              <X className="text-black" size={18} />
+            </Button>
+          </div>
+        ) : (
+          <Button 
+            onClick={toggleSearch}
+            tooltip="Search" 
+            tooltipOptions={{position:'bottom'}} 
+            style={{backgroundColor: 'white', border:'1px solid #CBD5E1', padding: '12px'}} 
             className="border border-gray-300 bg-white rounded hover:cursor-pointer hover:bg-gray-100"
           >
             <Search className="text-black" size={18} />
           </Button>
+        )}
 
           <Button
             tooltip="Store capital request"
