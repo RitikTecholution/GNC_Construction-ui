@@ -26,7 +26,17 @@ const mapApiTitleToRadio = (title?: string): "DM" | "RM" | "" => {
 
 export function FieldContactModal({ visible, onHide }: FieldContactModalProps) {
   const [isEditing, setIsEditing] = useState(false);
-  const { data: leaderData, isLoading, isError, error } = useGetRD(66, visible);
+  const estimationNumber =
+    Number(
+      new URLSearchParams(window.location.search).get("estimationNumber"),
+    ) || 0;
+
+  const {
+    data: leaderData,
+    isLoading,
+    isError,
+    error,
+  } = useGetRD(estimationNumber, visible);
 
   useEffect(() => {
     if (!isError) return;

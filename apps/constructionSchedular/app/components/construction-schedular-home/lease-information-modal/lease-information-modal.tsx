@@ -59,7 +59,15 @@ export function LeaseInformationModal({
   onLeftClick?: () => void;
   onRightClick?: () => void;
 }) {
-  const { data, isLoading, isError, error } = useLeaseInformation(66, visible);
+  const estimationNumber =
+    Number(
+      new URLSearchParams(window.location.search).get("estimationNumber"),
+    ) || 0;
+
+  const { data, isLoading, isError, error } = useLeaseInformation(
+    estimationNumber,
+    visible,
+  );
 
   useEffect(() => {
     if (isError) {
