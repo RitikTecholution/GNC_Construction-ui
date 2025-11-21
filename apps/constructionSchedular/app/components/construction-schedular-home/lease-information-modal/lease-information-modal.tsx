@@ -62,7 +62,7 @@ export function LeaseInformationModal({
   const estimationNumber =
     Number(
       new URLSearchParams(window.location.search).get("estimationNumber"),
-    ) || 0;
+    ) || 66;
 
   const { data, isLoading, isError, error } = useLeaseInformation(
     estimationNumber,

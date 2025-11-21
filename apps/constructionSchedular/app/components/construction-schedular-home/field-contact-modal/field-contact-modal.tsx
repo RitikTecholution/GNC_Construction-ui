@@ -29,7 +29,7 @@ export function FieldContactModal({ visible, onHide }: FieldContactModalProps) {
   const estimationNumber =
     Number(
       new URLSearchParams(window.location.search).get("estimationNumber"),
-    ) || 0;
+    ) || 66;
 
   const {
     data: leaderData,
