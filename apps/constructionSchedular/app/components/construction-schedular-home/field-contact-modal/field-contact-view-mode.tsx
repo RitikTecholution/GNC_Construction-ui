@@ -11,15 +11,13 @@ export function FieldContactViewMode({ data }: ViewModeProps) {
     <div className="p-2 space-y-4">
       <div>
         <h2 className="text-lg font-semibold text-gray-900">
-          {data.name || "-"}
+          {data?.name || "-"}
         </h2>
-        <p className="text-sm text-gray-600">
-          {data.type === "RD" ? "Regional Director" : "District Manager"}
-        </p>
+        <p className="text-sm text-gray-600">{data?.title || "-"}</p>
       </div>
 
       <div className="border border-[#E2E8F0] rounded-lg space-y-4">
-        {detailRows.map((row, index) => {
+        {detailRows?.map((row, index) => {
           const isLast = index === detailRows.length - 1;
           const className = isLast ? "p-2" : "p-2 border-b border-[#E2E8F0]";
 
@@ -31,7 +29,7 @@ export function FieldContactViewMode({ data }: ViewModeProps) {
                     {row.label}
                   </h3>
                   <p className="text-base text-[#344054]">
-                    {data[row.key as keyof FieldContactData] || "-"}
+                    {data?.[row.key as keyof FieldContactData] || "-"}
                   </p>
                 </div>
               )}
@@ -42,7 +40,7 @@ export function FieldContactViewMode({ data }: ViewModeProps) {
                     <InfoRow
                       key={f.key}
                       label={f.label}
-                      value={data[f.key as keyof FieldContactData] || "--"}
+                      value={data?.[f.key as keyof FieldContactData] || "--"}
                     />
                   ))}
                 </div>

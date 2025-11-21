@@ -1,45 +1,67 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Dialog } from "primereact/dialog";
-import { Check, SquarePen } from "lucide-react";
+import { SquarePen } from "lucide-react";
 import { FieldContactViewMode } from "./field-contact-view-mode";
-import type { FieldContactData } from "./field-contact-modal.utils";
 import { FieldContactEditForm } from "./field-contact-edit-form";
+import { useGetRD } from "../../../services/construction-schedular-form";
+import { FieldContactViewModeSkeleton } from "./field-contact-modal-skeleton";
+import toast from "react-hot-toast";
+import { getAxiosErrorMessage } from "@libs/utils";
 
 interface FieldContactModalProps {
   visible: boolean;
   onHide: () => void;
-  initialData?: FieldContactData;
-  onSave: (data: FieldContactData) => void;
 }
 
-export function FieldContactModal({
-  visible,
-  onHide,
-  initialData,
-  onSave,
-}: FieldContactModalProps) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [currentData, setCurrentData] = useState<FieldContactData>(
-    initialData || {
-      name: "Benjamin Gallagher",
-      type: "RD",
-      address: "",
-      city: "Hamburg",
-      county: "Erie",
-      state: "New York",
-      zipCode: "14075",
-      homeTelephone: "(412) 398 4421",
-      mobileTelephone: "(161) 774 4359",
-      officeTelephone: null,
-      fax: "",
-      email: "benjamin-gallagher@gnc-retail.com",
-    },
-  );
+const mapApiTitleToRadio = (title?: string): "DM" | "RM" | "" => {
+  if (!title) return "";
 
-  const handleSave = (data: FieldContactData) => {
-    setCurrentData(data);
-    onSave(data);
-    setIsEditing(false);
+  const t = title.toLowerCase();
+
+  if (t.includes("district")) return "DM";
+  if (t.includes("regional")) return "RM";
+
+  return "";
+};
+
+export function FieldContactModal({ visible, onHide }: FieldContactModalProps) {
+  const [isEditing, setIsEditing] = useState(false);
+  const estimationNumber =
+    Number(
+      new URLSearchParams(window.location.search).get("estimationNumber"),
+    ) || 66;
+
+  const {
+    data: leaderData,
+    isLoading,
+    isError,
+    error,
+  } = useGetRD(estimationNumber, visible);
+
+  useEffect(() => {
+    if (!isError) return;
+    toast.error(getAxiosErrorMessage(error));
+  }, [isError, error]);
+
+  const renderContent = () => {
+    if (isLoading) {
+      return <FieldContactViewModeSkeleton />;
+    }
+
+    return (
+      <>
+        {isEditing ? (
+          <FieldContactEditForm
+            defaultValues={{
+              ...leaderData,
+              title: mapApiTitleToRadio(leaderData?.title),
+            }}
+          />
+        ) : (
+          <FieldContactViewMode data={leaderData} />
+        )}
+      </>
+    );
   };
 
   const header = (
@@ -77,11 +99,7 @@ export function FieldContactModal({
       draggable={false}
       className="[&_.p-dialog-content]:p-0"
     >
-      {isEditing ? (
-        <FieldContactEditForm defaultValues={currentData} onSave={handleSave} />
-      ) : (
-        <FieldContactViewMode data={currentData} />
-      )}
+      {renderContent()}
     </Dialog>
   );
 }

@@ -1,25 +1,77 @@
 import React from "react";
 import { useForm } from "@tanstack/react-form";
-import { Check } from "lucide-react";
 import { FormInputField } from "./field-contact-modal.utils";
 import type { FieldContactData } from "./field-contact-modal.utils";
+import { useUpdateRd } from "../../../services/construction-schedular-form";
+import { Button } from "primereact/button";
+import toast from "react-hot-toast";
+import { getAxiosErrorMessage } from "@libs/utils";
+import { toastConfig } from "../../../toast.config";
 
 interface FieldContactEditFormProps {
   defaultValues: FieldContactData;
-  onSave: (data: FieldContactData) => void;
 }
+
+const getDiff = (original: any, updated: any) => {
+  const diff: any = {};
+  for (const key in updated) {
+    if (updated[key] !== original[key]) {
+      diff[key] = updated[key];
+    }
+  }
+  return diff;
+};
 
 export function FieldContactEditForm({
   defaultValues,
-  onSave,
 }: FieldContactEditFormProps) {
+  const estimationNumber =
+    Number(
+      new URLSearchParams(window.location.search).get("estimationNumber"),
+    ) || 66;
+
   const form = useForm({
     defaultValues,
-    onSubmit: ({ value }) => onSave(value),
+    onSubmit: ({ value }) => handleSave(value),
   });
 
+  const { mutate: updateRd, isPending } = useUpdateRd();
+
+  const handleSave = (formData: any) => {
+    const changedPayload = getDiff(defaultValues, formData);
+
+    if (Object.keys(changedPayload).length === 0) {
+      toast("No changes detected", {
+        ...toastConfig.toastOptions.warning,
+      });
+      return;
+    }
+
+    updateRd(
+      {
+        siteNumber: estimationNumber,
+        payload: changedPayload,
+      },
+      {
+        onSuccess: () => {
+          toast.success("Field contact details updated successfully");
+        },
+        onError: (err) => {
+          toast.error(getAxiosErrorMessage(err));
+        },
+      },
+    );
+  };
+
   return (
-    <form onSubmit={form.handleSubmit} className="p-2 space-y-4">
+    <form
+      onSubmit={(e) => {
+        e.preventDefault(); // stops native submit
+        e.stopPropagation(); // stops PrimeReact dialog from catching event
+        form.handleSubmit(); // manually invoke tanstack submit
+      }}
+      className="p-2 space-y-4"
+    >
       <FormInputField
         label="Name"
         name="name"
@@ -29,7 +81,7 @@ export function FieldContactEditForm({
 
       {/* RD/DM Radio */}
       <form.Field
-        name="type"
+        name="title"
         children={(field) => (
           <div className="flex gap-4 my-4">
             {["RD", "DM"].map((value) => (
@@ -127,12 +179,13 @@ export function FieldContactEditForm({
         form={form}
       />
 
-      <button
+      <Button
         type="submit"
-        className="flex items-center gap-2 px-3.5 py-2.5 text-white bg-[#E31837] rounded-md"
-      >
-        <Check size={20} /> Save details
-      </button>
+        label={isPending ? "Saving..." : "Save details"}
+        icon="pi pi-check"
+        loading={isPending}
+        className="!bg-[#E31837] rounded-md !border-none"
+      />
     </form>
   );
 }

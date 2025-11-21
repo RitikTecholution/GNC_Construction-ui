@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useMemo, useCallback } from "react";
 import { Dialog } from "primereact/dialog";
 import {
   Calendar,
@@ -7,7 +7,10 @@ import {
   ChevronRight,
   Users,
 } from "lucide-react";
-import { InputTextarea } from "primereact/inputtextarea";
+import { useLeaseInformation } from "../../../services/construction-schedular-form";
+import { formatDate, getAxiosErrorMessage } from "@libs/utils";
+import { LeaseInformationSkeleton } from "./lease-information-modal-skeleton";
+import toast from "react-hot-toast";
 
 const ProjectSvg = () => (
   <svg
@@ -20,9 +23,9 @@ const ProjectSvg = () => (
     <path
       d="M7.60019 1.3001H9.84019C11.0163 1.3001 11.6044 1.3001 12.0536 1.52898C12.4487 1.73032 12.77 2.05158 12.9713 2.44672C13.2002 2.89593 13.2002 3.48399 13.2002 4.6601V9.8401C13.2002 11.0162 13.2002 11.6043 12.9713 12.0535C12.77 12.4486 12.4487 12.7699 12.0536 12.9712C11.6044 13.2001 11.0163 13.2001 9.8402 13.2001H4.66019C3.48408 13.2001 2.89603 13.2001 2.44681 12.9712C2.05167 12.7699 1.73042 12.4486 1.52908 12.0535C1.30019 11.6043 1.30019 11.0162 1.30019 9.8401V7.6001M6.20019 10.4001H10.4002M4.80019 7.6001H10.4002M1.21527 1.21517C0.395169 2.03527 0.395169 3.36492 1.21527 4.18502C2.03537 5.00512 3.36502 5.00512 4.18512 4.18502C5.00522 3.36492 5.00522 2.03527 4.18512 1.21517C3.36502 0.395072 2.03537 0.395072 1.21527 1.21517Z"
       stroke="#64748B"
-      stroke-width="1.2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     />
   </svg>
 );
@@ -38,89 +41,12 @@ const LocationMarkerSvg = () => (
     <path
       d="M13.3001 10.0004C14.5961 10.5721 15.4001 11.3687 15.4001 12.2499C15.4001 13.9896 12.2661 15.3999 8.4001 15.3999C4.5341 15.3999 1.4001 13.9896 1.4001 12.2499C1.4001 11.3687 2.20414 10.5721 3.5001 10.0004M4.2001 5.5999C4.2001 8.4445 7.3501 9.7999 8.4001 11.8999C9.4501 9.7999 12.6001 8.4445 12.6001 5.5999C12.6001 3.28031 10.7197 1.3999 8.4001 1.3999C6.0805 1.3999 4.2001 3.28031 4.2001 5.5999ZM7.7001 5.5999C7.7001 5.9865 8.0135 6.2999 8.4001 6.2999C8.7867 6.2999 9.1001 5.9865 9.1001 5.5999C9.1001 5.2133 8.7867 4.8999 8.4001 4.8999C8.0135 4.8999 7.7001 5.2133 7.7001 5.5999Z"
       stroke="#64748B"
-      stroke-width="1.2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     />
   </svg>
 );
-
-const topMeta = [
-  {
-    label: "Project Status",
-    value: "Extract to A/P",
-    icon: <ProjectSvg />,
-  },
-  {
-    label: "Project Type",
-    value: "Lease renewal",
-    icon: <LocationMarkerSvg />,
-  },
-  {
-    label: "Lease Type",
-    value: "Developer or landlord...",
-    icon: <Calendar size={16} />,
-  },
-  {
-    label: "Gross Leasable Area",
-    value: "2,29,775 sq ft",
-    icon: <Calendar size={16} />,
-  },
-];
-
-const contactInfo = [
-  {
-    title: "Attorney",
-    value: "Judith Schneider",
-  },
-  {
-    title: "Paralegal",
-    value: "Paul Davis",
-  },
-  {
-    title: "Representative",
-    value: "--",
-  },
-];
-
-const timeline = [
-  {
-    title: "Contact Sheet Distributed",
-    value: "28-09-2009",
-  },
-  {
-    title: "In House",
-    value: "27-10-2009",
-  },
-  {
-    title: "Construction Comments Received",
-    value: "--",
-  },
-  {
-    title: "Red Line Out",
-    value: "02-11-2009",
-  },
-  {
-    title: "Red Line Received",
-    value: "--",
-  },
-  {
-    title: "GNC Signed",
-    value: "23-12-2009",
-  },
-  {
-    title: "Fully Signed",
-    value: "19-11-2009",
-  },
-  {
-    title: "Lease Extract Sent",
-    value: "25-01-2010",
-  },
-  {
-    title: "Rent Start",
-    value: "01-01-2010",
-  },
-];
 
 export function LeaseInformationModal({
   visible,
@@ -133,32 +59,112 @@ export function LeaseInformationModal({
   onLeftClick?: () => void;
   onRightClick?: () => void;
 }) {
-  return (
-    <Dialog
-      header={
-        <div className="flex items-center gap-2 pl-4">
-          <button
-            className="p-1 hover:bg-gray-100 rounded cursor-pointer"
-            onClick={onLeftClick}
-          >
-            <ChevronLeft size={20} />
-          </button>
-          <button
-            className="p-1 hover:bg-gray-100 rounded cursor-pointer"
-            onClick={onRightClick}
-          >
-            <ChevronRight size={20} />
-          </button>
-          <h2 className="text-lg font-semibold text-[#101828]">
-            Lease Information
-          </h2>
-        </div>
-      }
-      visible={visible}
-      draggable={false}
-      onHide={onHide}
-      className="w-full max-w-5xl"
-    >
+  const estimationNumber =
+    Number(
+      new URLSearchParams(window.location.search).get("estimationNumber"),
+    ) || 66;
+
+  const { data, isLoading, isError, error } = useLeaseInformation(
+    estimationNumber,
+    visible,
+  );
+
+  useEffect(() => {
+    if (isError) {
+      toast.error(getAxiosErrorMessage(error));
+    }
+  }, [isError, error]);
+
+  const topMeta = useMemo(
+    () => [
+      {
+        label: "Project Status",
+        value: data?.leaseInformation?.projectStatus || "--",
+        icon: <ProjectSvg />,
+      },
+      {
+        label: "Project Type",
+        value: data?.leaseInformation?.projectType || "--",
+        icon: <LocationMarkerSvg />,
+      },
+      {
+        label: "Lease Type",
+        value: data?.leaseInformation?.leaseType || "--",
+        icon: <Calendar size={16} />,
+      },
+      {
+        label: "Gross Leasable Area",
+        value: data?.leaseInformation?.grossLeasableArea || "--",
+        icon: <Calendar size={16} />,
+      },
+    ],
+    [data?.leaseInformation],
+  );
+
+  const contactInfo = useMemo(
+    () => [
+      { title: "Attorney", value: data?.contactInformation?.attorney || "--" },
+      {
+        title: "Paralegal",
+        value: data?.contactInformation?.paralegal || "--",
+      },
+      {
+        title: "Representative",
+        value: data?.contactInformation?.representative || "--",
+      },
+    ],
+    [data?.contactInformation],
+  );
+
+  const timeline = useMemo(
+    () => [
+      {
+        title: "Contact Sheet Distributed",
+        value:
+          formatDate(data?.projectTimeline?.contactSheetDistributed) || "--",
+      },
+      {
+        title: "In House",
+        value: formatDate(data?.projectTimeline?.inHouse) || "--",
+      },
+      {
+        title: "Construction Comments Received",
+        value:
+          formatDate(data?.projectTimeline?.constructionCommentsReceived) ||
+          "--",
+      },
+      {
+        title: "Red Line Out",
+        value: formatDate(data?.projectTimeline?.redLineOut) || "--",
+      },
+      {
+        title: "Red Line Received",
+        value: formatDate(data?.projectTimeline?.redLineReceived) || "--",
+      },
+      {
+        title: "GNC Signed",
+        value: formatDate(data?.projectTimeline?.gncsSigned) || "--",
+      },
+      {
+        title: "Fully Signed",
+        value: formatDate(data?.projectTimeline?.fullySigned) || "--",
+      },
+      {
+        title: "Lease Extract Sent",
+        value: formatDate(data?.projectTimeline?.leaseExtractSent) || "--",
+      },
+      {
+        title: "Rent Start",
+        value: formatDate(data?.projectTimeline?.rentStart) || "--",
+      },
+    ],
+    [data?.projectTimeline],
+  );
+
+  const renderContent = useCallback(() => {
+    if (isLoading) return <LeaseInformationSkeleton />;
+
+    return (
       <div className="space-y-6 p-4">
         {/* TOP META */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -214,27 +220,64 @@ export function LeaseInformationModal({
             ))}
           </div>
         </div>
+
         {/* PENALTY + COMMENTS */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-white border border-[#E2E8F0] rounded-lg p-4">
             <p className="font-semibold text-base text-[#0F172A] mb-2">
               Penalty
             </p>
-            <p className="bg-[#F8FAFC] p-2 min-h-32 rounded-lg break-words whitespace-normal">
-              lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam
+            <p className="bg-[#F8FAFC] p-2 min-h-32 rounded-lg wrap-break-word whitespace-normal">
+              {data?.penalty}
             </p>
           </div>
-
           <div className="bg-white border border-[#E2E8F0] rounded-lg p-4">
             <p className="font-semibold text-base text-[#0F172A] mb-2">
               Comments
             </p>
-            <p className="bg-[#F8FAFC] min-h-32 p-2 rounded-lg break-words whitespace-normal">
-              lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam
+            <p className="bg-[#F8FAFC] min-h-32 p-2 rounded-lg wrap-break-word whitespace-normal">
+              {data?.comments}
             </p>
           </div>
         </div>
       </div>
+    );
+  }, [
+    isLoading,
+    topMeta,
+    contactInfo,
+    timeline,
+    data?.penalty,
+    data?.comments,
+  ]);
+
+  return (
+    <Dialog
+      header={
+        <div className="flex items-center gap-2 pl-4">
+          <button
+            className="p-1 hover:bg-gray-100 rounded cursor-pointer"
+            onClick={onLeftClick}
+          >
+            <ChevronLeft size={20} />
+          </button>
+          <button
+            className="p-1 hover:bg-gray-100 rounded cursor-pointer"
+            onClick={onRightClick}
+          >
+            <ChevronRight size={20} />
+          </button>
+          <h2 className="text-lg font-semibold text-[#101828]">
+            Lease Information
+          </h2>
+        </div>
+      }
+      visible={visible}
+      draggable={false}
+      onHide={onHide}
+      className="w-full max-w-5xl"
+    >
+      {renderContent()}
     </Dialog>
   );
 }
