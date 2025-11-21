@@ -8,7 +8,7 @@ import { Calendar } from "primereact/calendar";
 
 export const constructionInfoFields = [
   { label: "Approved", type: "text", name: "approved" },
-  { label: "Contact Sheeet", type: "date", name: "contactSheet" },
+  { label: "Contact Sheet", type: "date", name: "contactSheet" },
   {
     label: "Fixture Relocation",
     type: "checkbox",
@@ -37,7 +37,7 @@ export const constructionInfoFields = [
     ],
   },
   {
-    label: "Franchise Intrest",
+    label: "Franchise Interest",
     type: "checkbox",
     name: "franchiseIntrest",
     colspan: 3,
