@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useState } from "react";
 import { ChevronLeft, ChevronRight, Search, Image, User } from "lucide-react";
 import { Tooltip } from 'primereact/tooltip';
 import { Button } from "primereact/button";
@@ -6,9 +7,13 @@ import {
   FieldContactModal,
   LeaseInformationModal,
 } from "../construction-schedular-home";
-import { useState } from "react";
+interface NavbarProps {
+    estimationNumber?: number;
+    navigateLeft?: () => void;
+    navigateRight?: () => void;
+}
 
-export function Navbar() {
+export function Navbar(props: NavbarProps) {
   const [fieldContactModal, setFieldContactModal] = useState(false);
   const [leaseInfoModal, setLeaseInfoModal] = useState(false);
 
@@ -22,16 +27,16 @@ export function Navbar() {
         <div className="flex items-center gap-4">
           {/* Back/Forward Arrows */}
           <div className="flex items-center gap-2">
-            <button className="p-1 hover:bg-gray-100 cursor-pointer rounded">
+            <button onClick={props.navigateLeft} className="p-1 hover:bg-gray-100 cursor-pointer rounded">
               <ChevronLeft size={20} />
             </button>
-            <button className="p-1 hover:bg-gray-100 cursor-pointer rounded">
+            <button onClick={props.navigateRight} className="p-1 hover:bg-gray-100 cursor-pointer rounded">
               <ChevronRight size={20} />
             </button>
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
-              <span className="text-2xl font-semibold">4337</span>
+              <span className="text-2xl font-semibold">{props.estimationNumber}</span>
               <span className="text-sm bg-orange-200 text-orange-800 px-2 py-0.5 rounded-md font-semibold">
                 Closed
               </span>
