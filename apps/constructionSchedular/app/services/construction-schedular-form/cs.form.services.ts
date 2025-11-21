@@ -1,14 +1,14 @@
 import { apiConnector } from "@libs/services";
 import { useQuery } from "@tanstack/react-query";
 const BASE_URL = process.env.VITE_ESTIMATION_SERVICE_BASE_URL || "";
-export const useConstructionSchedulerData = () => {
+export const useConstructionSchedulerData = (estimateNumber: number) => {
   return useQuery({
-    queryKey: ["construction-scheduler-data"],
+    queryKey: ["construction-scheduler-data", estimateNumber],
     queryFn: async () => {
       console.log("Fetching construction scheduler data...");
       const response = await apiConnector(
         "GET",
-        `${BASE_URL}/sites/66`,
+        `${BASE_URL}/sites/${estimateNumber}`,
         undefined,
         { 
           "Content-Type": "application/json",
