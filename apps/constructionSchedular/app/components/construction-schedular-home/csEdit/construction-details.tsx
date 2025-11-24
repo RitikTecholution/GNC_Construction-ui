@@ -141,7 +141,7 @@ export default function SiteConstructionDetails() {
         className="flex gap-4 min-w-[1400px] col-span-5 col-span-1 col-span-2 col-span-3 col-span-4 col-span-6 col-span-7 col-span-8 col-span-9 col-span-10 col-span-11 col-span-12"
       >
         {/* === Section 1 / Sidebar === */}
-        <div className="w-44 bg-[#bcd2f0] rounded-md p-4 flex flex-col justify-between">
+        <div className="w-48 bg-[#bcd2f0] rounded-md p-4 flex flex-col justify-between">
           <div className="flex flex-col items-center gap-2 w-full">
             {/* <div className="bg-white w-full h-20 flex items-center justify-center text-3xl font-semibold rounded-md">
               1/5
@@ -205,7 +205,7 @@ export default function SiteConstructionDetails() {
                 {field.type !== "checkbox" && (
                   <label
                     htmlFor={fieldName}
-                    className="text-sm text-gray-700 text-right pr-2 min-w-32"
+                    className="text-sm text-[#1e293b] text-right pr-2 min-w-32"
                   >
                     {field.label}:
                   </label>
@@ -288,9 +288,9 @@ export default function SiteConstructionDetails() {
           })}
         </div>
         {/* verticall divider */}
-        <div className="border-l-2 border-dotted border-gray-300 h-100 mx-4"></div>
+        <div className="border-l-2 border-dotted border-gray-400 border-opacity-90 h-100 mx-4"></div>
         {/* === Section 5: Static Fields === */}
-        <div className="mt-2 bg-[#dce9f9] rounded-md grid grid-cols-4 ">
+        <div className="mt[-1] bg-[#dce9f9] rounded-md grid grid-cols-4 ">
           {/* Turnover */}
           <div className="flex items-center col-span-4">
             <label className="w-24 text-sm text-gray-700 text-right mr-2">
