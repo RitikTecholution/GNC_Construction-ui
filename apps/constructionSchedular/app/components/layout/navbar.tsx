@@ -10,6 +10,8 @@ import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
 import { InputText } from "primereact/inputtext";
 import { AutoComplete } from "primereact/autocomplete";
+import { findSearchSite } from "../../services/construction-schedular-form/cs.form.services";
+import { useNavigate } from "react-router";
 interface NavbarProps {
     estimationNumber?: number;
     navigateLeft?: () => void;
@@ -24,6 +26,9 @@ export function Navbar(props: NavbarProps) {
   const [searchValue, setSearchValue] = useState("");
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
   const [searchSuggestions, setSearchSuggestions] = useState<string[]>([]);
+  const [siteData, setSiteData] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const navigate = useNavigate();
 
   const handleSave = (data: any) => {
     setFieldContactModal(false);
@@ -35,13 +40,89 @@ export function Navbar(props: NavbarProps) {
       // Clear search value when closing
       setSearchValue("");
       setSearchSuggestions([]);
+      setSiteData([]);
     }
   };
 
-  const search = (event: any) => {
-    // Generate auto-suggestions based on the query
-    const suggestions = [...Array(10).keys()].map(item => event.query + '-' + item);
-    setSearchSuggestions(suggestions);
+  const search = async (event: any) => {
+    if (!event.query || event.query.trim().length === 0) {
+      setSearchSuggestions([]);
+      return;
+    }
+
+    setIsLoading(true);
+    
+    try {
+      // Make API call to search sites
+      const response = await findSearchSite(event.query, 1);
+      if(!response || !response.data) {
+        setSearchSuggestions([]);
+        setIsLoading(false);
+        return;
+      }
+      // console.log("API Response for search:", response);
+
+      // Extract site information from API response
+      const sites = response.data?.data?.items || [];
+      
+      // Store the full site data for later use
+      setSiteData(sites);
+      
+      // Create suggestions from the API response
+      // Assuming each site has properties like siteNumber, siteName, etc.
+      const suggestions = sites.map((site: any) => {
+        // Customize this based on what properties are available in your API response
+        if (site.siteNumber && site.siteName) {
+          return `${site.siteNumber} - ${site.siteName}`;
+        } else if (site.siteNumber) {
+          return site.siteNumber.toString();
+        } else if (site.siteName) {
+          return site.siteName;
+        } else {
+          // Fallback - use the first available property
+          return Object.values(site)[0]?.toString() || 'Unknown Site';
+        }
+      });
+      if(suggestions.length === 0) {
+        setSearchSuggestions(["No results found"]);
+        setSiteData([]);
+        return;
+      }
+      setSearchSuggestions(suggestions);
+    } catch (error) {
+      console.error('Error fetching search suggestions:', error);
+      // Fallback to empty suggestions on error
+      setSearchSuggestions([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSuggestionSelect = (selectedValue: string) => {
+    // Skip if "No results found" is selected
+    if (selectedValue === "No results found") {
+      return;
+    }
+    const selectedSiteNumber = selectedValue.split(' - ')[0];
+
+    if (selectedSiteNumber) {
+      // Get the current URL and update it with the estimate number
+      const currentUrl = new URL(window.location.href);
+      currentUrl.searchParams.set('estimationNumber', selectedSiteNumber.toString());
+      
+      // Update the browser URL without reloading the page
+      window.history.pushState({}, '', currentUrl.toString());
+      
+      // Close the search after selection
+      setIsSearchExpanded(false);
+      setSearchValue("");
+      setSearchSuggestions([]);
+      setSiteData([]);
+      // Optional: Trigger a page refresh or navigation if needed
+      window.location.reload();
+    } else {
+      console.warn('Selected site does not have an estimate number:', selectedSiteNumber);
+    }
   };
   return (
     <div>
@@ -75,23 +156,17 @@ export function Navbar(props: NavbarProps) {
           <div className="flex items-center gap-2">
             <IconField iconPosition="left">
               <InputIcon className="pi pi-search"> </InputIcon>
-              {/* <InputText
-              autoComplete={["off","false"].join(" ")}
-                type="search"
-                placeholder="Search"
-                value={searchValue}
-                onInput={(e) => setSearchValue(e.currentTarget.value)}
-                className="w-96 ml-4 pl-8 border-[1px] border-gray-300 rounded-md"
-                autoFocus
-              /> */}
               <AutoComplete 
-                placeholder="Search" 
-                // className="w-96 ml-4 pl-8 border-[1px] border-gray-300 rounded-md" 
+                placeholder={isLoading ? "Searching..." : "Search"} 
+                className="w-full rounded-md" 
                 value={searchValue} 
                 suggestions={searchSuggestions} 
                 completeMethod={search} 
                 onChange={(e) => setSearchValue(e.value)} 
+                onSelect={(e) => handleSuggestionSelect(e.value)}
                 autoFocus
+                disabled={isLoading}
+                delay={300}
               />
             </IconField>
             <Button 

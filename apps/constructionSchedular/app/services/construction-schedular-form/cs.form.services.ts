@@ -26,3 +26,23 @@ export const useConstructionSchedulerData = (estimateNumber: number) => {
     retry: 3,
   });
 };
+
+export const findSearchSite = async (searchTerm: string,page: number) => {
+  try {
+    const response = await apiConnector(
+            'GET',
+            `${BASE_URL}/sites`,
+            null,
+            {},
+            {
+              SiteNumber: searchTerm,
+              PageSize: 20,
+              page: 1
+            }
+          );
+          return response;
+  } catch (error) {
+    console.log("ERROR", error);
+    
+  }
+}
