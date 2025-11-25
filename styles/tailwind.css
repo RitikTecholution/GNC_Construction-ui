@@ -63,3 +63,7 @@
 .cs-calendar .p-datepicker-trigger .p-button-icon {
   color: black !important;
 }
+
+.p-tabview .p-tabview-panels {
+  background: #CEF5DB !important;
+}
