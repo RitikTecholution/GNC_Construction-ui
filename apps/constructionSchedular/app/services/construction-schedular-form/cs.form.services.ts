@@ -10,7 +10,7 @@ export const useConstructionSchedulerData = (estimateNumber: number) => {
         "GET",
         `${BASE_URL}/sites/${estimateNumber}`,
         undefined,
-        { 
+        {
           "Content-Type": "application/json",
           "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
         }
@@ -27,22 +27,27 @@ export const useConstructionSchedulerData = (estimateNumber: number) => {
   });
 };
 
-export const findSearchSite = async (searchTerm: string,page: number) => {
+export const findSearchSite = async (
+  searchTerm: string,
+  selectedFilter: string,
+  page: number
+) => {
+  console.log("SS", selectedFilter);
+
   try {
     const response = await apiConnector(
-            'GET',
-            `${BASE_URL}/sites`,
-            null,
-            {},
-            {
-              SiteNumber: searchTerm,
-              PageSize: 20,
-              page: 1
-            }
-          );
-          return response;
+      "GET",
+      `${BASE_URL}/sites`,
+      null,
+      {},
+      {
+        [selectedFilter]: searchTerm,
+        PageSize: 50,
+        page: 1,
+      }
+    );
+    return response;
   } catch (error) {
     console.log("ERROR", error);
-    
   }
-}
+};
