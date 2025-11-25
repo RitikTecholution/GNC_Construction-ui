@@ -290,7 +290,7 @@ export default function SiteConstructionDetails() {
         {/* verticall divider */}
         <div className="border-l-2 border-dotted border-gray-400 border-opacity-90 h-100 mx-4"></div>
         {/* === Section 5: Static Fields === */}
-        <div className="mt[-1] bg-[#dce9f9] rounded-md grid grid-cols-4 ">
+        <div className="-mt-2 bg-[#dce9f9] rounded-md grid grid-cols-4 ">
           {/* Turnover */}
           <div className="flex items-center col-span-4">
             <label className="w-24 text-sm text-gray-700 text-right mr-2">

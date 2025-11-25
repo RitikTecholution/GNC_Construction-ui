@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useConstructionSchedulerData } from "../../../services/construction-schedular-form/cs.form.services";
 import { toast } from "react-hot-toast";
 import { ProgressSpinner } from "primereact/progressspinner";
+import ProjectTabs from "./minute-details-tabs";
 
 function ConstructionSchedularEdit() {
   const params = new URLSearchParams(window.location.search);
@@ -100,6 +101,7 @@ function ConstructionSchedularEdit() {
         <div className="p-2 bg-orange-100 rounded-lg shadow-sm">
           <SiteDetails data={data} />
           <SiteConstructionDetails />
+          <ProjectTabs />
         </div>
       </div>
     </div>

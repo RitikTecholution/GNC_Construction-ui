@@ -17,7 +17,7 @@ interface NavbarProps {
     navigateLeft?: () => void;
     navigateRight?: () => void;
     header?: string;
-    storeHeader?: string;
+    storeHeader?: string | any;
 }
 
 export function Navbar(props: NavbarProps) {
