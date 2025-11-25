@@ -30,10 +30,6 @@ export function Navbar(props: NavbarProps) {
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleSave = (data: any) => {
-    setFieldContactModal(false);
-  };
-
   const toggleSearch = () => {
     setIsSearchExpanded(!isSearchExpanded);
     if (!isSearchExpanded) {

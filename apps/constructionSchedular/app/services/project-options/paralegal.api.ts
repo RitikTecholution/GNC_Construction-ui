@@ -1,0 +1,22 @@
+import { apiConnector } from "@libs/services";
+import { useMutation } from "@tanstack/react-query";
+
+const BASE_URL = process.env.VITE_ESTIMATION_SERVICE_BASE_URL || "";
+
+export function useDeleteParalegal() {
+  return useMutation({
+    mutationFn: async (paralegalId: string) => {
+      const response = await apiConnector(
+        "DELETE",
+        `${BASE_URL}/projects/paralegals/${paralegalId}`,
+        undefined,
+        {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      );
+
+      return response.data?.data;
+    },
+  });
+}

@@ -56,6 +56,7 @@ export function FieldContactModal({ visible, onHide }: FieldContactModalProps) {
               ...leaderData,
               title: mapApiTitleToRadio(leaderData?.title),
             }}
+            onHide={onHide}
           />
         ) : (
           <FieldContactViewMode data={leaderData} />

@@ -1,5 +1,5 @@
 /**
- * Format a date string to DD-MM-YYYY format.
+ * Format a date string to MM-DD-YYYY format.
  * 
  * @param {string} dateStr - The date string to be formatted.
  * 
@@ -8,7 +8,7 @@
 export function formatDate(dateStr: string): string | null {
     if (!dateStr) return null;
   
-    // 1️⃣ If already in DD-MM-YYYY → return directly
+    // 1️⃣ If already in MM-DD-YYYY → return directly
     const ddmmyyyyRegex = /^\d{2}-\d{2}-\d{4}$/;
     if (ddmmyyyyRegex.test(dateStr)) {
       return dateStr;
@@ -25,6 +25,6 @@ export function formatDate(dateStr: string): string | null {
     const mm = String(parsedDate.getMonth() + 1).padStart(2, "0");
     const yyyy = parsedDate.getFullYear();
   
-    return `${dd}-${mm}-${yyyy}`;
+    return `${mm}-${dd}-${yyyy}`;
   }
   
