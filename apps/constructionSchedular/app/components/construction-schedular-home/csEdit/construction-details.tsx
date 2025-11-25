@@ -51,15 +51,20 @@ export default function SiteConstructionDetails() {
     modalCloseHandler();
   };
 
+  function createDeleteHandler(deleteFn: any, entityName: string) {
+    return (value: string, cancel: () => void) => {
+      deleteFn(value, {
+        onSuccess: () => onDeleteSuccess(entityName, cancel),
+        onError: onDeleteError,
+      });
+    };
+  }
+
   const deleteHandlers: Record<
     string,
     (value: string, cancel: () => void) => void
   > = {
-    paralegals: (value, cancel) =>
-      deleteParalegal(value, {
-        onSuccess: () => onDeleteSuccess("paralegal", cancel),
-        onError: onDeleteError,
-      }),
+    paralegals: createDeleteHandler(deleteParalegal, "paralegal"),
     // TODO: ADD for other dropdowns , refer the dropdown keys present in the obj constructionInfoFields/leftSideDropdownFields
   };
 
