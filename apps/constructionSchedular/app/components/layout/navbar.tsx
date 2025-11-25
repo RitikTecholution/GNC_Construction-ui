@@ -1,17 +1,22 @@
 import * as React from "react";
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Search, Image, User, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  User,
+  X,
+} from "lucide-react";
 import { Button } from "primereact/button";
 import {
   FieldContactModal,
   LeaseInformationModal,
 } from "../construction-schedular-home";
 import { IconField } from "primereact/iconfield";
-import { InputIcon } from "primereact/inputicon";
-import { InputText } from "primereact/inputtext";
 import { AutoComplete } from "primereact/autocomplete";
 import { findSearchSite } from "../../services/construction-schedular-form/cs.form.services";
 import { useNavigate } from "react-router";
+import { Dropdown } from "primereact/dropdown";
 interface NavbarProps {
     estimationNumber?: number;
     navigateLeft?: () => void;
@@ -28,7 +33,13 @@ export function Navbar(props: NavbarProps) {
   const [searchSuggestions, setSearchSuggestions] = useState<string[]>([]);
   const [siteData, setSiteData] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const navigate = useNavigate();
+  const searchType = [
+    { name: "SiteNumber", code: "SN" },
+    { name: "City", code: "CTY" },
+    { name: "State", code: "ST" },
+    { name: "SiteName", code: "SNM" },
+  ];
+  const [selectedFilter, setSelectedFilter] = useState(searchType[0]);
 
   const handleSave = (data: any) => {
     setFieldContactModal(false);
@@ -51,11 +62,14 @@ export function Navbar(props: NavbarProps) {
     }
 
     setIsLoading(true);
-    
     try {
       // Make API call to search sites
-      const response = await findSearchSite(event.query, 1);
-      if(!response || !response.data) {
+      const response = await findSearchSite(
+        event.query,
+        selectedFilter.name,
+        1
+      );
+      if (!response || !response.data) {
         setSearchSuggestions([]);
         setIsLoading(false);
         return;
@@ -64,33 +78,41 @@ export function Navbar(props: NavbarProps) {
 
       // Extract site information from API response
       const sites = response.data?.data?.items || [];
-      
+
       // Store the full site data for later use
       setSiteData(sites);
-      
+
       // Create suggestions from the API response
       // Assuming each site has properties like siteNumber, siteName, etc.
       const suggestions = sites.map((site: any) => {
         // Customize this based on what properties are available in your API response
-        if (site.siteNumber && site.siteName) {
+        if (
+          site.siteNumber &&
+          site.siteName &&
+          selectedFilter.name === "SiteName"
+        ) {
           return `${site.siteNumber} - ${site.siteName}`;
-        } else if (site.siteNumber) {
+        } else if (site.siteNumber && selectedFilter.name === "SiteNumber") {
           return site.siteNumber.toString();
-        } else if (site.siteName) {
-          return site.siteName;
+        } else if (site.siteName && selectedFilter.name === "SiteName") {
+          return `${site.siteNumber} - ${site.siteName}`;
+        } else if (selectedFilter.name === "State" && site.state) {
+          return `${site.siteNumber} - ${site.state}`;
+        } else if (selectedFilter.name === "City" && site.city) {
+          return `${site.siteNumber} - ${site.city}`;
         } else {
           // Fallback - use the first available property
-          return Object.values(site)[0]?.toString() || 'Unknown Site';
+          return Object.values(site)[0]?.toString() || "Unknown Site";
         }
       });
-      if(suggestions.length === 0) {
+      if (suggestions.length === 0) {
         setSearchSuggestions(["No results found"]);
         setSiteData([]);
         return;
       }
       setSearchSuggestions(suggestions);
     } catch (error) {
-      console.error('Error fetching search suggestions:', error);
+      console.error("Error fetching search suggestions:", error);
       // Fallback to empty suggestions on error
       setSearchSuggestions([]);
     } finally {
@@ -103,16 +125,19 @@ export function Navbar(props: NavbarProps) {
     if (selectedValue === "No results found") {
       return;
     }
-    const selectedSiteNumber = selectedValue.split(' - ')[0];
+    const selectedSiteNumber = selectedValue.split(" - ")[0];
 
     if (selectedSiteNumber) {
       // Get the current URL and update it with the estimate number
       const currentUrl = new URL(window.location.href);
-      currentUrl.searchParams.set('estimationNumber', selectedSiteNumber.toString());
-      
+      currentUrl.searchParams.set(
+        "estimationNumber",
+        selectedSiteNumber.toString()
+      );
+
       // Update the browser URL without reloading the page
-      window.history.pushState({}, '', currentUrl.toString());
-      
+      window.history.pushState({}, "", currentUrl.toString());
+
       // Close the search after selection
       setIsSearchExpanded(false);
       setSearchValue("");
@@ -121,7 +146,10 @@ export function Navbar(props: NavbarProps) {
       // Optional: Trigger a page refresh or navigation if needed
       window.location.reload();
     } else {
-      console.warn('Selected site does not have an estimate number:', selectedSiteNumber);
+      console.warn(
+        "Selected site does not have an estimate number:",
+        selectedSiteNumber
+      );
     }
   };
   return (
@@ -131,16 +159,24 @@ export function Navbar(props: NavbarProps) {
         <div className="flex items-center gap-4">
           {/* Back/Forward Arrows */}
           <div className="flex items-center gap-2">
-            <button onClick={props.navigateLeft} className="p-1 hover:bg-gray-100 cursor-pointer rounded">
+            <button
+              onClick={props.navigateLeft}
+              className="p-1 hover:bg-gray-100 cursor-pointer rounded"
+            >
               <ChevronLeft size={20} />
             </button>
-            <button onClick={props.navigateRight} className="p-1 hover:bg-gray-100 cursor-pointer rounded">
+            <button
+              onClick={props.navigateRight}
+              className="p-1 hover:bg-gray-100 cursor-pointer rounded"
+            >
               <ChevronRight size={20} />
             </button>
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
-              <span className="text-2xl font-semibold">{props.estimationNumber}</span>
+              <span className="text-2xl font-semibold">
+                {props.estimationNumber}
+              </span>
               <span className="text-sm bg-orange-200 text-orange-800 px-2 py-0.5 rounded-md font-semibold">
                 {props.header}
               </span>
@@ -149,47 +185,64 @@ export function Navbar(props: NavbarProps) {
             <span className="text-sm text-gray-600">{props.storeHeader}</span>
           </div>
         </div>
-         {/* RIGHT SECTION */}
-      <div className="flex items-center gap-3">
-        {/* Search Section */}
-        {isSearchExpanded ? (
-          <div className="flex items-center gap-2">
-            <IconField iconPosition="left">
-              <InputIcon className="pi pi-search"> </InputIcon>
-              <AutoComplete 
-                placeholder={isLoading ? "Searching..." : "Search"} 
-                className="w-full rounded-md" 
-                value={searchValue} 
-                suggestions={searchSuggestions} 
-                completeMethod={search} 
-                onChange={(e) => setSearchValue(e.value)} 
-                onSelect={(e) => handleSuggestionSelect(e.value)}
-                autoFocus
-                disabled={isLoading}
-                delay={300}
+        {/* RIGHT SECTION */}
+        <div className="flex items-center gap-3">
+          {/* Search Section */}
+          {isSearchExpanded ? (
+            <div className="flex items-center gap-2">
+              <IconField iconPosition="left">
+                {/* <InputIcon className="pi pi-search"> </InputIcon> */}
+                <AutoComplete
+                  placeholder={isLoading ? "Searching..." : "Search"}
+                  className="w-96 rounded-md"
+                  inputClassName="w-96"
+                  value={searchValue}
+                  suggestions={searchSuggestions}
+                  completeMethod={search}
+                  onChange={(e) => setSearchValue(e.value)}
+                  onSelect={(e) => handleSuggestionSelect(e.value)}
+                  autoFocus
+                  disabled={isLoading}
+                  delay={400}
+                />
+              </IconField>
+              <Dropdown
+                className="w-40 text-sm"
+                value={selectedFilter}
+                onChange={(e) => setSelectedFilter(e.value)}
+                options={searchType}
+                optionLabel="name"
+                placeholder="Select a Field"
               />
-            </IconField>
-            <Button 
+              <Button
+                onClick={toggleSearch}
+                tooltip="Close search"
+                tooltipOptions={{ position: "bottom" }}
+                style={{
+                  backgroundColor: "white",
+                  border: "1px solid #CBD5E1",
+                  padding: "12px",
+                }}
+                className="border cursor-pointer border-gray-300 bg-white rounded hover:cursor-pointer hover:bg-gray-100"
+              >
+                <X className="text-black cursor-pointer" size={18} />
+              </Button>
+            </div>
+          ) : (
+            <Button
               onClick={toggleSearch}
-              tooltip="Close search" 
-              tooltipOptions={{position:'bottom'}} 
-              style={{backgroundColor: 'white', border:'1px solid #CBD5E1', padding: '12px'}} 
+              tooltip="Search"
+              tooltipOptions={{ position: "bottom" }}
+              style={{
+                backgroundColor: "white",
+                border: "1px solid #CBD5E1",
+                padding: "12px",
+              }}
               className="border border-gray-300 bg-white rounded hover:cursor-pointer hover:bg-gray-100"
             >
-              <X className="text-black" size={18} />
+              <Search className="text-black" size={18} />
             </Button>
-          </div>
-        ) : (
-          <Button 
-            onClick={toggleSearch}
-            tooltip="Search" 
-            tooltipOptions={{position:'bottom'}} 
-            style={{backgroundColor: 'white', border:'1px solid #CBD5E1', padding: '12px'}} 
-            className="border border-gray-300 bg-white rounded hover:cursor-pointer hover:bg-gray-100"
-          >
-            <Search className="text-black" size={18} />
-          </Button>
-        )}
+          )}
 
           <Button
             tooltip="Store capital request"
