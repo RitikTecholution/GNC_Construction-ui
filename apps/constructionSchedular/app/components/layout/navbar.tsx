@@ -18,11 +18,11 @@ import { findSearchSite } from "../../services/construction-schedular-form/cs.fo
 import { useNavigate } from "react-router";
 import { Dropdown } from "primereact/dropdown";
 interface NavbarProps {
-  estimationNumber?: number;
-  navigateLeft?: () => void;
-  navigateRight?: () => void;
-  header?: string;
-  storeHeader?: string;
+    estimationNumber?: number;
+    navigateLeft?: () => void;
+    navigateRight?: () => void;
+    header?: string;
+    storeHeader?: string | any;
 }
 
 export function Navbar(props: NavbarProps) {
