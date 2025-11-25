@@ -41,10 +41,6 @@ export function Navbar(props: NavbarProps) {
   ];
   const [selectedFilter, setSelectedFilter] = useState(searchType[0]);
 
-  const handleSave = (data: any) => {
-    setFieldContactModal(false);
-  };
-
   const toggleSearch = () => {
     setIsSearchExpanded(!isSearchExpanded);
     if (!isSearchExpanded) {

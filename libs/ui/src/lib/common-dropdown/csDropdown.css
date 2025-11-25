@@ -1,0 +1,12 @@
+.p-dropdown-item-label {
+  width: 100%;
+}
+
+.p-inputtext{
+  padding: 4px;
+}
+
+.p-dropdown-item:focus-visible{
+  outline: none;
+  border: none;
+}

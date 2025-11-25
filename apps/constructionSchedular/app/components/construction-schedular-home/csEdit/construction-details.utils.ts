@@ -1,0 +1,122 @@
+export const constructionInfoFields = [
+  { label: "Approved", type: "text", name: "approved" },
+  { label: "Contact Sheet", type: "date", name: "contactSheet" },
+  {
+    label: "Fixture Relocation",
+    type: "checkbox",
+    name: "fixtureRelocation",
+    colspan: 3,
+  },
+  {
+    label: "Lease Status",
+    type: "dropdown",
+    name: "leaseStatus",
+    dropdownKey: "leaseStatuses",
+  },
+  {
+    label: "Distributon",
+    type: "dropdown",
+    name: "distributon",
+    dropdownKey: "distributions",
+  },
+  { label: "Inventory", type: "checkbox", name: "inventory", colspan: 3 },
+  { label: "Lease Signed", type: "date", name: "leaseSigned" },
+  {
+    label: "Space Condition",
+    type: "dropdown",
+    name: "spaceCondition",
+    dropdownKey: "spaceConditions",
+  },
+  {
+    label: "Franchise Interest",
+    type: "checkbox",
+    name: "franchiseIntrest",
+    colspan: 3,
+  },
+  {
+    label: "Actual Lease Signed",
+    type: "checkbox",
+    name: "actualLeaseSigned",
+    addMargin: true,
+  },
+  {
+    label: "Project Manager",
+    type: "dropdown",
+    name: "projectManager",
+    dropdownKey: "projectManagers",
+  },
+  {
+    label: "Franchise Signed",
+    type: "checkbox",
+    name: "franchiSigned",
+    colspan: 3,
+  },
+  {
+    label: "Paralegal",
+    type: "dropdown",
+    name: "paralegal",
+    dropdownKey: "paralegals",
+  },
+  {
+    label: "Store Planner",
+    type: "dropdown",
+    name: "storePlanner",
+    dropdownKey: "storePlanners",
+  },
+  { label: "Open-Close", type: "checkbox", name: "openClose", colspan: 3 },
+  {
+    label: "Representative",
+    type: "dropdown",
+    name: "representative",
+    dropdownKey: "representatives",
+  },
+  { label: "Appropriation", type: "text", name: "appropriation" },
+  {
+    label: "Lifestyle Center",
+    type: "checkbox",
+    name: "lifestyleCenter",
+    colspan: 3,
+  },
+  {
+    label: "Land Lord Required",
+    type: "checkbox",
+    name: "landLordRequired",
+    addMargin: true,
+  },
+  { label: "Dead or Hold", type: "text", name: "deadOrHold" },
+  {
+    label: "Natural Disaster",
+    type: "checkbox",
+    name: "naturalDisaster",
+    colspan: 3,
+  },
+  {
+    label: "New Development",
+    type: "checkbox",
+    name: "newDevelopment",
+    addMargin: true,
+  },
+  { label: "Grand Open", type: "date", name: "grandOpen" },
+  { label: "Sign", type: "checkbox", name: "sign", colspan: 3 },
+  { type: "empty" },
+  { type: "empty" },
+  { label: "Smoothie Bar", type: "checkbox", name: "smoothieBar", colspan: 3 },
+];
+
+export const leftSideDropdownFields = [
+  {
+    name: "storeFormat",
+    label: "Store Format",
+    key: "storeFormats",
+  },
+  {
+    name: "category",
+    label: "Category",
+    key: "categories",
+  },
+  {
+    name: "projectStatus",
+    label: "Project Status",
+    key: "projectStatuses",
+  },
+];

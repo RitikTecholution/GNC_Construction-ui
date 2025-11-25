@@ -10,6 +10,7 @@ import { toastConfig } from "../../../toast.config";
 
 interface FieldContactEditFormProps {
   defaultValues: FieldContactData;
+  onHide: () => void;
 }
 
 const getDiff = (original: any, updated: any) => {
@@ -24,6 +25,7 @@ const getDiff = (original: any, updated: any) => {
 
 export function FieldContactEditForm({
   defaultValues,
+  onHide,
 }: FieldContactEditFormProps) {
   const estimationNumber =
     Number(
@@ -55,6 +57,7 @@ export function FieldContactEditForm({
       {
         onSuccess: () => {
           toast.success("Field contact details updated successfully");
+          onHide();
         },
         onError: (err) => {
           toast.error(getAxiosErrorMessage(err));

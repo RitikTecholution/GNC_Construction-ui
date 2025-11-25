@@ -1,128 +1,16 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "@tanstack/react-form";
 import { InputText } from "primereact/inputtext";
-import { Dropdown } from "primereact/dropdown";
 import { Checkbox } from "primereact/checkbox";
-import { CommonButton } from "@libs/ui";
+import { CommonButton, CSDropdown } from "@libs/ui";
 import { Calendar } from "primereact/calendar";
-
-export const constructionInfoFields = [
-  { label: "Approved", type: "text", name: "approved" },
-  { label: "Contact Sheet", type: "date", name: "contactSheet" },
-  {
-    label: "Fixture Relocation",
-    type: "checkbox",
-    name: "fixtureRelocation",
-    colspan: 3,
-  },
-  { label: "Lease Status", type: "dropdown", name: "leaseStatus" },
-  {
-    label: "Distributon",
-    type: "dropdown",
-    name: "distributon",
-    options: [
-      { label: "Signed", value: "signed" },
-      { label: "Pending", value: "pending" },
-    ],
-  },
-  { label: "Inventory", type: "checkbox", name: "inventory", colspan: 3 },
-  { label: "Lease Signed", type: "date", name: "leaseSigned" },
-  {
-    label: "Space Condition",
-    type: "dropdown",
-    name: "spaceCondition",
-    options: [
-      { label: "Signed", value: "signed" },
-      { label: "Pending", value: "pending" },
-    ],
-  },
-  {
-    label: "Franchise Interest",
-    type: "checkbox",
-    name: "franchiseIntrest",
-    colspan: 3,
-  },
-  {
-    label: "Actual Lease Signed",
-    type: "checkbox",
-    name: "actualLeaseSigned",
-    addMargin: true,
-  },
-  {
-    label: "Project Manager",
-    type: "dropdown",
-    name: "projectManager",
-    options: [
-      { label: "Signed", value: "signed" },
-      { label: "Pending", value: "pending" },
-    ],
-  },
-  {
-    label: "Franchise Signed",
-    type: "checkbox",
-    name: "franchiSigned",
-    colspan: 3,
-  },
-  {
-    label: "Paralegal",
-    type: "dropdown",
-    name: "paralegal",
-    options: [
-      { label: "Option 1", value: "opt1" },
-      { label: "Option 2", value: "opt2" },
-    ],
-  },
-  {
-    label: "Store Planner",
-    type: "dropdown",
-    name: "storePlanner",
-    options: [
-      { label: "Option 1", value: "opt1" },
-      { label: "Option 2", value: "opt2" },
-    ],
-  },
-  { label: "Open-Close", type: "checkbox", name: "openClose", colspan: 3 },
-  {
-    label: "Representative",
-    type: "dropdown",
-    name: "representative",
-    options: [
-      { label: "Option 1", value: "opt1" },
-      { label: "Option 2", value: "opt2" },
-    ],
-  },
-  { label: "Appropriation", type: "text", name: "appropriation" },
-  {
-    label: "Lifestyle Center",
-    type: "checkbox",
-    name: "lifestyleCenter",
-    colspan: 3,
-  },
-  {
-    label: "Land Lord Required",
-    type: "checkbox",
-    name: "landLordRequired",
-    addMargin: true,
-  },
-  { label: "Dead or Hold", type: "text", name: "deadOrHold" },
-  {
-    label: "Natural Disaster",
-    type: "checkbox",
-    name: "naturalDisaster",
-    colspan: 3,
-  },
-  {
-    label: "New Development",
-    type: "checkbox",
-    name: "newDevelopment",
-    addMargin: true,
-  },
-  { label: "Grand Open", type: "date", name: "grandOpen" },
-  { label: "Sign", type: "checkbox", name: "sign", colspan: 3 },
-  { type: "empty" },
-  { type: "empty" },
-  { label: "Smoothie Bar", type: "checkbox", name: "smoothieBar", colspan: 3 },
-];
+import { useDeleteParalegal, useGetProjectOptions } from "../../../services";
+import toast from "react-hot-toast";
+import { getAxiosErrorMessage } from "@libs/utils";
+import {
+  constructionInfoFields,
+  leftSideDropdownFields,
+} from "./construction-details.utils";
 
 export default function SiteConstructionDetails() {
   const [salesSF, setSalesSF] = useState<Date | null>(null);
@@ -130,6 +18,83 @@ export default function SiteConstructionDetails() {
     defaultValues: {} as any,
     onSubmit: async ({ value }) => console.log("Form Values:", value),
   });
+
+  const {
+    data: dropdownOptions,
+    isLoading,
+    error,
+    isError,
+  } = useGetProjectOptions(true);
+
+  const { mutate: deleteParalegal, isPending: isDeleteParalegalPending } =
+    useDeleteParalegal();
+
+  useEffect(() => {
+    if (isError) {
+      toast.error(getAxiosErrorMessage(error));
+    }
+  }, [isError, error]);
+
+  const handleAdd = (
+    formData: Record<string, string>,
+    dropdownKey?: string,
+  ) => {
+    console.log("Adding data:", formData);
+  };
+
+  const onDeleteError = (error: any) => {
+    toast.error(getAxiosErrorMessage(error));
+  };
+
+  const onDeleteSuccess = (key: string, modalCloseHandler: () => void) => {
+    toast.success(`${key} deleted successfully`);
+    modalCloseHandler();
+  };
+
+  function createDeleteHandler(deleteFn: any, entityName: string) {
+    return (value: string, cancel: () => void) => {
+      deleteFn(value, {
+        onSuccess: () => onDeleteSuccess(entityName, cancel),
+        onError: onDeleteError,
+      });
+    };
+  }
+
+  const deleteHandlers: Record<
+    string,
+    (value: string, cancel: () => void) => void
+  > = {
+    paralegals: createDeleteHandler(deleteParalegal, "paralegal"),
+    // TODO: ADD for other dropdowns , refer the dropdown keys present in the obj constructionInfoFields/leftSideDropdownFields
+  };
+
+  const handleDelete = (
+    data: { label: string; value: string },
+    dropdownKey: string,
+    handleCancelDelete: () => void,
+  ) => {
+    console.warn("Deleting data with value:", data, dropdownKey);
+
+    const handler = deleteHandlers[dropdownKey];
+
+    if (handler) {
+      handler(data.value, handleCancelDelete);
+    } else {
+      console.error("No delete handler found for:", dropdownKey);
+    }
+  };
+
+  const getAddModalFormFields = (name: string) => [
+    {
+      name: name ?? "",
+      label: "Name",
+      placeholder: "Enter name",
+    },
+  ];
+
+  const deletePending = [isDeleteParalegalPending];
+
+  const isDeletePending = deletePending.some(Boolean);
 
   return (
     <div className="w-full overflow-x-auto p-3 bg-[#dce9f9] flex rounded-lg border-1 border-blue-300">
@@ -157,21 +122,27 @@ export default function SiteConstructionDetails() {
               defaultValue="4337-1"
             />
 
-            <Dropdown
-              value="D Format"
-              options={[{ label: "‘D’ Format", value: "D Format" }]}
-              className="w-full text-xs h-8 items-center text-neutral-700"
-            />
-            <Dropdown
-              value="New"
-              options={[{ label: "New", value: "New" }]}
-              className="w-full text-xs h-8 items-center text-neutral-700"
-            />
-            <Dropdown
-              value="Alive"
-              options={[{ label: "Alive", value: "Alive" }]}
-              className="w-full text-xs h-8 items-center text-neutral-700"
-            />
+            {leftSideDropdownFields.map((field) => (
+              <form.Field
+                key={field.name}
+                name={field.name}
+                children={(fld) => (
+                  <CSDropdown
+                    label={field.label}
+                    className="h-8 text-sm"
+                    value={fld.state.value ?? ""}
+                    options={dropdownOptions?.[field.key] || []}
+                    onChange={(e) => fld.handleChange(e.value)}
+                    onDelete={handleDelete}
+                    onAddNew={handleAdd}
+                    loading={isLoading}
+                    addFormFields={getAddModalFormFields(field.key) ?? []}
+                    form={form}
+                    isDeleteLoading={isDeletePending}
+                  />
+                )}
+              />
+            ))}
 
             <div className="flex justify-between gap-2 mt-4">
               {["pi pi-chevron-left", "pi pi-chevron-right", "pi pi-plus"].map(
@@ -182,7 +153,7 @@ export default function SiteConstructionDetails() {
                     className="w-11 h-10 bg-white rounded flex items-center justify-center text-lg"
                     onClick={() => console.log(`${icon} clicked`)}
                   />
-                )
+                ),
               )}
             </div>
           </div>
@@ -230,12 +201,23 @@ export default function SiteConstructionDetails() {
                   <form.Field
                     name={fieldName}
                     children={(fld) => (
-                      <Dropdown
-                        id={fieldName}
-                        className="w-full h-8 text-xs items-center"
+                      <CSDropdown
+                        label={field.label ?? ""}
+                        className="h-8 text-sm"
                         value={fld.state.value ?? ""}
-                        options={field.options || []}
+                        options={
+                          dropdownOptions?.[field?.dropdownKey as string] || []
+                        }
                         onChange={(e) => fld.handleChange(e.value)}
+                        onDelete={handleDelete}
+                        onAddNew={handleAdd}
+                        loading={isLoading}
+                        addFormFields={
+                          getAddModalFormFields(field.name ?? "") ?? []
+                        }
+                        dropdownKey={field?.dropdownKey ?? ""}
+                        form={form}
+                        isDeleteLoading={isDeletePending}
                       />
                     )}
                   />
@@ -344,7 +326,7 @@ export default function SiteConstructionDetails() {
 
           {/* LS to TO & TO to RS */}
           <div className="flex items-center col-span-2 col-start-1">
-          <label className="w-24 text-sm text-gray-700 text-right mr-2">
+            <label className="w-24 text-sm text-gray-700 text-right mr-2">
               LS to TO:
             </label>
             <form.Field

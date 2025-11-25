@@ -261,6 +261,7 @@ export function LeaseInformationModal({
           >
             <ChevronLeft size={20} />
           </button>
+          <span className="text-sm text-[#344054] font-medium">1/2</span>
           <button
             className="p-1 hover:bg-gray-100 rounded cursor-pointer"
             onClick={onRightClick}
