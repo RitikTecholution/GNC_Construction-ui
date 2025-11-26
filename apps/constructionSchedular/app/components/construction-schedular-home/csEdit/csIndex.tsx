@@ -8,6 +8,7 @@ import { useConstructionSchedulerData } from "../../../services/construction-sch
 import { toast } from "react-hot-toast";
 import { ProgressSpinner } from "primereact/progressspinner";
 import ProjectTabs from "./minute-details-tabs";
+import { useSiteConstructionDetails } from "../../../services/construction-schedular-form/cs.form.services";
 
 function ConstructionSchedularEdit() {
   const params = new URLSearchParams(window.location.search);
@@ -20,6 +21,13 @@ function ConstructionSchedularEdit() {
   const { data, isLoading, error, refetch } =
     useConstructionSchedulerData(currentEstimation);
 
+  const {
+    data: siteConstructionDetails,
+    isLoading: isConstructionLoading,
+    error: constructionDetailsError,
+    refetch: refetchSiteConstructionDetails,
+  } = useSiteConstructionDetails(currentEstimation);
+
   // Log data when it changes
   useEffect(() => {
     if (data) {
@@ -28,9 +36,9 @@ function ConstructionSchedularEdit() {
       setStoreHeader(data.data.header.storeType || "");
     }
   }, [data]);
-
+  
   // Handle loading state
-  if (isLoading) {
+  if (isLoading || isConstructionLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <ProgressSpinner
@@ -100,7 +108,7 @@ function ConstructionSchedularEdit() {
       <div className="p-6 space-y-5 bg-white rounded-lg shadow-md">
         <div className="p-2 bg-orange-100 rounded-lg shadow-sm">
           <SiteDetails data={data} />
-          <SiteConstructionDetails />
+          <SiteConstructionDetails data={siteConstructionDetails.data} />
           <ProjectTabs />
         </div>
       </div>
