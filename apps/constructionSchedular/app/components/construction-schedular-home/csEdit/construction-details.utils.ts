@@ -108,15 +108,18 @@ export const leftSideDropdownFields = [
     name: "storeFormat",
     label: "Store Format",
     key: "storeFormats",
+    value: "storeFormatId",
   },
   {
     name: "category",
     label: "Category",
     key: "categories",
+    value: "categoryId",
   },
   {
     name: "projectStatus",
     label: "Project Status",
     key: "projectStatuses",
+    value: "projectStatusId",
   },
 ];
