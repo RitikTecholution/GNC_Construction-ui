@@ -123,36 +123,61 @@ export function Navbar(props: NavbarProps) {
     }
   };
 
-  const handleSuggestionSelect = (selectedValue: string) => {
+  const handleSuggestionSelect = (e: any) => {
     // Skip if "No results found" is selected
-    if (selectedValue === "No results found") {
+    if (e.value === "No results found") {
       return;
     }
-    const selectedSiteNumber = selectedValue.split(" - ")[0];
 
-    if (selectedSiteNumber) {
-      // Get the current URL and update it with the estimate number
-      const currentUrl = new URL(window.location.href);
-      currentUrl.searchParams.set(
-        "estimationNumber",
-        selectedSiteNumber.toString()
-      );
+    // Find the selected site from siteData array
+    const selectedIndex = searchSuggestions.findIndex(suggestion => suggestion === e.value);
+    const selectedSite = siteData[selectedIndex];
 
-      // Update the browser URL without reloading the page
-      window.history.pushState({}, "", currentUrl.toString());
+    if (selectedSite) {
+      // Set the value in search box based on selectedFilter
+      let displayValue = "";
+      
+      switch (selectedFilter.code) {
+        case "SN": // SiteNumber
+          displayValue = selectedSite.siteNumber?.toString() || "";
+          break;
+        case "CTY": // City
+          displayValue = selectedSite.city || "";
+          break;
+        case "ST": // State
+          displayValue = selectedSite.state || "";
+          break;
+        case "SNM": // SiteName
+          displayValue = selectedSite.siteName || "";
+          break;
+        default:
+          displayValue = selectedSite.siteNumber?.toString() || "";
+      }
 
-      // Close the search after selection
-      setIsSearchExpanded(false);
-      setSearchValue("");
-      setSearchSuggestions([]);
-      setSiteData([]);
-      // Optional: Trigger a page refresh or navigation if needed
-      window.location.reload();
+      // Set the display value in the search box
+      setSearchValue(displayValue);
+
+      // If we have a site number, update the URL
+      if (selectedSite.siteNumber) {
+        const currentUrl = new URL(window.location.href);
+        currentUrl.searchParams.set(
+          "estimationNumber",
+          selectedSite.siteNumber.toString()
+        );
+
+        // Update the browser URL without reloading the page
+        window.history.pushState({}, "", currentUrl.toString());
+
+        // Close the search after selection
+        setIsSearchExpanded(false);
+        setSearchSuggestions([]);
+        setSiteData([]);
+        
+        // Optional: Trigger a page refresh or navigation if needed
+        window.location.reload();
+      }
     } else {
-      console.warn(
-        "Selected site does not have an estimate number:",
-        selectedSiteNumber
-      );
+      console.warn("Could not find selected site data");
     }
   };
   return (
@@ -203,7 +228,7 @@ export function Navbar(props: NavbarProps) {
                   suggestions={searchSuggestions}
                   completeMethod={search}
                   onChange={(e) => setSearchValue(e.value)}
-                  onSelect={(e) => handleSuggestionSelect(e.value)}
+                  onSelect={handleSuggestionSelect}
                   autoFocus
                   disabled={isLoading}
                   delay={400}
