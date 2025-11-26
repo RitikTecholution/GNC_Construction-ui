@@ -27,12 +27,37 @@ export const useConstructionSchedulerData = (estimateNumber: number) => {
   });
 };
 
+export const useSiteConstructionDetails = (estimateNumber: number) => {
+  return useQuery({
+    queryKey: ["site-construction-details", estimateNumber],
+    queryFn: async () => {
+      console.log("Fetching site construction details...");
+      const response = await apiConnector(
+        "GET",
+        `${BASE_URL}/projects/${estimateNumber}/details`,
+        undefined,
+        {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        }
+      );
+      console.log("Site construction details fetched:", response.data);
+      return response.data;
+    },
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
+    refetchOnReconnect: true,
+    retry: 3,
+  });
+};
+
 export const findSearchSite = async (
   searchTerm: string,
   selectedFilter: string,
   page: number
 ) => {
-  console.log("SS", selectedFilter);
 
   try {
     const response = await apiConnector(

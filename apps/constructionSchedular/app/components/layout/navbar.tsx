@@ -15,7 +15,6 @@ import {
 import { IconField } from "primereact/iconfield";
 import { AutoComplete } from "primereact/autocomplete";
 import { findSearchSite } from "../../services/construction-schedular-form/cs.form.services";
-import { useNavigate } from "react-router";
 import { Dropdown } from "primereact/dropdown";
 interface NavbarProps {
     estimationNumber?: number;
@@ -51,6 +50,37 @@ export function Navbar(props: NavbarProps) {
     }
   };
 
+  const renderSuggestion = (site: any) => {
+  return (
+    <div className="flex flex-col">
+      {/* Top Row */}
+      <div className="flex items-center gap-2 text-gray-800 font-semibold">
+        <span className="text-lg">#</span>
+        <span className="text-lg">{site.siteNumber ?? "Unknown"}</span>
+        {site.siteName && (
+          <>
+            <span className="text-gray-400">•</span>
+            <span className="truncate">{site.siteName}</span>
+          </>
+        )}
+      </div>
+
+      {/* Bottom Row */}
+      <div className="flex items-center gap-2 text-gray-500 text-sm">
+        {site.state && (
+          <>
+            <span><i className="pi pi-map-marker"></i> {site.state}</span>
+            {site.city && <span className="text-gray-400">•</span>}
+          </>
+        )}
+
+        {site.city && <span>{site.city}</span>}
+      </div>
+    </div>
+  );
+};
+
+
   const search = async (event: any) => {
     if (!event.query || event.query.trim().length === 0) {
       setSearchSuggestions([]);
@@ -70,36 +100,13 @@ export function Navbar(props: NavbarProps) {
         setIsLoading(false);
         return;
       }
-      // console.log("API Response for search:", response);
 
       // Extract site information from API response
       const sites = response.data?.data?.items || [];
 
-      // Store the full site data for later use
       setSiteData(sites);
-
-      // Create suggestions from the API response
-      // Assuming each site has properties like siteNumber, siteName, etc.
       const suggestions = sites.map((site: any) => {
-        // Customize this based on what properties are available in your API response
-        if (
-          site.siteNumber &&
-          site.siteName &&
-          selectedFilter.name === "SiteName"
-        ) {
-          return `${site.siteNumber} - ${site.siteName}`;
-        } else if (site.siteNumber && selectedFilter.name === "SiteNumber") {
-          return site.siteNumber.toString();
-        } else if (site.siteName && selectedFilter.name === "SiteName") {
-          return `${site.siteNumber} - ${site.siteName}`;
-        } else if (selectedFilter.name === "State" && site.state) {
-          return `${site.siteNumber} - ${site.state}`;
-        } else if (selectedFilter.name === "City" && site.city) {
-          return `${site.siteNumber} - ${site.city}`;
-        } else {
-          // Fallback - use the first available property
-          return Object.values(site)[0]?.toString() || "Unknown Site";
-        }
+        return renderSuggestion(site);
       });
       if (suggestions.length === 0) {
         setSearchSuggestions(["No results found"]);

@@ -11,9 +11,12 @@ import {
   constructionInfoFields,
   leftSideDropdownFields,
 } from "./construction-details.utils";
-
-export default function SiteConstructionDetails() {
+interface SiteConstructionDetailsProps {
+  data?: any; // API response data
+}
+export default function SiteConstructionDetails(props: SiteConstructionDetailsProps) {
   const [salesSF, setSalesSF] = useState<Date | null>(null);
+  const [currentConstructioinSite, setCurrentConstructionSite] = useState<any>(1);
   const form = useForm({
     defaultValues: {} as any,
     onSubmit: async ({ value }) => console.log("Form Values:", value),
@@ -112,9 +115,9 @@ export default function SiteConstructionDetails() {
               1/5
             </div> */}
             <div className="bg-white w-full h-20 flex items-center justify-center rounded-md">
-              <span className="text-4xl font-semibold">1</span>
+              <span className="text-4xl font-semibold">{currentConstructioinSite}</span>
               <span className="text-2xl font-semibold h-6">/</span>
-              <span className="text-xl font-semibold mt-4">5</span>
+              <span className="text-xl font-semibold mt-4">{props.data.count}</span>
             </div>
 
             <InputText
