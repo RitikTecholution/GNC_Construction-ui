@@ -4,6 +4,7 @@ import "primereact/resources/primereact.min.css";
 import "primeicons/primeicons.css";
 import StorePlanner from "./tabs/store-planner-tab";
 import SignTab from "./tabs/sign-tab";
+import UtilitiesTab from "./tabs/utilities-tab";
 // import PermitExpeditorTab from "./tabs/permit-expeditor-tab";
 // import OsmTab from "./tabs/osm-tab";
 // import TakeoffTab from "./tabs/take-off-tab";
@@ -25,12 +26,21 @@ export default function ProjectTabs() {
         onTabChange={(e) => setActiveIndex(e.index)}
         className="bg-[#CEF5DB]"
       >
-        <TabPanel header="Store Planner"  headerStyle={{ backgroundColor: "#CEF5DB" }}>
+        <TabPanel
+          header="Store Planner"
+          headerStyle={{ backgroundColor: "#CEF5DB" }}
+        >
           <StorePlanner />
         </TabPanel>
 
-         <TabPanel header="Sign">
+        <TabPanel header="Sign">
           <SignTab />
+        </TabPanel>
+        <TabPanel
+          header="Utilites"
+          headerStyle={{ backgroundColor: "#CEF5DB" }}
+        >
+          <UtilitiesTab />
         </TabPanel>
       </TabView>
     </div>

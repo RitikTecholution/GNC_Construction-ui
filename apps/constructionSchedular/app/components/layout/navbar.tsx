@@ -296,14 +296,14 @@ export function Navbar(props: NavbarProps) {
           </Button>
 
           <button
-            className="p-2 border border-[#CBD5E1] hover:bg-gray-100 hover:cursor-pointer flex items-center gap-1 text-sm bg-gray-50 text-gray-700 px-3 py-1.5 rounded-md"
+            className="p-2 border border-[#CBD5E1] hover:bg-gray-100 hover:cursor-pointer flex items-center gap-1 text-sm bg-gray-50 text-gray-700 px-3 py-1.5 rounded-md h-11"
             onClick={() => setFieldContactModal(true)}
           >
             <User size={16} />
             <span>Field Contacts</span>
           </button>
 
-          <button className="bg-[#E31837] text-white px-4 py-2 hover:cursor-pointer rounded-md text-sm font-medium">
+          <button className="bg-[#E31837] text-white px-4 py-2 hover:cursor-pointer rounded-md text-sm font-medium h-11">
             ✓ Save Changes
           </button>
         </div>
