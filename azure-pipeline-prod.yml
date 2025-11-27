@@ -232,7 +232,13 @@ stages:
         
         docker build --no-cache -f apps/constructionSchedular/Dockerfile \
           --build-arg ENV="prod" \
-          --build-arg VITE_CS_MODE_BASE_NAME="mode/Construction%20Schedular" \
+          --build-arg VITE_CS_MODE_BASE_NAME="mode/ConstructionSchedule%20Mode" \
+          --build-arg VITE_ESTIMATION_SERVICE_BASE_URL="https://dashboard.gcp.gnc-hq.com/api/cs/v1" \
+          --build-arg VITE_CW_BACKEND_URL="https://cw.gcp.gnc-hq.com" \
+          --build-arg VITE_ELLM_SERVICE_BASE_URL="https://egpt.gcp.gnc-hq.com" \
+          --build-arg VITE_GNC_PCE_ASSISTANT_NAME="projectcostestimator" \
+          --build-arg VITE_WEBSOCKET_URL="wss://egpt.gcp.gnc-hq.com/graphql" \
+          --build-arg VITE_APPSEC_URL="https://appsec.gcp.gnc-hq.com" \
           -t $(dockerRegistryPath)/constructionschedular-app:$(semanticVersion) \
           -t $(dockerRegistryPath)/constructionschedular-app:latest \
           .
