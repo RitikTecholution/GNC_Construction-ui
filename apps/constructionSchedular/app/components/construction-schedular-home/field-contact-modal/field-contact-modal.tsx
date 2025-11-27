@@ -13,13 +13,24 @@ interface FieldContactModalProps {
   onHide: () => void;
 }
 
-const mapApiTitleToRadio = (title?: string): "DM" | "RM" | "" => {
+const formatApiTitle = (title: string): string => {
   if (!title) return "";
 
   const t = title.toLowerCase();
 
-  if (t.includes("district")) return "DM";
-  if (t.includes("regional")) return "RM";
+  if (t === "dm" || t.includes("district")) return "District Managers";
+  if (t === "rm" || t.includes("regional")) return "Regional Directors";
+
+  return "";
+};
+
+const mapApiTitleToRadio = (title: string): string => {
+  if (!title) return "";
+
+  const t = title.toLowerCase();
+
+  if (t === "dm" || t.includes("district")) return "DM";
+  if (t === "rm" || t.includes("regional")) return "RD";
 
   return "";
 };
@@ -54,12 +65,17 @@ export function FieldContactModal({ visible, onHide }: FieldContactModalProps) {
           <FieldContactEditForm
             defaultValues={{
               ...leaderData,
-              title: mapApiTitleToRadio(leaderData?.title),
+              title: mapApiTitleToRadio(leaderData?.title || ""),
             }}
             onHide={onHide}
           />
         ) : (
-          <FieldContactViewMode data={leaderData} />
+          <FieldContactViewMode
+            data={{
+              ...leaderData,
+              title: formatApiTitle(leaderData?.title || ""),
+            }}
+          />
         )}
       </>
     );
@@ -69,7 +85,7 @@ export function FieldContactModal({ visible, onHide }: FieldContactModalProps) {
     <div className="p-2">
       <h2 className="text-lg font-semibold text-gray-900">RD or DM</h2>
       <p className="text-sm font-normal text-[#475467]">
-        Regional Directors or District Managers{" "}
+        Regional Directors or District Managers
       </p>
     </div>
   );

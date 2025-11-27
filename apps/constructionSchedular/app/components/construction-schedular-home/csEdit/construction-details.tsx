@@ -180,8 +180,9 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
                     onAddNew={handleAdd}
                     loading={isLoading}
                     addFormFields={getAddModalFormFields(field.key) ?? []}
-                    form={form}
                     isDeleteLoading={isDeletePending}
+                    labelKey="name"
+                    valueKey="code"
                   />
                 )}
               />
@@ -260,8 +261,9 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
                           getAddModalFormFields(field.name ?? "") ?? []
                         }
                         dropdownKey={field?.dropdownKey ?? ""}
-                        form={form}
                         isDeleteLoading={isDeletePending}
+                        labelKey="name"
+                        valueKey="code"
                       />
                     )}
                   />

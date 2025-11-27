@@ -6,10 +6,18 @@ import StorePlanner from "./tabs/store-planner-tab";
 import SignTab from "./tabs/sign-tab";
 import UtilitiesTab from "./tabs/utilities-tab";
 import PermitExpeditorTab from "./tabs/permit-expeditor-tab";
+import PunchListTab from "./tabs/punch-list-tab";
 
-// Main Tab Container
 export default function ProjectTabs() {
   const [activeIndex, setActiveIndex] = useState(0);
+
+  const TABS = [
+    { label: "Store Planner", component: <StorePlanner />, bg: true },
+    { label: "Sign", component: <SignTab /> },
+    { label: "Permit Expeditor", component: <PermitExpeditorTab /> },
+    { label: "Utilities", component: <UtilitiesTab />, bg: true },
+    { label: "Punchlist", component: <PunchListTab />, bg: true },
+  ];
 
   return (
     <div className="bg-[#CEF5DB] border border-gray-400">
@@ -18,25 +26,15 @@ export default function ProjectTabs() {
         onTabChange={(e) => setActiveIndex(e.index)}
         className="bg-[#CEF5DB]"
       >
-        <TabPanel
-          header="Store Planner"
-          headerStyle={{ backgroundColor: "#CEF5DB" }}
-        >
-          <StorePlanner />
-        </TabPanel>
-
-        <TabPanel header="Sign">
-          <SignTab />
-        </TabPanel>
-         <TabPanel header="Permit Expeditor">
-          <PermitExpeditorTab />
-        </TabPanel>
-        <TabPanel
-          header="Utilites"
-          headerStyle={{ backgroundColor: "#CEF5DB" }}
-        >
-          <UtilitiesTab />
-        </TabPanel>
+        {TABS.map((tab, index) => (
+          <TabPanel
+            key={index}
+            header={tab.label}
+            headerStyle={tab.bg ? { backgroundColor: "#CEF5DB" } : {}}
+          >
+            {tab.component}
+          </TabPanel>
+        ))}
       </TabView>
     </div>
   );
