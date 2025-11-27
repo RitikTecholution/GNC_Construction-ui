@@ -104,7 +104,7 @@ export function SignTab() {
                 onChange={(e) => setSalesSF(e.value ?? null)}
                 dateFormat="mm/dd/yy"
                 showIcon
-                placeholder="Select Sales SF Date"
+                placeholder=""
                 className="w-100 h-8 cs-calendar"
               />
             </div>

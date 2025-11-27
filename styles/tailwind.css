@@ -67,3 +67,13 @@
 .p-tabview .p-tabview-panels {
   background: #CEF5DB !important;
 }
+
+/* Hover on active tab (optional) */
+.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link:hover {
+  background-color: #F0FFFB !important; /* slightly darker green */
+}
+
+.no-wrap-permit-table tr > span {
+  white-space: nowrap !important;
+  display: inline-block;
+}

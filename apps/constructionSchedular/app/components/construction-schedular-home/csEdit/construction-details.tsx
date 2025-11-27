@@ -235,7 +235,7 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
                         onChange={(e) => setSalesSF(e.value ?? null)}
                         dateFormat="mm/dd/yy"
                         showIcon
-                        placeholder="Select Sales SF Date"
+                        placeholder=""
                         className="cs-calendar w-50 h-8"
                       />
                     )}
@@ -289,7 +289,7 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
                   onChange={(e) => setSalesSF(e.value ?? null)}
                   dateFormat="mm/dd/yy"
                   showIcon
-                  placeholder="Select Sales SF Date"
+                  placeholder=""
                   className="cs-calendar w-50 h-8"
                 />
               )}
@@ -372,7 +372,7 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
                   onChange={(e) => setSalesSF(e.value ?? null)}
                   dateFormat="mm/dd/yy"
                   showIcon
-                  placeholder="Select Sales SF Date"
+                  placeholder=""
                   className="cs-calendar w-50 h-8"
                 />
               )}
@@ -392,7 +392,7 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
                   onChange={(e) => setSalesSF(e.value ?? null)}
                   dateFormat="mm/dd/yy"
                   showIcon
-                  placeholder="Select Sales SF Date"
+                  placeholder=""
                   className="cs-calendar w-50 h-8"
                 />
               )}
@@ -412,7 +412,7 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
                   onChange={(e) => setSalesSF(e.value ?? null)}
                   dateFormat="mm/dd/yy"
                   showIcon
-                  placeholder="Select Sales SF Date"
+                  placeholder=""
                   className="cs-calendar w-50 h-8"
                 />
               )}
