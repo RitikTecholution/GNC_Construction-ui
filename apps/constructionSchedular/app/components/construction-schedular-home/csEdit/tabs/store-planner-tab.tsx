@@ -210,7 +210,7 @@ export function StorePlanner() {
                     onChange={(e) => setSalesSF(e.value ?? null)}
                     dateFormat="mm/dd/yy"
                     showIcon
-                    placeholder="Select Sales SF Date"
+                    placeholder=""
                     className="w-41 h-8 cs-calendar"
                   />
                 </div>
@@ -312,7 +312,7 @@ export function StorePlanner() {
                 onChange={(e) => setSalesSF(e.value ?? null)}
                 dateFormat="mm/dd/yy"
                 showIcon
-                placeholder="Select Sales SF Date"
+                placeholder=""
                 className="w-full h-8 cs-calendar"
               />
             </div>
