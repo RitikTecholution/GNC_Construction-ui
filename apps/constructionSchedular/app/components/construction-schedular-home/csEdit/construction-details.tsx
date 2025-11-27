@@ -4,7 +4,7 @@ import { InputText } from "primereact/inputtext";
 import { Checkbox } from "primereact/checkbox";
 import { CommonButton, CSDropdown } from "@libs/ui";
 import { Calendar } from "primereact/calendar";
-import { useDeleteParalegal, useGetProjectOptions, addNewDropdownOptionForParalegal } from "../../../services";
+import { useDeleteParalegal, useDeleteRepresentative, useGetProjectOptions, addNewDropdownOptionForParalegal, addNewDropdownOptionForRepresentative } from "../../../services";
 import toast from "react-hot-toast";
 import { getAxiosErrorMessage } from "@libs/utils";
 import {
@@ -35,6 +35,8 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
 
   const { mutate: deleteParalegal, isPending: isDeleteParalegalPending } =
     useDeleteParalegal();
+  const { mutate: deleteRepresentative, isPending: isDeleteRepresentativePending } =
+    useDeleteRepresentative();
 
   useEffect(() => {
     if (isError) {
@@ -47,7 +49,7 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
     dropdownKey?: string,
     handleCancelAdd?: () => void,
   ) => {
-    console.log("Adding data:", formData, formData.paralegal);
+    console.log("Adding data:", formData, dropdownKey);
 
     switch (dropdownKey) {
       case "paralegals":
@@ -64,11 +66,11 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
           setIsPromisePending(false);
         }); 
         break;
-      case "Representative":
+      case "representatives":
         // Call add representative service here
         setIsPromisePending(true);
-        addNewDropdownOptionForParalegal(formData.paralegal).then(() => {
-          toast.success("Paralegal added successfully");
+        addNewDropdownOptionForRepresentative(formData.representative).then(() => {
+          toast.success("Representative added successfully");
           refetch();
           handleCancelAdd && handleCancelAdd();
         }).catch((error) => {
@@ -105,7 +107,7 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
     (value: string, cancel: () => void) => void
   > = {
     paralegals: createDeleteHandler(deleteParalegal, "paralegal"),
-    Representative: createDeleteHandler(undefined, "Representative"),
+    representatives: createDeleteHandler(deleteRepresentative, "representative"),
     // TODO: ADD for other dropdowns , refer the dropdown keys present in the obj constructionInfoFields/leftSideDropdownFields
   };
 
@@ -133,7 +135,7 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
     },
   ];
 
-  const deletePending = [isDeleteParalegalPending];
+  const deletePending = [isDeleteParalegalPending || false, isDeleteRepresentativePending || false];
 
   const isDeletePending = deletePending.some(Boolean);
 

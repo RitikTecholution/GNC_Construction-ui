@@ -20,3 +20,21 @@ export function useDeleteParalegal() {
     },
   });
 }
+
+export function useDeleteRepresentative() {
+  return useMutation({
+    mutationFn: async (representativeId: string) => {
+      const response = await apiConnector(
+        "DELETE",
+        `${BASE_URL}/projects/representatives/${representativeId}`,
+        undefined,
+        {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      );
+
+      return response.data?.data;
+    },
+  });
+}
