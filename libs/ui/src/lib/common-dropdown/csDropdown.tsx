@@ -28,7 +28,7 @@ export interface ReusableDropdownProps extends Omit<DropdownProps, "options"> {
     dropdownKey: string,
     handleCancelDelete: () => void,
   ) => void;
-  onAddNew?: (formData: Record<string, string>, dropdownKey?: string) => void;
+  onAddNew?: (formData: Record<string, string>, dropdownKey?: string, handleCancelAdd?: () => void) => void;
   addNewLabel?: string;
   addFormFields?: FormField[];
   showModal?: boolean;
@@ -36,6 +36,7 @@ export interface ReusableDropdownProps extends Omit<DropdownProps, "options"> {
   label: string;
   form: any;
   isDeleteLoading?: boolean;
+  isLoading?: boolean;
   dropdownKey?: string;
 }
 
@@ -93,6 +94,7 @@ export const CSDropdown: React.FC<ReusableDropdownProps> = ({
   form,
   label,
   isDeleteLoading,
+  isLoading,
   dropdownKey,
   ...dropdownProps
 }) => {
@@ -110,7 +112,7 @@ export const CSDropdown: React.FC<ReusableDropdownProps> = ({
     defaultValues: {} as any,
     onSubmit: async ({ value }) => {
       console.log("Add modal Form Values:", value);
-      onAddNew?.(value, dropdownKey ?? "");
+      onAddNew?.(value, dropdownKey ?? "", handleCancelAdd);
     },
   });
   // Add the "Add New" option as the first option
@@ -172,9 +174,8 @@ export const CSDropdown: React.FC<ReusableDropdownProps> = ({
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    addForm.handleSubmit();
-
-    setShowModal?.(false);
+    addForm.handleSubmit(handleCancelAdd);
+    // setShowModal?.(false);
   };
 
   // Custom template for dropdown items
@@ -293,7 +294,8 @@ export const CSDropdown: React.FC<ReusableDropdownProps> = ({
                 <Button
                   type="submit"
                   severity="danger"
-                  label="Add"
+                  disabled={isLoading}
+                  label={isLoading?"Adding...":"Add"}
                   className="px-4 py-2 bg-[#E31837] text-white rounded-md border border-[#E31837]"
                 />
               </div>
