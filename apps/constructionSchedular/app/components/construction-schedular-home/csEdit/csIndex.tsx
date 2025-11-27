@@ -105,7 +105,7 @@ function ConstructionSchedularEdit() {
         navigateRight={navigateRight}
         estimationNumber={currentEstimation}
       />
-      <div className="p-6 space-y-5 bg-white rounded-lg shadow-md">
+      <div className="p-2 space-y-2 bg-white rounded-lg shadow-md">
         <div className="p-2 bg-orange-100 rounded-lg shadow-sm">
           <SiteDetails data={data} />
           <SiteConstructionDetails data={siteConstructionDetails.data} />

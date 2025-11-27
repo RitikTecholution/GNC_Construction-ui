@@ -4,7 +4,7 @@ import { InputText } from "primereact/inputtext";
 import { Checkbox } from "primereact/checkbox";
 import { CommonButton, CSDropdown } from "@libs/ui";
 import { Calendar } from "primereact/calendar";
-import { useDeleteParalegal, useGetProjectOptions } from "../../../services";
+import { useDeleteParalegal, useGetProjectOptions, addNewDropdownOptionForParalegal } from "../../../services";
 import toast from "react-hot-toast";
 import { getAxiosErrorMessage } from "@libs/utils";
 import {
@@ -16,9 +16,12 @@ interface SiteConstructionDetailsProps {
 }
 export default function SiteConstructionDetails(props: SiteConstructionDetailsProps) {
   const [salesSF, setSalesSF] = useState<Date | null>(null);
+  const [isPromisePending, setIsPromisePending] = useState<boolean>(false);
   const [currentConstructioinSite, setCurrentConstructionSite] = useState<any>(1);
   const form = useForm({
-    defaultValues: {} as any,
+    defaultValues: {
+      
+    } as any,
     onSubmit: async ({ value }) => console.log("Form Values:", value),
   });
 
@@ -27,6 +30,7 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
     isLoading,
     error,
     isError,
+    refetch
   } = useGetProjectOptions(true);
 
   const { mutate: deleteParalegal, isPending: isDeleteParalegalPending } =
@@ -41,8 +45,40 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
   const handleAdd = (
     formData: Record<string, string>,
     dropdownKey?: string,
+    handleCancelAdd?: () => void,
   ) => {
-    console.log("Adding data:", formData);
+    console.log("Adding data:", formData, formData.paralegal);
+
+    switch (dropdownKey) {
+      case "paralegals":
+        // Call add paralegal service here
+        setIsPromisePending(true);
+        addNewDropdownOptionForParalegal(formData.paralegal).then(() => {
+          toast.success("Paralegal added successfully");
+          refetch();
+          handleCancelAdd && handleCancelAdd();
+        }).catch((error) => {
+          toast.error(getAxiosErrorMessage(error));
+        }).
+        finally(() => {
+          setIsPromisePending(false);
+        }); 
+        break;
+      case "Representative":
+        // Call add representative service here
+        setIsPromisePending(true);
+        addNewDropdownOptionForParalegal(formData.paralegal).then(() => {
+          toast.success("Paralegal added successfully");
+          refetch();
+          handleCancelAdd && handleCancelAdd();
+        }).catch((error) => {
+          toast.error(getAxiosErrorMessage(error));
+        }).
+        finally(() => {
+          setIsPromisePending(false);
+        }); 
+        break;
+    }
   };
 
   const onDeleteError = (error: any) => {
@@ -52,6 +88,7 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
   const onDeleteSuccess = (key: string, modalCloseHandler: () => void) => {
     toast.success(`${key} deleted successfully`);
     modalCloseHandler();
+    refetch();
   };
 
   function createDeleteHandler(deleteFn: any, entityName: string) {
@@ -68,6 +105,7 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
     (value: string, cancel: () => void) => void
   > = {
     paralegals: createDeleteHandler(deleteParalegal, "paralegal"),
+    Representative: createDeleteHandler(undefined, "Representative"),
     // TODO: ADD for other dropdowns , refer the dropdown keys present in the obj constructionInfoFields/leftSideDropdownFields
   };
 
@@ -213,6 +251,7 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
                         }
                         onChange={(e) => fld.handleChange(e.value)}
                         onDelete={handleDelete}
+                        isLoading={isPromisePending}
                         onAddNew={handleAdd}
                         loading={isLoading}
                         addFormFields={
