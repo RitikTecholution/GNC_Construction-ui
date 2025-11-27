@@ -231,7 +231,13 @@ stages:
         
         docker build --no-cache -f apps/constructionSchedular/Dockerfile \
           --build-arg ENV="qa" \
-          --build-arg VITE_CS_MODE_BASE_NAME="mode/Construction%20Schedular" \
+          --build-arg VITE_CS_MODE_BASE_NAME="mode/ConstructionSchedule%20Mode" \
+          --build-arg VITE_ESTIMATION_SERVICE_BASE_URL="https://qagcp.gnc-hq.com/api/cs/v1" \
+          --build-arg VITE_CW_BACKEND_URL="https://qa-cw.gcp.gnc-hq.com" \
+          --build-arg VITE_ELLM_SERVICE_BASE_URL="https://qa-egpt.gcp.gnc-hq.com" \
+          --build-arg VITE_GNC_PCE_ASSISTANT_NAME="projectcostestimator" \
+          --build-arg VITE_WEBSOCKET_URL="wss://qa-egpt.gcp.gnc-hq.com/graphql" \
+          --build-arg VITE_APPSEC_URL="https://qa-appsec.gcp.gnc-hq.com" \
           -t $(dockerRegistryPath)/constructionschedular-app:$(semanticVersion) \
           -t $(dockerRegistryPath)/constructionschedular-app:latest \
           .
