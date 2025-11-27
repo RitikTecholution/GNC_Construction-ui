@@ -4,7 +4,12 @@ import { Calendar } from "primereact/calendar";
 
 const columns: any = [
   { field: "", header: "", type: "blank" },
-  { field: "notApplicable", header: "Not Applicable", type: "checkbox" },
+  {
+    field: "notApplicable",
+    header: "Not Applicable",
+    type: "checkbox",
+    className: "text-center",
+  },
   { field: "company", header: "Company", type: "text" },
   { field: "telephone", header: "Telephone", type: "text" },
   { field: "setupRequested", header: "Setup Requested", type: "text" },

@@ -16,15 +16,13 @@ export interface FormField {
 }
 
 export interface DropdownOption {
-  label: string;
-  value: any;
   [key: string]: any;
 }
 
 export interface ReusableDropdownProps extends Omit<DropdownProps, "options"> {
   options: DropdownOption[];
   onDelete?: (
-    data: { label: string; value: string },
+    data: any,
     dropdownKey: string,
     handleCancelDelete: () => void,
   ) => void;
@@ -34,10 +32,11 @@ export interface ReusableDropdownProps extends Omit<DropdownProps, "options"> {
   showModal?: boolean;
   onModalClose?: () => void;
   label: string;
-  form: any;
   isDeleteLoading?: boolean;
   isLoading?: boolean;
   dropdownKey?: string;
+  labelKey?: string;
+  valueKey?: string;
 }
 
 export type FormInputProps = {
@@ -91,11 +90,12 @@ export const CSDropdown: React.FC<ReusableDropdownProps> = ({
   onModalClose,
   value,
   onChange,
-  form,
   label,
   isDeleteLoading,
   isLoading,
   dropdownKey,
+  labelKey = "label",
+  valueKey = "value",
   ...dropdownProps
 }) => {
   const [internalShowModal, setInternalShowModal] = useState(false);
@@ -123,8 +123,8 @@ export const CSDropdown: React.FC<ReusableDropdownProps> = ({
     },
     ...options.map((o) => {
       return {
-        label: o.name,
-        value: o.code,
+        label: o?.[labelKey],
+        value: o?.[valueKey],
       };
     }),
   ];

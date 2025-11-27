@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useCallback } from "react";
+import React, { useEffect, useMemo, useCallback, useState } from "react";
 import { Dialog } from "primereact/dialog";
 import {
   Calendar,
@@ -51,23 +51,37 @@ const LocationMarkerSvg = () => (
 export function LeaseInformationModal({
   visible,
   onHide,
-  onLeftClick,
-  onRightClick,
 }: {
   visible: boolean;
   onHide: () => void;
-  onLeftClick?: () => void;
-  onRightClick?: () => void;
 }) {
   const estimationNumber =
     Number(
       new URLSearchParams(window.location.search).get("estimationNumber"),
     ) || 66;
 
+  const [currentIndex, setCurrentIndex] = useState(0);
+
   const { data, isLoading, isError, error } = useLeaseInformation(
     estimationNumber,
     visible,
   );
+
+  useEffect(() => {
+    if (visible) {
+      setCurrentIndex(0);
+    }
+  }, [visible, data?.length]);
+
+  const handleLeftClick = () => {
+    if (currentIndex === 0) return;
+    setCurrentIndex((prev) => prev - 1);
+  };
+
+  const handleRightClick = () => {
+    if (currentIndex === data?.length - 1) return;
+    setCurrentIndex((prev) => prev + 1);
+  };
 
   useEffect(() => {
     if (isError) {
@@ -79,41 +93,45 @@ export function LeaseInformationModal({
     () => [
       {
         label: "Project Status",
-        value: data?.leaseInformation?.projectStatus || "--",
+        value: data?.[currentIndex]?.leaseInformation?.projectStatus || "--",
         icon: <ProjectSvg />,
       },
       {
         label: "Project Type",
-        value: data?.leaseInformation?.projectType || "--",
+        value: data?.[currentIndex]?.leaseInformation?.projectType || "--",
         icon: <LocationMarkerSvg />,
       },
       {
         label: "Lease Type",
-        value: data?.leaseInformation?.leaseType || "--",
+        value: data?.[currentIndex]?.leaseInformation?.leaseType || "--",
         icon: <Calendar size={16} />,
       },
       {
         label: "Gross Leasable Area",
-        value: data?.leaseInformation?.grossLeasableArea || "--",
+        value:
+          data?.[currentIndex]?.leaseInformation?.grossLeasableArea || "--",
         icon: <Calendar size={16} />,
       },
     ],
-    [data?.leaseInformation],
+    [data, currentIndex],
   );
 
   const contactInfo = useMemo(
     () => [
-      { title: "Attorney", value: data?.contactInformation?.attorney || "--" },
+      {
+        title: "Attorney",
+        value: data?.[currentIndex]?.contactInformation?.attorney || "--",
+      },
       {
         title: "Paralegal",
-        value: data?.contactInformation?.paralegal || "--",
+        value: data?.[currentIndex]?.contactInformation?.paralegal || "--",
       },
       {
         title: "Representative",
-        value: data?.contactInformation?.representative || "--",
+        value: data?.[currentIndex]?.contactInformation?.representative || "--",
       },
     ],
-    [data?.contactInformation],
+    [currentIndex, data],
   );
 
   const timeline = useMemo(
@@ -121,44 +139,57 @@ export function LeaseInformationModal({
       {
         title: "Contact Sheet Distributed",
         value:
-          formatDate(data?.projectTimeline?.contactSheetDistributed) || "--",
+          formatDate(
+            data?.[currentIndex]?.projectTimeline?.contactSheetDistributed,
+          ) || "--",
       },
       {
         title: "In House",
-        value: formatDate(data?.projectTimeline?.inHouse) || "--",
+        value:
+          formatDate(data?.[currentIndex]?.projectTimeline?.inHouse) || "--",
       },
       {
         title: "Construction Comments Received",
         value:
-          formatDate(data?.projectTimeline?.constructionCommentsReceived) ||
-          "--",
+          formatDate(
+            data?.[currentIndex]?.projectTimeline?.constructionCommentsReceived,
+          ) || "--",
       },
       {
         title: "Red Line Out",
-        value: formatDate(data?.projectTimeline?.redLineOut) || "--",
+        value:
+          formatDate(data?.[currentIndex]?.projectTimeline?.redLineOut) || "--",
       },
       {
         title: "Red Line Received",
-        value: formatDate(data?.projectTimeline?.redLineReceived) || "--",
+        value:
+          formatDate(data?.[currentIndex]?.projectTimeline?.redLineReceived) ||
+          "--",
       },
       {
         title: "GNC Signed",
-        value: formatDate(data?.projectTimeline?.gncsSigned) || "--",
+        value:
+          formatDate(data?.[currentIndex]?.projectTimeline?.gncsSigned) || "--",
       },
       {
         title: "Fully Signed",
-        value: formatDate(data?.projectTimeline?.fullySigned) || "--",
+        value:
+          formatDate(data?.[currentIndex]?.projectTimeline?.fullySigned) ||
+          "--",
       },
       {
         title: "Lease Extract Sent",
-        value: formatDate(data?.projectTimeline?.leaseExtractSent) || "--",
+        value:
+          formatDate(data?.[currentIndex]?.projectTimeline?.leaseExtractSent) ||
+          "--",
       },
       {
         title: "Rent Start",
-        value: formatDate(data?.projectTimeline?.rentStart) || "--",
+        value:
+          formatDate(data?.[currentIndex]?.projectTimeline?.rentStart) || "--",
       },
     ],
-    [data?.projectTimeline],
+    [data, currentIndex],
   );
 
   const renderContent = useCallback(() => {
@@ -227,44 +258,43 @@ export function LeaseInformationModal({
             <p className="font-semibold text-base text-[#0F172A] mb-2">
               Penalty
             </p>
-            <p className="bg-[#F8FAFC] p-2 min-h-32 rounded-lg wrap-break-word whitespace-normal">
-              {data?.penalty}
+            <p className="bg-[#F8FAFC] p-2 min-h-32 rounded-lg break-words whitespace-normal">
+              {data?.[currentIndex]?.penalty}
             </p>
           </div>
           <div className="bg-white border border-[#E2E8F0] rounded-lg p-4">
             <p className="font-semibold text-base text-[#0F172A] mb-2">
               Comments
             </p>
-            <p className="bg-[#F8FAFC] min-h-32 p-2 rounded-lg wrap-break-word whitespace-normal">
-              {data?.comments}
+            <p className="bg-[#F8FAFC] min-h-32 p-2 rounded-lg break-words whitespace-normal">
+              {data?.[currentIndex]?.comments}
             </p>
           </div>
         </div>
       </div>
     );
-  }, [
-    isLoading,
-    topMeta,
-    contactInfo,
-    timeline,
-    data?.penalty,
-    data?.comments,
-  ]);
+  }, [isLoading, topMeta, contactInfo, timeline, data, currentIndex]);
 
   return (
     <Dialog
       header={
         <div className="flex items-center gap-2 pl-4">
           <button
-            className="p-1 hover:bg-gray-100 rounded cursor-pointer"
-            onClick={onLeftClick}
+            className="p-1 hover:bg-gray-100 rounded cursor-pointer disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent"
+            onClick={handleLeftClick}
+            disabled={currentIndex === 0}
           >
             <ChevronLeft size={20} />
           </button>
-          <span className="text-sm text-[#344054] font-medium">1/2</span>
+          <span className="text-sm text-[#344054] font-medium">
+            {isLoading
+              ? "-- / --"
+              : `${currentIndex + 1 || 0} / ${data?.length}`}
+          </span>
           <button
-            className="p-1 hover:bg-gray-100 rounded cursor-pointer"
-            onClick={onRightClick}
+            className="p-1 hover:bg-gray-100 rounded cursor-pointer disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent"
+            onClick={handleRightClick}
+            disabled={currentIndex === data?.length - 1}
           >
             <ChevronRight size={20} />
           </button>

@@ -2,8 +2,6 @@ import React, { useEffect, useState, useRef, useCallback } from "react";
 import { SiteDetails } from "./site-details";
 import SiteConstructionDetails from "./construction-details";
 import { Navbar } from "../../layout/navbar";
-import { apiConnector } from "@libs/services";
-import { useQuery } from "@tanstack/react-query";
 import { useConstructionSchedulerData } from "../../../services/construction-schedular-form/cs.form.services";
 import { toast } from "react-hot-toast";
 import { ProgressSpinner } from "primereact/progressspinner";
@@ -13,7 +11,9 @@ import { useSiteConstructionDetails } from "../../../services/construction-sched
 function ConstructionSchedularEdit() {
   const params = new URLSearchParams(window.location.search);
   const [currentEstimation, setCurrentEstimation] = useState<number>(
-    params.get("estimationNumber") ? Number(params.get("estimationNumber")) : 66
+    params.get("estimationNumber")
+      ? Number(params.get("estimationNumber"))
+      : 66,
   );
   const [headerState, setHeaderState] = useState<string>("closed");
   const [storeHeader, setStoreHeader] = useState<string>("");
@@ -36,7 +36,7 @@ function ConstructionSchedularEdit() {
       setStoreHeader(data.data.header.storeType || "");
     }
   }, [data]);
-  
+
   // Handle loading state
   if (isLoading || isConstructionLoading) {
     return (
@@ -70,13 +70,13 @@ function ConstructionSchedularEdit() {
 
   // Main render
   const navigateLeft = () => {
-    const neighbors = data.data.neighbors;
+    const neighbors = data?.data?.neighbors;
     if (neighbors.hasPrevious) {
       setCurrentEstimation(neighbors.prevCenterNbr);
       window.history.replaceState(
         null,
         "",
-        `?estimationNumber=${neighbors.prevCenterNbr}`
+        `?estimationNumber=${neighbors.prevCenterNbr}`,
       );
     } else {
       toast.error("No previous estimation available");
@@ -84,13 +84,13 @@ function ConstructionSchedularEdit() {
   };
   //   Navigate right function can be added similarly
   const navigateRight = () => {
-    const neighbors = data.data.neighbors;
+    const neighbors = data?.data?.neighbors;
     if (neighbors.hasNext) {
       setCurrentEstimation(neighbors.nextCenterNbr);
       window.history.replaceState(
         null,
         "",
-        `?estimationNumber=${neighbors.nextCenterNbr}`
+        `?estimationNumber=${neighbors.nextCenterNbr}`,
       );
     } else {
       toast.error("No next estimation available");
