@@ -231,7 +231,7 @@ export function Navbar(props: NavbarProps) {
                   onSelect={handleSuggestionSelect}
                   autoFocus
                   disabled={isLoading}
-                  delay={400}
+                  delay={1000}
                 />
               </IconField>
               <Dropdown
