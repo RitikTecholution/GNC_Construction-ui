@@ -44,3 +44,24 @@ export const addNewDropdownOptionForRepresentative = async (
     throw error;
   }
 };
+
+export const addNewDropdownOptionForLeaseStatus = async (
+  optionValue: string,
+) => {
+  try {
+    const response = await apiConnector(
+      "POST",
+      `${BASE_URL}/projects/lease-statuses`,
+      { leaseStatusName: optionValue },               
+        {   
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+      }
+    );
+
+    return response.data;
+  } catch (error) {
+    console.error("Error adding new dropdown option:", error);
+    throw error;
+  }
+};

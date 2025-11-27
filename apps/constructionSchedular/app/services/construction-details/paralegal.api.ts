@@ -38,3 +38,21 @@ export function useDeleteRepresentative() {
     },
   });
 }
+
+export function useDeleteLeaseStatus() {
+  return useMutation({
+    mutationFn: async (leaseStatusId: string) => {
+      const response = await apiConnector(
+        "DELETE",
+        `${BASE_URL}/projects/lease-statuses/${leaseStatusId}`,
+        undefined,
+        {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      );
+
+      return response.data?.data;
+    },
+  });
+}

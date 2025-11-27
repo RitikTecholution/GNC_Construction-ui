@@ -112,7 +112,7 @@ export const CSDropdown: React.FC<ReusableDropdownProps> = ({
     defaultValues: {} as any,
     onSubmit: async ({ value }) => {
       console.log("Add modal Form Values:", value);
-      onAddNew?.(value, dropdownKey ?? "", handleCancelAdd);
+      onAddNew?.(value, dropdownKey ?? "", resetFormAndCloseModal);
     },
   });
   // Add the "Add New" option as the first option
@@ -178,6 +178,11 @@ export const CSDropdown: React.FC<ReusableDropdownProps> = ({
     // setShowModal?.(false);
   };
 
+  const resetFormAndCloseModal = () => {
+    addForm.reset();
+    setShowModal?.(false);
+  };
+
   // Custom template for dropdown items
   const itemTemplate = (option: DropdownOption) => {
     if (option.value === "__ADD_NEW__") {
@@ -236,7 +241,7 @@ export const CSDropdown: React.FC<ReusableDropdownProps> = ({
   };
 
   const handleCancelAdd = () => {
-    setShowModal?.(false);
+    resetFormAndCloseModal();
   };
 
   return (
@@ -263,7 +268,7 @@ export const CSDropdown: React.FC<ReusableDropdownProps> = ({
           style={{ width: "500px" }}
           blockScroll
           draggable={false}
-          onHide={handleCancelAdd}
+          onHide={resetFormAndCloseModal}
           className="[&_.p-dialog-header]:p-4 [&_.p-dialog-content]:p-0 [&_.p-dialog-footer]:p-4"
         >
           <div className="bg-white rounded-lg p-1 w-full max-w-md">
@@ -286,7 +291,7 @@ export const CSDropdown: React.FC<ReusableDropdownProps> = ({
               <div className="flex justify-end space-x-3 mt-6">
                 <button
                   type="button"
-                  onClick={handleCancelAdd}
+                  onClick={resetFormAndCloseModal}
                   className="px-4 py-2 bg-[#F1F5F9] border-[#F1F5F9] rounded-md border text-base text-[#475569] font-medium cursor-pointer"
                 >
                   Cancel
