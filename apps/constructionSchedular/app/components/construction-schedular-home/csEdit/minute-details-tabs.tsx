@@ -7,6 +7,7 @@ import SignTab from "./tabs/sign-tab";
 import UtilitiesTab from "./tabs/utilities-tab";
 import PermitExpeditorTab from "./tabs/permit-expeditor-tab";
 import PunchListTab from "./tabs/punch-list-tab";
+import OsmTab from "./tabs/osm-tab";
 
 export default function ProjectTabs() {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -17,6 +18,7 @@ export default function ProjectTabs() {
     { label: "Permit Expeditor", component: <PermitExpeditorTab /> },
     { label: "Utilities", component: <UtilitiesTab />, bg: true },
     { label: "Punchlist", component: <PunchListTab />, bg: true },
+    { label: "OSM", component: <OsmTab />, bg: true }
   ];
 
   return (

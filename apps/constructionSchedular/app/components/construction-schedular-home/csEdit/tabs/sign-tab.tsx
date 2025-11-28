@@ -72,16 +72,16 @@ export function SignTab() {
             leftColumnsDefs={leftColumnsDefs}
             calendarWidth="w-43"
           />
-          <div className="col-span-12 flex mt-3">
+          <div className="col-span-12 flex mt-3 items-center">
             <label
               htmlFor="status"
-              className="text-sm text-gray-700 text-right"
+              className="text-sm text-gray-700 text-right mr-3"
             >
               Distribution:
             </label>
             <Dropdown
               id="status"
-              className="h-8 text-xs w-full"
+              className="h-8 text-xs w-130"
               value={status}
               options={ []}
               // onChange={(e) => handleChange(fieldName, e.value)}
@@ -89,9 +89,9 @@ export function SignTab() {
           </div>
         </div>
 
-        <div className="col-span-6 flex">
+        <div className="col-span-6 flex mt-[0.6rem]">
           {/* Vertical divider on the left */}
-          <div className="border-l-2 border-dotted border-gray-300 mr-4"></div>
+          <div className="border-l-2 border-dotted border-gray-300 mr-4 -ml-15"></div>
 
           {/* Content */}
           <div className="flex-1">
