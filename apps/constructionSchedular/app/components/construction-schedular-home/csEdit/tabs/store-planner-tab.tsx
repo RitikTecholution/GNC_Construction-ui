@@ -205,13 +205,10 @@ export function StorePlanner() {
                   <span className="text-sm whitespace-nowrap text-[#1e293b]">
                     Sales SF:
                   </span>
-                  <Calendar
-                    value={salesSF}
-                    onChange={(e) => setSalesSF(e.value ?? null)}
-                    dateFormat="mm/dd/yy"
-                    showIcon
-                    placeholder=""
-                    className="w-41 h-8 cs-calendar"
+                 <InputText
+                    value={""}
+                    onChange={() => {}}
+                    className="p-inputtext-sm w-full h-8"
                   />
                 </div>
 
@@ -219,13 +216,10 @@ export function StorePlanner() {
                   <span className="text-sm whitespace-nowrap text-[#1e293b]">
                     Footage:
                   </span>
-                  <Calendar
-                    value={footage}
-                    onChange={(e) => setFootage(e.value ?? null)}
-                    dateFormat="mm/dd/yy"
-                    showIcon
-                    placeholder="Select Footage Date"
-                    className="w-42 h-8 cs-calendar"
+                  <InputText
+                    value={""}
+                    onChange={() => {}}
+                    className="p-inputtext-sm w-full h-8"
                   />
                 </div>
               </div>
