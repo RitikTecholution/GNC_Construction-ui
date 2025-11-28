@@ -109,3 +109,47 @@ export const addNewDropdownOptionForSpaceCondition = async (
     throw error;
   }
 };
+
+// Add Project Manager option
+export const addNewDropdownOptionForProjectManager = async (
+  optionValue: string,
+) => {
+  try {
+    const response = await apiConnector(
+      "POST",
+      `${BASE_URL}/projects/project-managers`,
+      { fullName: optionValue },
+      {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+      }
+    );
+
+    return response.data;
+  } catch (error) {
+    console.error("Error adding new dropdown option:", error);
+    throw error;
+  }
+};
+
+// Add Store Planner option
+export const addNewDropdownOptionForStorePlanner = async (
+  optionValue: string,
+) => {
+  try {
+    const response = await apiConnector(
+      "POST",
+      `${BASE_URL}/projects/store-planners`,
+      { storePlannerName: optionValue },
+      {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+      }
+    );
+
+    return response.data;
+  } catch (error) {
+    console.error("Error adding new dropdown option:", error);
+    throw error;
+  }
+};

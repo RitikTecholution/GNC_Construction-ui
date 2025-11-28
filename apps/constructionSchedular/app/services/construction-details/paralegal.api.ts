@@ -92,3 +92,39 @@ export function useDeleteSpaceCondition() {
     },
   });
 }
+
+export function useDeleteProjectManager() {
+  return useMutation({
+    mutationFn: async (projectManagerId: string) => {
+      const response = await apiConnector(
+        "DELETE",
+        `${BASE_URL}/projects/project-managers/${projectManagerId}`,
+        undefined,
+        {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      );
+
+      return response.data?.data;
+    },
+  });
+}
+
+export function useDeleteStorePlanner() {
+  return useMutation({
+    mutationFn: async (storePlannerId: string) => {
+      const response = await apiConnector(
+        "DELETE",
+        `${BASE_URL}/projects/store-planners/${storePlannerId}`,
+        undefined,
+        {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      );
+
+      return response.data?.data;
+    },
+  });
+}
