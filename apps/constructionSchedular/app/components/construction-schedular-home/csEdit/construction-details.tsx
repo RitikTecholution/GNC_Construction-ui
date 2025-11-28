@@ -4,7 +4,7 @@ import { InputText } from "primereact/inputtext";
 import { Checkbox } from "primereact/checkbox";
 import { CommonButton, CSDropdown } from "@libs/ui";
 import { Calendar } from "primereact/calendar";
-import { useDeleteParalegal, useDeleteRepresentative, useDeleteLeaseStatus, useDeleteDistribution, useGetProjectOptions, addNewDropdownOptionForParalegal, addNewDropdownOptionForRepresentative, addNewDropdownOptionForLeaseStatus, addNewDropdownOptionForDistribution } from "../../../services";
+import { useDeleteParalegal, useDeleteRepresentative, useDeleteLeaseStatus, useDeleteDistribution, useDeleteSpaceCondition, useGetProjectOptions, addNewDropdownOptionForParalegal, addNewDropdownOptionForRepresentative, addNewDropdownOptionForLeaseStatus, addNewDropdownOptionForDistribution, addNewDropdownOptionForSpaceCondition } from "../../../services";
 import toast from "react-hot-toast";
 import { getAxiosErrorMessage } from "@libs/utils";
 import {
@@ -41,6 +41,8 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
     useDeleteLeaseStatus();
   const { mutate: deleteDistribution, isPending: isDeleteDistributionPending } =
     useDeleteDistribution();
+  const { mutate: deleteSpaceCondition, isPending: isDeleteSpaceConditionPending } =
+    useDeleteSpaceCondition();
 
   useEffect(() => {
     if (isError) {
@@ -111,6 +113,19 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
           setIsPromisePending(false);
         }); 
         break;
+      case "spaceConditions":
+        setIsPromisePending(true);
+        addNewDropdownOptionForSpaceCondition(formData.spaceCondition).then(() => {
+          toast.success("Space Condition added successfully");
+          refetch();
+          handleCancelAdd && handleCancelAdd();
+        }).catch((error) => {
+          toast.error(getAxiosErrorMessage(error));
+        }).
+        finally(() => {
+          setIsPromisePending(false);
+        }); 
+        break;
     }
   };
 
@@ -141,6 +156,7 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
     representatives: createDeleteHandler(deleteRepresentative, "representative"),
     leaseStatuses: createDeleteHandler(deleteLeaseStatus, "lease status"),
     distributions: createDeleteHandler(deleteDistribution, "distribution"),
+    spaceConditions: createDeleteHandler(deleteSpaceCondition, "space condition"),
     // TODO: ADD for other dropdowns , refer the dropdown keys present in the obj constructionInfoFields/leftSideDropdownFields
   };
 
@@ -168,7 +184,7 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
     },
   ];
 
-  const deletePending = [isDeleteParalegalPending || false, isDeleteRepresentativePending || false, isDeleteLeaseStatusPending || false, isDeleteDistributionPending || false];
+  const deletePending = [isDeleteParalegalPending || false, isDeleteRepresentativePending || false, isDeleteLeaseStatusPending || false, isDeleteDistributionPending || false, isDeleteSpaceConditionPending || false];
 
   const isDeletePending = deletePending.some(Boolean);
 
