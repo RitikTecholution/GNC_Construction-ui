@@ -19,7 +19,7 @@ const columns: any = [
 ];
 
 const leftColumnsDefs: any = {
-  fontSign: "Font Sign",
+  fontSign: "Front Sign",
   rearSign: "Rear Sign",
   sideSign: "Side Sign",
   bladeSign: "Blade Sign",
@@ -46,7 +46,7 @@ const secondSectionHeaderColumns: any = [
 
 const secondSectionLeftColumnsDefs: any = {
   signDrawings: "Sign Drawings",
-  signQuote: "Sign Quote",
+  signQuote: "Front Sign",
 };
 
 const secondSectionData: any = {
