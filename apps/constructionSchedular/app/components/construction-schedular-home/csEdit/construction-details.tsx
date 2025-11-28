@@ -4,7 +4,7 @@ import { InputText } from "primereact/inputtext";
 import { Checkbox } from "primereact/checkbox";
 import { CommonButton, CSDropdown } from "@libs/ui";
 import { Calendar } from "primereact/calendar";
-import { useDeleteParalegal, useDeleteRepresentative, useDeleteLeaseStatus, useGetProjectOptions, addNewDropdownOptionForParalegal, addNewDropdownOptionForRepresentative, addNewDropdownOptionForLeaseStatus } from "../../../services";
+import { useDeleteParalegal, useDeleteRepresentative, useDeleteLeaseStatus, useDeleteDistribution, useGetProjectOptions, addNewDropdownOptionForParalegal, addNewDropdownOptionForRepresentative, addNewDropdownOptionForLeaseStatus, addNewDropdownOptionForDistribution } from "../../../services";
 import toast from "react-hot-toast";
 import { getAxiosErrorMessage } from "@libs/utils";
 import {
@@ -39,6 +39,8 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
     useDeleteRepresentative();
   const { mutate: deleteLeaseStatus, isPending: isDeleteLeaseStatusPending } =
     useDeleteLeaseStatus();
+  const { mutate: deleteDistribution, isPending: isDeleteDistributionPending } =
+    useDeleteDistribution();
 
   useEffect(() => {
     if (isError) {
@@ -96,6 +98,19 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
           setIsPromisePending(false);
         }); 
         break;
+      case "distributions":
+        setIsPromisePending(true);
+        addNewDropdownOptionForDistribution(formData.distributon).then(() => {
+          toast.success("Distribution added successfully");
+          refetch();
+          handleCancelAdd && handleCancelAdd();
+        }).catch((error) => {
+          toast.error(getAxiosErrorMessage(error));
+        }).
+        finally(() => {
+          setIsPromisePending(false);
+        }); 
+        break;
     }
   };
 
@@ -125,6 +140,7 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
     paralegals: createDeleteHandler(deleteParalegal, "paralegal"),
     representatives: createDeleteHandler(deleteRepresentative, "representative"),
     leaseStatuses: createDeleteHandler(deleteLeaseStatus, "lease status"),
+    distributions: createDeleteHandler(deleteDistribution, "distribution"),
     // TODO: ADD for other dropdowns , refer the dropdown keys present in the obj constructionInfoFields/leftSideDropdownFields
   };
 
@@ -152,7 +168,7 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
     },
   ];
 
-  const deletePending = [isDeleteParalegalPending || false, isDeleteRepresentativePending || false, isDeleteLeaseStatusPending || false];
+  const deletePending = [isDeleteParalegalPending || false, isDeleteRepresentativePending || false, isDeleteLeaseStatusPending || false, isDeleteDistributionPending || false];
 
   const isDeletePending = deletePending.some(Boolean);
 
