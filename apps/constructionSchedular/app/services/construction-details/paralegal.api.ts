@@ -74,3 +74,21 @@ export function useDeleteDistribution() {
     },
   });
 }
+
+export function useDeleteSpaceCondition() {
+  return useMutation({
+    mutationFn: async (spaceConditionId: string) => {
+      const response = await apiConnector(
+        "DELETE",
+        `${BASE_URL}/projects/space-conditions/${spaceConditionId}`,
+        undefined,
+        {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      );
+
+      return response.data?.data;
+    },
+  });
+}

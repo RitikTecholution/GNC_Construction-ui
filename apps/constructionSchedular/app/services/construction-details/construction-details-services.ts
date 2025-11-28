@@ -87,3 +87,25 @@ export const addNewDropdownOptionForDistribution = async (
     throw error;
   }
 };
+
+// Add Space Condition option
+export const addNewDropdownOptionForSpaceCondition = async (
+  optionValue: string,
+) => {
+  try {
+    const response = await apiConnector(
+      "POST",
+      `${BASE_URL}/projects/space-conditions`,
+      { spaceConditionName: optionValue },
+      {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+      }
+    );
+
+    return response.data;
+  } catch (error) {
+    console.error("Error adding new dropdown option:", error);
+    throw error;
+  }
+};
