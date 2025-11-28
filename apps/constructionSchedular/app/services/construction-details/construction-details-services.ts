@@ -65,3 +65,25 @@ export const addNewDropdownOptionForLeaseStatus = async (
     throw error;
   }
 };
+
+// Add Distribution option
+export const addNewDropdownOptionForDistribution = async (
+  optionValue: string,
+) => {
+  try {
+    const response = await apiConnector(
+      "POST",
+      `${BASE_URL}/projects/distributions`,
+      { distributionName: optionValue },
+      {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+      }
+    );
+
+    return response.data;
+  } catch (error) {
+    console.error("Error adding new dropdown option:", error);
+    throw error;
+  }
+};
