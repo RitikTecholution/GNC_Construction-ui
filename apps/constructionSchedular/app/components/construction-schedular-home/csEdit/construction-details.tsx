@@ -4,7 +4,7 @@ import { InputText } from "primereact/inputtext";
 import { Checkbox } from "primereact/checkbox";
 import { CommonButton, CSDropdown } from "@libs/ui";
 import { Calendar } from "primereact/calendar";
-import { useDeleteParalegal, useDeleteRepresentative, useDeleteLeaseStatus, useDeleteDistribution, useDeleteSpaceCondition, useGetProjectOptions, addNewDropdownOptionForParalegal, addNewDropdownOptionForRepresentative, addNewDropdownOptionForLeaseStatus, addNewDropdownOptionForDistribution, addNewDropdownOptionForSpaceCondition } from "../../../services";
+import { useDeleteParalegal, useDeleteRepresentative, useDeleteLeaseStatus, useDeleteDistribution, useDeleteSpaceCondition, useDeleteProjectManager, useDeleteStorePlanner, useGetProjectOptions, addNewDropdownOptionForParalegal, addNewDropdownOptionForRepresentative, addNewDropdownOptionForLeaseStatus, addNewDropdownOptionForDistribution, addNewDropdownOptionForSpaceCondition, addNewDropdownOptionForProjectManager, addNewDropdownOptionForStorePlanner } from "../../../services";
 import toast from "react-hot-toast";
 import { getAxiosErrorMessage } from "@libs/utils";
 import {
@@ -43,6 +43,10 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
     useDeleteDistribution();
   const { mutate: deleteSpaceCondition, isPending: isDeleteSpaceConditionPending } =
     useDeleteSpaceCondition();
+  const { mutate: deleteProjectManager, isPending: isDeleteProjectManagerPending } =
+    useDeleteProjectManager();
+  const { mutate: deleteStorePlanner, isPending: isDeleteStorePlannerPending } =
+    useDeleteStorePlanner();
 
   useEffect(() => {
     if (isError) {
@@ -126,6 +130,32 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
           setIsPromisePending(false);
         }); 
         break;
+      case "projectManagers":
+        setIsPromisePending(true);
+        addNewDropdownOptionForProjectManager(formData.projectManager).then(() => {
+          toast.success("Project Manager added successfully");
+          refetch();
+          handleCancelAdd && handleCancelAdd();
+        }).catch((error) => {
+          toast.error(getAxiosErrorMessage(error));
+        }).
+        finally(() => {
+          setIsPromisePending(false);
+        }); 
+        break;
+      case "storePlanners":
+        setIsPromisePending(true);
+        addNewDropdownOptionForStorePlanner(formData.storePlanner).then(() => {
+          toast.success("Store Planner added successfully");
+          refetch();
+          handleCancelAdd && handleCancelAdd();
+        }).catch((error) => {
+          toast.error(getAxiosErrorMessage(error));
+        }).
+        finally(() => {
+          setIsPromisePending(false);
+        }); 
+        break;
     }
   };
 
@@ -157,6 +187,8 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
     leaseStatuses: createDeleteHandler(deleteLeaseStatus, "lease status"),
     distributions: createDeleteHandler(deleteDistribution, "distribution"),
     spaceConditions: createDeleteHandler(deleteSpaceCondition, "space condition"),
+    projectManagers: createDeleteHandler(deleteProjectManager, "project manager"),
+    storePlanners: createDeleteHandler(deleteStorePlanner, "store planner"),
     // TODO: ADD for other dropdowns , refer the dropdown keys present in the obj constructionInfoFields/leftSideDropdownFields
   };
 
@@ -184,7 +216,7 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
     },
   ];
 
-  const deletePending = [isDeleteParalegalPending || false, isDeleteRepresentativePending || false, isDeleteLeaseStatusPending || false, isDeleteDistributionPending || false, isDeleteSpaceConditionPending || false];
+  const deletePending = [isDeleteParalegalPending || false, isDeleteRepresentativePending || false, isDeleteLeaseStatusPending || false, isDeleteDistributionPending || false, isDeleteSpaceConditionPending || false, isDeleteProjectManagerPending || false, isDeleteStorePlannerPending || false];
 
   const isDeletePending = deletePending.some(Boolean);
 
