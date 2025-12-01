@@ -128,3 +128,21 @@ export function useDeleteStorePlanner() {
     },
   });
 }
+
+export function useDeleteStoreFormat() {
+  return useMutation({
+    mutationFn: async (storeFormatId: string) => {
+      const response = await apiConnector(
+        "DELETE",
+        `${BASE_URL}/projects/store-formats/${storeFormatId}`,
+        undefined,
+        {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      );
+
+      return response.data?.data;
+    },
+  });
+}
