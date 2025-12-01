@@ -14,7 +14,7 @@ const columns: any = [
   { field: "required", header: "Required", type: "checkbox" },
   { field: "contact", header: "Contact", type: "text" },
   { field: "telephone", header: "Telephone", type: "text" },
-  { field: "email", header: "Email", type: "text" },
+  { field: "email", header: "E-mail", type: "text" },
   { field: "checkNumber", header: "Check Number", type: "text" },
   { field: "checkAmount", header: "Check Amount", type: "text" },
   { field: "reviewNumber", header: "Review Number", type: "text" },

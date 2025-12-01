@@ -201,7 +201,7 @@ export function StorePlanner() {
               />
 
               <div className="flex flex-col mt-4 gap-3">
-                <div className="flex flex-row items-center gap-3 w-60">
+                <div className="flex flex-row items-center gap-3 w-64">
                   <span className="text-sm whitespace-nowrap text-[#1e293b]">
                     Sales SF:
                   </span>
@@ -212,7 +212,7 @@ export function StorePlanner() {
                   />
                 </div>
 
-                <div className="flex flex-row items-center gap-3 w-60">
+                <div className="flex flex-row items-center gap-3 w-64">
                   <span className="text-sm whitespace-nowrap text-[#1e293b]">
                     Footage:
                   </span>
@@ -240,8 +240,8 @@ export function StorePlanner() {
                 onChange={(e) => setFootage(e.value ?? null)}
                 dateFormat="mm/dd/yy"
                 showIcon
-                placeholder="Select Footage Date"
-                className="h-8 cs-calendar w-41"
+                placeholder=""
+                className="h-8 cs-calendar w-43"
               />
             </div>
             {/*1st table show horiontal scroll till this */}

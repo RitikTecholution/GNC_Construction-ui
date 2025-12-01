@@ -11,7 +11,7 @@ import "primeicons/primeicons.css";
 import { MatrixPrimeTable } from "../matrix-table";
 
 const columns: any = [
-  { field: "required", header: "Required", type: "checkbox" },
+  { field: "", header: "", type: "checkbox" }, // commenting as UX has removed this check box
   { field: "vendor", header: "Vendor", type: "dropdown" },
   { field: "typeOfUse", header: "Type of Use", type: "dropdown" },
 ];
@@ -21,7 +21,7 @@ const leftColumnsDefs: any = {
   fixtures: "Fixtures",
   flooring: "Flooring",
   grille: "Grille",
-  havc: "Hvca",
+  hvca: "HVCA",
   lighting: "Lighting",
   lock: "Lock",
   plexi: "Plex",
@@ -32,7 +32,7 @@ const data: any = {
   fixtures: { ordered: "10/12/2025", installed: "10/18/2025" },
   flooring: { ordered: "10/12/2025", installed: "10/18/2025" },
   grille: { ordered: "10/12/2025", installed: "10/18/2025" },
-  havc: { ordered: "10/12/2025", installed: "10/18/2025" },
+  hvca: { ordered: "10/12/2025", installed: "10/18/2025" },
   lighting: { ordered: "10/12/2025", installed: "10/18/2025" },
   lock: { ordered: "10/12/2025", installed: "10/18/2025" },
   plexi: { ordered: "10/12/2025", installed: "10/18/2025" },
@@ -42,8 +42,8 @@ const rowColumnVisibility ={
   bulk:["vendor"],
   fixtures:["vendor", "typeOfUse"],
   flooring:["vendor", "typeOfUse"],
-  grille:["required", "vendor"],
-  havc:["required", "vendor"],
+  grille:[ "vendor"],
+  hvca:["vendor"],
   lighting:[ "vendor", "typeOfUse"],
   lock:[ "vendor"],
   plexi:["vendor"],
@@ -78,7 +78,7 @@ export function OsmTab() {
               value={value}
               options={(options as any) || []}
               onChange={() => {}}
-              className="ml-[5rem] w-68 p-inputtext-sm h-8"
+              className="ml-[1rem] w-68 p-inputtext-sm h-8"
               placeholder=""
             />
           </div>
