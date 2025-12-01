@@ -153,3 +153,26 @@ export const addNewDropdownOptionForStorePlanner = async (
     throw error;
   }
 };
+
+// Add Store Format option
+export const addNewDropdownOptionForStoreFormat = async (
+  optionValue: string,
+) => {
+  
+  try {
+    const response = await apiConnector(
+      "POST",
+      `${BASE_URL}/projects/store-formats`,
+      { abbreviation: optionValue },
+      {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+      }
+    );
+
+    return response.data;
+  } catch (error) {
+    console.error("Error adding new dropdown option (store format):", error);
+    throw error;
+  }
+};
