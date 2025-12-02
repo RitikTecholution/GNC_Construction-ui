@@ -146,3 +146,21 @@ export function useDeleteStoreFormat() {
     },
   });
 }
+
+export function useDeleteCategory() {
+  return useMutation({
+    mutationFn: async (categoryId: string) => {
+      const response = await apiConnector(
+        "DELETE",
+        `${BASE_URL}/projects/categories/${categoryId}`,
+        undefined,
+        {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      );
+
+      return response.data?.data;
+    },
+  });
+}
