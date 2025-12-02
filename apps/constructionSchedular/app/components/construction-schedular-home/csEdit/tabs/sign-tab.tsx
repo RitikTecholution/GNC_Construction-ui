@@ -12,9 +12,9 @@ import { MatrixPrimeTable } from "../matrix-table";
 
 const columns: any = [
   { field: "required", header: "Required", type: "checkbox" },
-  { field: "ordered", header: "Ordered", type: "date" },
-  { field: "installed", header: "Installed", type: "date" },
-  { field: "actual", header: "Actual", type: "checkbox", className: "mr-4" },
+  { field: "sent", header: "Sent", type: "date" },
+  { field: "received", header: "Received", type: "date" },
+  { field: "completed", header: "Completed", type: "checkbox", className: "mr-4" },
   { field: "issues", header: "issues", type: "checkbox" },
 ];
 
@@ -46,7 +46,7 @@ const secondSectionHeaderColumns: any = [
 
 const secondSectionLeftColumnsDefs: any = {
   signDrawings: "Sign Drawings",
-  signQuote: "Front Sign",
+  signQuote: "Sign Quote",
 };
 
 const secondSectionData: any = {
@@ -97,7 +97,7 @@ export function SignTab() {
           <div className="flex-1">
             <div className="flex flex-row items-center gap-2 w-65">
               <span className="text-sm whitespace-nowrap text-[#1e293b]">
-                Store Planner:
+                MP Completed:
               </span>
               <Calendar
                 value={salesSF}
@@ -116,6 +116,7 @@ export function SignTab() {
                 leftColumnsDefs={secondSectionLeftColumnsDefs}
                 rowColumnVisibility={secondSectionRowColumnVisibility}
                 calendarWidth="w-39"
+                dropdownWidth="w-39"
               />
             </div>
           </div>

@@ -26,6 +26,9 @@ interface MatrixPrimeTableProps {
   rowColumnVisibility?: Record<string, string[]>;
   calendarWidth?: string; // passing calendar width
   dropdownWidth?: string // pass dropdownss width
+  matrixTableSpace?: string // to add the space in between table prop
+  inputFieldWidth?: string // to adjust the input field width 
+  leftColumnsMarginRight?: any // to adjust the alignments of leftcolumnDefs and headercolumns
 }
 
 export const MatrixPrimeTable: React.FC<MatrixPrimeTableProps> = ({
@@ -34,7 +37,10 @@ export const MatrixPrimeTable: React.FC<MatrixPrimeTableProps> = ({
   leftColumnsDefs,
   rowColumnVisibility,
   calendarWidth = "w-[100%] h-6 text-xs", // default small size
-  dropdownWidth = "w-full"
+  dropdownWidth = "w-full",
+  matrixTableSpace = "",
+  inputFieldWidth="w-full h-8",
+  leftColumnsMarginRight={}
 }) => {
   const rowKeys = Object.keys(data); // e.g. ['storePlanner','hvacPlan','survey']
 
@@ -65,7 +71,8 @@ export const MatrixPrimeTable: React.FC<MatrixPrimeTableProps> = ({
           <InputText
             value={(value as string) || ""}
             onChange={() => {}}
-            className="p-inputtext-sm w-full h-8"
+            className={`${inputFieldWidth} p-inputtext-sm h-8`}
+
           />
         );
       case "dropdown":
@@ -74,7 +81,6 @@ export const MatrixPrimeTable: React.FC<MatrixPrimeTableProps> = ({
             value={value}
             options={colDef.options || []}
             onChange={() => {}}
-            // className="w-full p-inputtext-sm h-8"
             className={`${dropdownWidth} p-inputtext-sm h-8`}
             placeholder=""
           />
@@ -97,7 +103,7 @@ export const MatrixPrimeTable: React.FC<MatrixPrimeTableProps> = ({
   };
 
   return (
-    <table className="p-datatable p-component border-separate border-spacing-y-3 border-spacing-x-0 gap-1">
+    <table className={`p-datatable p-component border-separate border-spacing-y-3 border-spacing-x-0 gap-1 ${matrixTableSpace}`}>
         <thead>
           <tr className="text-sm">
             <th></th>
@@ -118,23 +124,23 @@ export const MatrixPrimeTable: React.FC<MatrixPrimeTableProps> = ({
                     {renderCell(rowKey, col, col.field)}
                   </td>
                 ))} */}
-                 {colDefinitions.map((col) => {
-                //  NEW: hide columns not allowed for this row  show/hide colums
-                if (
-                  rowColumnVisibility &&
-                  rowColumnVisibility[rowKey] &&
-                  !rowColumnVisibility[rowKey].includes(col.field)
-                ) {
-                  // return null; // skip cell this will work for contact tab UI 
-                  return <td key={col.field}></td>; 
-                }
+                {colDefinitions.map((col) => {
+                  //  NEW: hide columns not allowed for this row  show/hide colums
+                  if (
+                    rowColumnVisibility &&
+                    rowColumnVisibility[rowKey] &&
+                    !rowColumnVisibility[rowKey].includes(col.field)
+                  ) {
+                    // return null; // skip cell this will work for contact tab UI
+                    return <td key={col.field}></td>;
+                  }
 
-                return (
-                  <td key={col.field} className="gap-5 px-2 text-sm">
-                    {renderCell(rowKey, col, col.field)}
-                  </td>
-                );
-              })}
+                  return (
+                    <td key={col.field} className="gap-5 px-2 text-sm">
+                      {renderCell(rowKey, col, col.field)}
+                    </td>
+                  );
+                })}
               </tr>
             );
           })}
