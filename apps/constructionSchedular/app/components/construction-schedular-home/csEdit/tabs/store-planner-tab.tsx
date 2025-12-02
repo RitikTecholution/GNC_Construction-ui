@@ -233,7 +233,7 @@ export function StorePlanner() {
           <div className="col-span-3">
             <div className="flex flex-row items-center gap-3 w-full mb-10">
               <span className="font-low whitespace-nowrap text-[#1e293b]">
-                Drawing Started:
+                Drawings Started:
               </span>
               <Calendar
                 value={footage}
