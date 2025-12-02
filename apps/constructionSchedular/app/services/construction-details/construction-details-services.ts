@@ -198,3 +198,25 @@ export const addNewDropdownOptionForCategory = async (
     throw error;
   }
 };
+
+// Add Project Status option
+export const addNewDropdownOptionForProjectStatus = async (
+  optionValue: string,
+) => {
+  try {
+    const response = await apiConnector(
+      "POST",
+      `${BASE_URL}/projects/project-statuses`,
+      { projectStatusName: optionValue },
+      {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+      }
+    );
+
+    return response.data;
+  } catch (error) {
+    console.error("Error adding new dropdown option (project status):", error);
+    throw error;
+  }
+};

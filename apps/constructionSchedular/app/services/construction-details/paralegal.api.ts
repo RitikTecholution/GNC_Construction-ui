@@ -147,6 +147,24 @@ export function useDeleteStoreFormat() {
   });
 }
 
+export function useDeleteProjectStatus() {
+  return useMutation({
+    mutationFn: async (projectStatusId: string) => {
+      const response = await apiConnector(
+        "DELETE",
+        `${BASE_URL}/projects/project-statuses/${projectStatusId}`,
+        undefined,
+        {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      );
+
+      return response.data?.data;
+    },
+  });
+}
+
 export function useDeleteCategory() {
   return useMutation({
     mutationFn: async (categoryId: string) => {
