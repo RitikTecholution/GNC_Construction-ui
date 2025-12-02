@@ -4,7 +4,7 @@ import { InputText } from "primereact/inputtext";
 import { Checkbox } from "primereact/checkbox";
 import { CommonButton, CSDropdown } from "@libs/ui";
 import { Calendar } from "primereact/calendar";
-import { useDeleteParalegal, useDeleteRepresentative, useDeleteLeaseStatus, useDeleteDistribution, useDeleteSpaceCondition, useDeleteProjectManager, useDeleteStorePlanner, useDeleteStoreFormat, useGetProjectOptions, addNewDropdownOptionForParalegal, addNewDropdownOptionForRepresentative, addNewDropdownOptionForLeaseStatus, addNewDropdownOptionForDistribution, addNewDropdownOptionForSpaceCondition, addNewDropdownOptionForProjectManager, addNewDropdownOptionForStorePlanner, addNewDropdownOptionForStoreFormat } from "../../../services";
+import { useDeleteParalegal, useDeleteRepresentative, useDeleteLeaseStatus, useDeleteDistribution, useDeleteSpaceCondition, useDeleteProjectManager, useDeleteStorePlanner, useDeleteStoreFormat, useDeleteCategory, useDeleteProjectStatus, useGetProjectOptions, addNewDropdownOptionForParalegal, addNewDropdownOptionForRepresentative, addNewDropdownOptionForLeaseStatus, addNewDropdownOptionForDistribution, addNewDropdownOptionForSpaceCondition, addNewDropdownOptionForProjectManager, addNewDropdownOptionForStorePlanner, addNewDropdownOptionForStoreFormat, addNewDropdownOptionForCategory, addNewDropdownOptionForProjectStatus } from "../../../services";
 import toast from "react-hot-toast";
 import { getAxiosErrorMessage } from "@libs/utils";
 import {
@@ -49,6 +49,10 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
     useDeleteStorePlanner();
   const { mutate: deleteStoreFormat, isPending: isDeleteStoreFormatPending } =
     useDeleteStoreFormat();
+  const { mutate: deleteCategory, isPending: isDeleteCategoryPending } =
+    useDeleteCategory();
+  const { mutate: deleteProjectStatus, isPending: isDeleteProjectStatusPending } =
+    useDeleteProjectStatus();
 
   useEffect(() => {
     if (isError) {
@@ -171,6 +175,32 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
           setIsPromisePending(false);
         });
         break;
+      case "projectStatuses":
+        setIsPromisePending(true);
+        addNewDropdownOptionForProjectStatus(formData.projectStatuses).then(() => {
+          toast.success("Project Status added successfully");
+          refetch();
+          handleCancelAdd && handleCancelAdd();
+        }).catch((error) => {
+          toast.error(getAxiosErrorMessage(error));
+        }).
+        finally(() => {
+          setIsPromisePending(false);
+        });
+        break;
+      case "categories":
+        setIsPromisePending(true);
+        addNewDropdownOptionForCategory(formData.categories).then(() => {
+          toast.success("Category added successfully");
+          refetch();
+          handleCancelAdd && handleCancelAdd();
+        }).catch((error) => {
+          toast.error(getAxiosErrorMessage(error));
+        }).
+        finally(() => {
+          setIsPromisePending(false);
+        });
+        break;
     }
   };
 
@@ -205,6 +235,8 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
     projectManagers: createDeleteHandler(deleteProjectManager, "project manager"),
     storePlanners: createDeleteHandler(deleteStorePlanner, "store planner"),
     storeFormats: createDeleteHandler(deleteStoreFormat, "store format"),
+    categories: createDeleteHandler(deleteCategory, "category"),
+    projectStatuses: createDeleteHandler(deleteProjectStatus, "project status"),
     // TODO: ADD for other dropdowns , refer the dropdown keys present in the obj constructionInfoFields/leftSideDropdownFields
   };
 
@@ -241,6 +273,8 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
     isDeleteProjectManagerPending || false,
     isDeleteStorePlannerPending || false,
     isDeleteStoreFormatPending || false,
+    isDeleteCategoryPending || false,
+    isDeleteProjectStatusPending || false,
   ];
 
   const isDeletePending = deletePending.some(Boolean);
