@@ -32,6 +32,7 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
     isError,
     refetch
   } = useGetProjectOptions(true);
+  
 
   const { mutate: deleteParalegal, isPending: isDeleteParalegalPending } =
     useDeleteParalegal();
@@ -65,7 +66,6 @@ export default function SiteConstructionDetails(props: SiteConstructionDetailsPr
     dropdownKey?: string,
     handleCancelAdd?: () => void,
   ) => {
-    console.log("Adding data:", dropdownKey);
 
     switch (dropdownKey) {
       case "paralegals":
