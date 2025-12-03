@@ -7,6 +7,7 @@ import { estimationService } from "../../../service.instances";
 import { ApiResponse, PaginationList } from "libs/http/http";
 import { EstimationListItem } from "@libs/services";
 import {useDebounce} from '@libs/utils'
+import { useAuthStore } from "@libs/store";
 
 type TableState = {
   search: string;
@@ -25,14 +26,22 @@ const columns: ColumnDef<EstimationListItem>[] = [
 
 export default function EstimationsPage() {
   const navigate = useNavigate();
+  const params = new URLSearchParams(window.location.search);
+  const search = params.get("search") || "";
+  const searchField = params.get("searchField") || "";
+  const page = parseInt(params.get("page") || "0", 10);
+  const baseURL = process.env.VITE_ESTIMATION_SERVICE_BASE_URL || "";
 
+  const permission = useAuthStore((state) => state.rolePermissions);
+  
+  
   const actions = [
     {
       label: "View",
       className:
-        "text-black bg-transparent px-2 py-2 border-gray-900 rounded-lg shadow-sm cursor-pointer dark:hover:bg-gray-700",
+        "text-black px-2 py-2 border-[0.5px] border-gray-800 rounded-lg shadow-sm cursor-pointer hover:text-white hover:bg-blue-600",
       onClick: (row: EstimationListItem) => {
-        navigate(`/edit/${row.estimationNumber}`);
+        navigate(`/edit/${row.estimationNumber}?search=${search}&searchField=${searchField}&page=${page}`);
       },
     },
   ];
@@ -67,8 +76,8 @@ export default function EstimationsPage() {
       return estimationService.findAllEstimations(params);
     },
     placeholderData: keepPreviousData,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    staleTime: 1000,
+    gcTime: 1000,
     retry: 2,
     refetchOnWindowFocus: false,
     structuralSharing: false
@@ -110,6 +119,7 @@ export default function EstimationsPage() {
         }}
         totalItems={data?.data.meta.totalCount || 0}
         onTableStateChange={handleTableStateChange}
+        enableCreate={permission.create}
       />
     </div>
   );

@@ -1,7 +1,7 @@
 export interface Estimation {
   projectDetails: ProjectDetailsData;
   preConstruction: PreConstructionData;
-  construction: any;
+  construction: ConstructionData;
   documentsProvided: DocumentsProvided;
   constructionCostInclusions: ConstructionCostInclusions;
   comments: string;
@@ -53,7 +53,7 @@ export interface PreConstructionSignage {
   secondStorefrontSign: CostingItem;
   awning: CostingItem;
   bladeSign: CostingItem;
-  pylonOrMonumentSign: CostingItem;
+  pylonMonumentSign: CostingItem;
   signageTotal: number;
 }
 
@@ -81,7 +81,7 @@ export interface PreConstructionMiscellaneous {
   firstGrille: CostingItem;
   medecoLock: CostingItem;
   freezerAndIceMachine: CostingItem;
-  secondCrille: CostingItem;
+  secondGrille: CostingItem;
   cooler: CostingItem;
   graphics: CostingItem;
   mainframe: CostingItem;
@@ -102,25 +102,29 @@ export interface PreConstructionData {
 export interface ProjectDetailsData {
   estimationNumber: number | null;
   siteNumber: number | null;
-  siteName: string;
-  city: string;
-  stateCode: string;
-  stateName: string;
-  categoryCode: string;
-  country: string;
-  projectManagerInitials: string;
-  projectManagerFullName: string;
-  locationCode: string;
-  locationName: string;
-  categoryName: string;
-  spaceConditionCode: string;
-  spaceConditionName: string;
+  siteName: string | null;
+  city: string | null;
+  stateCode: string | null;
+  stateName: string | null;
+  categoryCode: string | null;
+  country: string | null;
+  projectManagerInitials: string | null;
+  projectManagerFullName: string | null;
+  locationCode: string | null;
+  locationName: string | null;
+  categoryName: string | null;
+  spaceConditionCode: string | null;
+  spaceConditionName: string | null;
   duration: number | null;
   factor: number | null;
   footage: number | null;
   length: number | null;
   width: number | null;
   exitLights: number | null;
+}
+
+export interface ConstructionData {
+  [key: string]: CostingItem | { [key: string]: CostingItem | number } | number;
 }
 
 // construction - any for now
@@ -174,14 +178,6 @@ export interface ConstructionCostInclusions {
   unionWages: documentsProvideSection;
   lvtFlooring: documentsProvideSection;
 }
-export interface updateEstimationPayload {
+export interface updateEstimationPayload extends Estimation {
   estimationNumber: number | null;
-  projectDetails: ProjectDetailsData;
-  preConstruction: PreConstructionData;
-  construction: any;
-  documentsProvided: DocumentsProvided;
-  constructionCostInclusions: ConstructionCostInclusions;
-  comments: string;
-  totals: ProjectTotals;
-  unlockSegments: boolean;
 }

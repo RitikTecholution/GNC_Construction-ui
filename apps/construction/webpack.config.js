@@ -2,15 +2,20 @@ const path = require("path");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const { ModuleFederationPlugin } = require("webpack").container;
 const webpack = require("webpack");
-require("dotenv").config({ path: path.resolve(__dirname, ".env.dev") });
+const ENV = process.env.APP_ENV || "dev"; // dev | qa | prod
+
+require("dotenv").config({
+  path: path.resolve(__dirname, `.env.${ENV}`),
+});
+// require("dotenv").config({ path: path.resolve(__dirname, `.env.${ENV}`) });
 module.exports = {
-  mode: "development",
+  mode: ENV === "prod" ? "production" : "development",
 
   entry: path.resolve(__dirname, "./app/entry.client.tsx"),
 
   output: {
     path: path.resolve(__dirname, "dist"),
-    filename: "bundle.js",
+    filename: "bundle.[contenthash].js",
     publicPath: "auto",
   },
 
@@ -33,6 +38,7 @@ module.exports = {
 
     new HtmlWebpackPlugin({
       template: "./app/index.html",
+      hash: true,
     }),
     // Add DefinePlugin to inject environment variables
     new webpack.DefinePlugin({
@@ -40,6 +46,10 @@ module.exports = {
       'process.env.VITE_ESTIMATION_SERVICE_BASE_URL': JSON.stringify(process.env.VITE_ESTIMATION_SERVICE_BASE_URL),
       // Add other environment variables as needed
       'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'development'),
+      'process.env.VITE_CW_BACKEND_URL': JSON.stringify(process.env.VITE_CW_BACKEND_URL),
+      'process.env.VITE_ELLM_SERVICE_BASE_URL': JSON.stringify(process.env.VITE_ELLM_SERVICE_BASE_URL),
+      'process.env.VITE_APPSEC_URL': JSON.stringify(process.env.VITE_APPSEC_URL),
+      'process.env.VITE_WEBSOCKET_URL': JSON.stringify(process.env.VITE_WEBSOCKET_URL),
     }),
   ],
 
@@ -51,7 +61,8 @@ module.exports = {
       "@libs/auth": path.resolve(__dirname, "../../libs/auth/src"),
       '@libs/store': path.resolve(__dirname, "../../libs/store/src"),
       '@libs/services': path.resolve(__dirname, "../../libs/services/index.ts"),
-      '@libs/utils': path.resolve(__dirname, "../../libs/utils")
+      '@libs/utils': path.resolve(__dirname, "../../libs/utils"),
+      '@libs/types': path.resolve(__dirname, "../../libs/types/src/index.ts"),
     },
   },
 

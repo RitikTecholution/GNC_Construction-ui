@@ -1,0 +1,24 @@
+{
+  "name": "constructionSchedular",
+  "root": "apps/constructionSchedular",
+  "sourceRoot": "apps/constructionSchedular/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@nx/webpack:webpack",
+      "options": {
+        "outputPath": "dist/apps/constructionSchedular",
+        "webpackConfig": "apps/constructionSchedular/webpack.config.js",
+        "styles": ["styles/tailwind.css"]
+      }
+    },
+    "serve": {
+      "executor": "@nx/webpack:dev-server",
+      "options": {
+        "buildTarget": "constructionSchedular:build",
+        "port": 8082,
+        "open": true
+      }
+    }
+  }
+}

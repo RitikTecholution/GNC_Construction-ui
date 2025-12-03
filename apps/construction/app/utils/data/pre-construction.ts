@@ -39,7 +39,7 @@ const DESIGN_SECTION_DEFINITION: CostingFormData = {
     fields: [
       {
         name: "firstStorefrontSign",
-        label: "First Storefront Site",
+        label: "First Storefront Sign",
       },
       {
         name: "secondStorefrontSign",
@@ -54,7 +54,7 @@ const DESIGN_SECTION_DEFINITION: CostingFormData = {
         label: "Blade Sign",
       },
       {
-        name: "pylonOrMonumentSign",
+        name: "pylonMonumentSign",
         label: "Pylon / Monument Sign",
       },
     ],
@@ -130,12 +130,12 @@ const DESIGN_SECTION_DEFINITION: CostingFormData = {
         label: "Medeco Lock",
       },
       {
-        name: "freezerAndIceMachine",
-        label: "Freezer and Ice Machine",
+        name: "heritageSign",
+        label: "Heritage Sign",
       },
       {
-        name: "secondCrille",
-        label: "Second Crille",
+        name: "secondGrille",
+        label: "Second Grille",
       },
       {
         name: "cooler",

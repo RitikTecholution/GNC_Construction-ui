@@ -84,3 +84,6 @@ And join the Nx community:
 - [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
 - [Our Youtube channel](https://www.youtube.com/@nxdevtools)
 - [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+
+### for setting up a shared libs (here we are setting up types)
+pnpm nx g @nx/js:library types --bundler=tsc --publishable --importPath=@libs/types --unitTestRunner=none

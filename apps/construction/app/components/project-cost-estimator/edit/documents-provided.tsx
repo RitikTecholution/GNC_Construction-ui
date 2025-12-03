@@ -11,6 +11,8 @@ import {
   DOCUMENTS_SECTION_DEFINITION,
   CONSTRUCTION_COSTS_SECTION_DEFINITION,
 } from "../../../utils/data/documents-provided";
+import { useAuthStore } from "@libs/store";
+
 
 export type DocumentsProvidedRef = {
   getAllData: () => {
@@ -21,10 +23,11 @@ export type DocumentsProvidedRef = {
 
 type DocumentsProvidedProps = {
   data: any;
+  disabledUnlockSegments: boolean
 };
 
 const DocumentsProvided = forwardRef<DocumentsProvidedRef, DocumentsProvidedProps>(
-  ({ data }, ref) => {
+  ({ data, disabledUnlockSegments }, ref) => {
     const form = useForm({
       defaultValues: {
         documents: DOCUMENTS_SECTION_DEFINITION.fields.reduce((acc, field) => {
@@ -36,6 +39,7 @@ const DocumentsProvided = forwardRef<DocumentsProvidedRef, DocumentsProvidedProp
         console.log("Submitted:", values);
       },
     });
+    const permission = useAuthStore((state) => state.rolePermissions);
 
     const commentsCardRef = useRef<any>(null);
 
@@ -80,17 +84,21 @@ const DocumentsProvided = forwardRef<DocumentsProvidedRef, DocumentsProvidedProp
                 const checked = fieldApi.getValue();
 
                 return (
-                  <div className="flex items-center gap-4 py-3">
+                  <div className="flex items-center gap-4 py-3" style={{
+                    opacity: (permission.create || permission.update) ? 1 : 0.6,
+                    pointerEvents: (permission.create || permission.update) ? 'auto' : 'none',
+                  }}>
                     <Checkbox
                       inputId={field.name}
                       checked={checked}
+                      disabled={disabledUnlockSegments}
                       onChange={(e) =>
                         fieldApi.setValue(e.checked ?? false)
                       }
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded w-1/4"
+                      className="custom-black-checkbox w-4 h-4 text-blue-600 border-gray-300 rounded w-1/4"
                     />
                     <label
-                      className="text-gray-700 text-sm w-3/4"
+                      className="text-gray-900 text-sm w-3/4"
                       htmlFor={field.name}
                     >
                       {field.label}
@@ -107,6 +115,8 @@ const DocumentsProvided = forwardRef<DocumentsProvidedRef, DocumentsProvidedProp
             ref={commentsCardRef}
             definition={CONSTRUCTION_COSTS_SECTION_DEFINITION}
             data={data.constructionCostInclusions}
+            enableCommentBox={permission.create || permission.update}
+            disabledUnlockSegments={disabledUnlockSegments}
           />
         </div>
 

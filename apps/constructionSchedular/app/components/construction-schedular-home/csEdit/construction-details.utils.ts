@@ -1,0 +1,191 @@
+export const constructionInfoFields = [
+  { label: "Approved", type: "text", name: "approved" },
+  { label: "Contact Sheet", type: "date", name: "contactSheet" },
+  {
+    label: "Fixture Relocation",
+    type: "checkbox",
+    name: "fixtureRelocation",
+    colspan: 3,
+  },
+  {
+    label: "Lease Status",
+    type: "dropdown",
+    name: "leaseStatus",
+    dropdownKey: "leaseStatuses",
+  },
+  {
+    label: "Distributon",
+    type: "dropdown",
+    name: "distributon",
+    dropdownKey: "distributions",
+  },
+  { label: "Inventory", type: "checkbox", name: "inventory", colspan: 3 },
+  { label: "Lease Signed", type: "date", name: "leaseSigned" },
+  {
+    label: "Space Condition",
+    type: "dropdown",
+    name: "spaceCondition",
+    dropdownKey: "spaceConditions",
+  },
+  {
+    label: "Franchise Interest",
+    type: "checkbox",
+    name: "franchiseIntrest",
+    colspan: 3,
+  },
+  {
+    label: "Actual Lease Signed",
+    type: "checkbox",
+    name: "actualLeaseSigned",
+    addMargin: true,
+  },
+  {
+    label: "Project Manager",
+    type: "dropdown",
+    name: "projectManager",
+    dropdownKey: "projectManagers",
+  },
+  {
+    label: "Franchise Signed",
+    type: "checkbox",
+    name: "franchiSigned",
+    colspan: 3,
+  },
+  {
+    label: "Paralegal",
+    type: "dropdown",
+    name: "paralegal",
+    dropdownKey: "paralegals",
+  },
+  {
+    label: "Store Planner",
+    type: "dropdown",
+    name: "storePlanner",
+    dropdownKey: "storePlanners",
+  },
+  { label: "Open-Close", type: "checkbox", name: "openClose", colspan: 3 },
+  {
+    label: "Representative",
+    type: "dropdown",
+    name: "representative",
+    dropdownKey: "representatives",
+  },
+  { label: "Appropriation", type: "text", name: "appropriation" },
+  {
+    label: "Lifestyle Center",
+    type: "checkbox",
+    name: "lifestyleCenter",
+    colspan: 3,
+  },
+  {
+    label: "Land Lord Required",
+    type: "checkbox",
+    name: "landLordRequired",
+    addMargin: true,
+  },
+  { label: "Dead or Hold", type: "text", name: "deadOrHold" },
+  {
+    label: "Natural Disaster",
+    type: "checkbox",
+    name: "naturalDisaster",
+    colspan: 3,
+  },
+  {
+    label: "New Development",
+    type: "checkbox",
+    name: "newDevelopment",
+    addMargin: true,
+  },
+  { label: "Grand Open", type: "date", name: "grandOpen" },
+  { label: "Sign", type: "checkbox", name: "sign", colspan: 3 },
+  { type: "empty" },
+  { type: "empty" },
+  { label: "Smoothie Bar", type: "checkbox", name: "smoothieBar", colspan: 3 },
+];
+
+export const leftSideDropdownFields = [
+  {
+    name: "storeFormat",
+    label: "Store Format",
+    key: "storeFormats",
+    value: "storeFormatId",
+  },
+  {
+    name: "category",
+    label: "Category",
+    key: "categories",
+    value: "categoryId",
+  },
+  {
+    name: "projectStatus",
+    label: "Project Status",
+    key: "projectStatuses",
+    value: "projectStatusId",
+  },
+];
+
+// Sample/Mock data for dropdown options - can be used for testing or as fallback
+export const mockDropdownData = {
+  storeFormats: [
+    { label: "Standard Store", value: "standard", id: 1 },
+    { label: "Express Store", value: "express", id: 2 },
+    { label: "Flagship Store", value: "flagship", id: 3 },
+    { label: "Outlet Store", value: "outlet", id: 4 },
+  ],
+  categories: [
+    { label: "Category A", value: "cat_a", id: 1 },
+    { label: "Category B", value: "cat_b", id: 2 },
+    { label: "Category C", value: "cat_c", id: 3 },
+    { label: "Premium", value: "premium", id: 4 },
+  ],
+  projectStatuses: [
+    { label: "Planning", value: "planning", id: 1 },
+    { label: "In Progress", value: "in_progress", id: 2 },
+    { label: "On Hold", value: "on_hold", id: 3 },
+    { label: "Completed", value: "completed", id: 4 },
+    { label: "Cancelled", value: "cancelled", id: 5 },
+  ],
+  leaseStatuses: [
+    { label: "Pending", value: "pending", id: 1 },
+    { label: "Approved", value: "approved", id: 2 },
+    { label: "Signed", value: "signed", id: 3 },
+    { label: "Expired", value: "expired", id: 4 },
+  ],
+  distributions: [
+    { label: "Regional", value: "regional", id: 1 },
+    { label: "National", value: "national", id: 2 },
+    { label: "Local", value: "local", id: 3 },
+    { label: "International", value: "international", id: 4 },
+  ],
+  spaceConditions: [
+    { label: "Excellent", value: "excellent", id: 1 },
+    { label: "Good", value: "good", id: 2 },
+    { label: "Fair", value: "fair", id: 3 },
+    { label: "Poor", value: "poor", id: 4 },
+    { label: "Needs Renovation", value: "needs_renovation", id: 5 },
+  ],
+  projectManagers: [
+    { label: "John Smith", value: "john_smith", id: 1 },
+    { label: "Sarah Johnson", value: "sarah_johnson", id: 2 },
+    { label: "Mike Davis", value: "mike_davis", id: 3 },
+    { label: "Emily Brown", value: "emily_brown", id: 4 },
+  ],
+  paralegals: [
+    { label: "Alex Wilson", value: "alex_wilson", id: 1 },
+    { label: "Jessica Garcia", value: "jessica_garcia", id: 2 },
+    { label: "Robert Lee", value: "robert_lee", id: 3 },
+    { label: "Michelle Chen", value: "michelle_chen", id: 4 },
+  ],
+  storePlanners: [
+    { label: "David Kim", value: "david_kim", id: 1 },
+    { label: "Lisa Wang", value: "lisa_wang", id: 2 },
+    { label: "Tom Anderson", value: "tom_anderson", id: 3 },
+    { label: "Maria Rodriguez", value: "maria_rodriguez", id: 4 },
+  ],
+  representatives: [
+    { label: "James Miller", value: "james_miller", id: 1 },
+    { label: "Anna Taylor", value: "anna_taylor", id: 2 },
+    { label: "Chris Martin", value: "chris_martin", id: 3 },
+    { label: "Rachel White", value: "rachel_white", id: 4 },
+  ],
+};

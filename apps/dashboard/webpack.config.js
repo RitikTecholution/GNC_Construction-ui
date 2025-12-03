@@ -1,9 +1,15 @@
 const path = require("path");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const { ModuleFederationPlugin } = require("webpack").container;
+const webpack =require("webpack")
+const ENV = process.env.APP_ENV || "dev"; // dev | qa | prod
+
+require("dotenv").config({
+  path: path.resolve(__dirname, `.env.${ENV}`),
+});
 
 module.exports = {
-  mode: "development",
+  mode: ENV === "prod" ? "production" : "development",
   entry: path.resolve(__dirname, "./app/entry.client.tsx"),
   output: {
     path: path.resolve(__dirname, "dist"),
@@ -15,7 +21,7 @@ module.exports = {
       name: "remote",
       filename: "remoteEntry.js",
       exposes: {
-        "./Dashboard": "./app/bootstrap.tsx",
+        "./Dashboard": "./app/remote-app.tsx",
       },
       shared: {
         react: {
@@ -31,12 +37,26 @@ module.exports = {
     new HtmlWebpackPlugin({
       template: "./app/index.html",
     }),
+    new webpack.DefinePlugin({
+      'process.env.VITE_CS_MODE_BASE_NAME': JSON.stringify(process.env.VITE_CS_MODE_BASE_NAME),
+      'process.env.VITE_ESTIMATION_SERVICE_BASE_URL': JSON.stringify(process.env.VITE_ESTIMATION_SERVICE_BASE_URL),
+      // Add other environment variables as needed
+      'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'development'),
+      'process.env.VITE_CW_BACKEND_URL': JSON.stringify(process.env.VITE_CW_BACKEND_URL),
+      'process.env.VITE_APPSEC_URL': JSON.stringify(process.env.VITE_APPSEC_URL),
+      'process.env.VITE_WEBSOCKET_URL': JSON.stringify(process.env.VITE_WEBSOCKET_URL),
+    }),
   ],
+
+  
   resolve: {
     extensions: [".tsx", ".ts", ".js"],
     alias: {
       "@libs/ui": path.resolve(__dirname, "../../libs/ui/src"),
       "@libs/auth": path.resolve(__dirname, "../../libs/auth/src"),
+      '@libs/store': path.resolve(__dirname, "../../libs/store/src"),
+      '@libs/services': path.resolve(__dirname, "../../libs/services/index.ts"),
+      '@libs/utils': path.resolve(__dirname, "../../libs/utils")
     },
   },
   module: {
@@ -47,32 +67,29 @@ module.exports = {
         use: "ts-loader",
       },
       {
-              test: /\.css$/i,
-              include: [
-                path.resolve(__dirname, "src"), // app CSS
-                path.resolve(__dirname, "../../styles"), // global Tailwind CSS
-                path.resolve(__dirname, "../../libs/ui/src"), // shared UI lib
-                path.resolve(__dirname, "../../libs/auth/src"), // shared Auth lib
-                path.resolve(__dirname, "../../node_modules/primereact/resources"), // PrimeReact CSS
-                path.resolve(__dirname, "../../node_modules/primeicons"), // PrimeIcons CSS
-              ],
-              use: [
-                "style-loader",
-                {
-                  loader: "css-loader",
-                  options: { importLoaders: 1 },
-                },
-                {
-                  loader: "postcss-loader",
-                  options: {
-                    postcssOptions: {
-                      plugins: [
-                        require('@tailwindcss/postcss')(), // Tailwind v4 plugin
-                      ],
-                    },
-                  },
-                },
-              ],
+        test: /\.css$/i,
+        include: [
+          path.resolve(__dirname, "src"),
+          path.resolve(__dirname, "app"),
+          path.resolve(__dirname, "../../styles"),
+          path.resolve(__dirname, "../../libs/ui/src"),
+          path.resolve(__dirname, "../../libs/auth/src"),
+        ],
+        use: [
+          "style-loader",
+          {
+            loader: "css-loader",
+            options: { importLoaders: 1 },
+          },
+          {
+            loader: "postcss-loader",
+            options: {
+              postcssOptions: {
+                plugins: [require("@tailwindcss/postcss")()],
+              },
+            },
+          },
+        ],
       },
       // Vendor CSS (like PrimeReact, PrimeIcons)
        {

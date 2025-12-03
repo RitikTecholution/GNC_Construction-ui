@@ -25,9 +25,13 @@ export const CommentsCard = forwardRef(function CommentsCard(
   {
     definition,
     data,
+    enableCommentBox,
+    disabledUnlockSegments
   }: {
     definition: CommentsFormData;
     data: ResponseData;
+    enableCommentBox: any;
+    disabledUnlockSegments:boolean
   },
   ref
 ) {
@@ -50,17 +54,18 @@ export const CommentsCard = forwardRef(function CommentsCard(
   // Expose getFormData() method via ref
   useImperativeHandle(ref, () => ({
     getFormData: () => {
-      const values = form.state.values;
-      return {
-        fields: values.fields.reduce((acc, field) => {
-          acc[field.name] = {
-            isChecked: field.isChecked,
-            comment: field.comment,
-          };
-          return acc;
-        }, {} as Record<string, { isChecked: boolean; comment: string }>),
-        comments: values.comments,
-      };
+      const formValues = form.state.values.fields;
+      const transformed = definition.fields.reduce((acc, field, idx) => {
+        const valueObj = formValues[idx];
+        
+        acc[field.name] = {
+          isChecked: valueObj.isChecked,
+          ...(valueObj.comment&& {comment: valueObj.comment || ""})
+        };
+        return {...acc, comments: form.state.values.comments,};
+      }, {} as Record<string, { isChecked: boolean; comment: string } | string>);
+
+      return transformed;
     },
   }));
 
@@ -81,7 +86,13 @@ export const CommentsCard = forwardRef(function CommentsCard(
       </div>
 
       {/* Checkbox + Comment Fields */}
-      <div className="space-y-4">
+      <div
+        className="space-y-4"
+        style={{
+          opacity: enableCommentBox ? 1 : 0.6,
+          pointerEvents: enableCommentBox ? "auto" : "none",
+        }}
+      >
         {definition.fields.map((field, index) => (
           <div className="flex items-center gap-4" key={field.name}>
             {/* Checkbox */}
@@ -92,14 +103,15 @@ export const CommentsCard = forwardRef(function CommentsCard(
                   <Checkbox
                     inputId={`checkbox-${field.name}`}
                     checked={checkboxField.state.value}
+                    disabled={disabledUnlockSegments}
                     onChange={(e) =>
                       checkboxField.handleChange(e.checked ?? false)
                     }
-                    className="h-4 text-blue-600 border-gray-300 rounded"
+                    className="custom-black-checkbox h-4 text-blue-600 border-gray-300 rounded"
                   />
                   <label
                     htmlFor={`checkbox-${field.name}`}
-                    className="text-gray-700 text-sm"
+                    className="text-gray-900 text-sm"
                   >
                     {field.label}
                   </label>
@@ -119,10 +131,8 @@ export const CommentsCard = forwardRef(function CommentsCard(
                     id={`comment-${field.name}`}
                     className="p-inputtext-sm px-3 py-1.5 border border-gray-300 rounded-md bg-white text-gray-600 w-3/4"
                     value={commentField.state.value}
-                    onChange={(e) =>
-                      commentField.handleChange(e.target.value)
-                    }
-                    // disabled={isDisabled}
+                    onChange={(e) => commentField.handleChange(e.target.value)}
+                    disabled={disabledUnlockSegments}
                   />
                 );
               }}
@@ -132,7 +142,13 @@ export const CommentsCard = forwardRef(function CommentsCard(
       </div>
 
       {/* General Comments Textarea */}
-      <div className="mt-8">
+      <div
+        className="mt-8"
+        style={{
+          opacity: enableCommentBox ? 1 : 0.6,
+          pointerEvents: enableCommentBox ? "auto" : "none",
+        }}
+      >
         <form.Field
           name="comments"
           children={(fieldState) => (

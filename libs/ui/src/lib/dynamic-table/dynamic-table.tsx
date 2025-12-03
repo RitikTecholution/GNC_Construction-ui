@@ -48,6 +48,7 @@ type TableWrapperProps<TData extends Record<string, any>> = {
   tableOptions?: TableOptions<TData>;
   totalItems: number;
   loading: boolean;
+  enableCreate:boolean;
   onTableStateChange?: (state: {
     search: string;
     filters: Record<string, string | null>;
@@ -63,22 +64,24 @@ export function TableWrapper<TData extends Record<string, any>>({
   onTableStateChange,
   totalItems,
   loading,
+  enableCreate
 }: TableWrapperProps<TData>) {
+  console.log("enableCreate", enableCreate)
   const navigate = useNavigate();
-
+  const params = new URLSearchParams(window.location.search);
   // Define searchable fields for dropdown
   const searchFields = ["Site Name", "City", "State"];
 
   const defaultPageSize = tableOptions?.pagination?.defaultPageSize || 5;
 
   const [tableState, setTableState] = useState<TableState>({
-    search: "",
+    search: params.get("search") || "",
     filters: {},
     pagination: {
-      pageIndex: 0,
+      pageIndex: params.get("page") ? parseInt(params.get("page") || "0", 10) : 0,
       pageSize: defaultPageSize,
     },
-    searchField: "Site Name", // Initially no search field selected
+    searchField: params.get("searchField") ||  "Site Name",
   });
 
   // Notify parent on table state change
@@ -149,6 +152,15 @@ export function TableWrapper<TData extends Record<string, any>>({
     }));
   };
 
+  const handleSearchChnage = (e: any) => {
+    setSearch(e.target.value);
+    params.set("search", e.target.value);
+    params.set("searchField", tableState.searchField);
+    params.set("page", "0");
+    const newUrl = window.location.pathname + "?" + params.toString();
+    window.history.replaceState({}, "", newUrl);
+  };
+
   return (
     <div className="p-6 bg-white rounded-lg space-y-4 relative">
       <DataTable
@@ -166,12 +178,15 @@ export function TableWrapper<TData extends Record<string, any>>({
           const newPageIndex = e.page ?? 0;
           setPageIndex(newPageIndex);
           setPageSize(e.rows);
+          params.set("page", newPageIndex.toString());
+          const newUrl = window.location.pathname + "?" + params.toString();
+          window.history.replaceState({}, "", newUrl);
         }}
         tableStyle={{ minWidth: "50rem" }}
         className="border border-gray-200 rounded"
         header={
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div className="flex flex-col sm:flex-row gap-3 items-center">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex gap-3 items-center">
               {/* Search input */}
               <span className="p-input-icon-left">
                 <IconField iconPosition="left">
@@ -184,8 +199,8 @@ export function TableWrapper<TData extends Record<string, any>>({
                         : "Search by city, state, site name"
                     }
                     value={tableState.search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    className="w-80"
+                    onChange={(e) => handleSearchChnage(e)}
+                    className="w-96 ml-2 p-2 pl-8"
                     disabled={!tableState.searchField}
                   />
                 </IconField>
@@ -198,7 +213,13 @@ export function TableWrapper<TData extends Record<string, any>>({
                   label: field,
                   value: field,
                 }))}
-                onChange={(e) => setSearchField(e.value)}
+                onChange={(e) => {
+                  setSearchField(e.value);
+                  params.set("searchField", e.value);
+                  const newUrl =
+                    window.location.pathname + "?" + params.toString();
+                  window.history.replaceState({}, "", newUrl);
+                }}
                 placeholder="Search filter"
                 className="w-50"
                 emptyMessage="Select field"
@@ -222,12 +243,12 @@ export function TableWrapper<TData extends Record<string, any>>({
             </div>
 
             {/* Create new estimation button */}
-            <CommonButton
+            {enableCreate && <CommonButton
               icon="pi pi-plus"
               value="Create New Estimation"
-              className="flex justify-center items-center gap-2.5 bg-dark-red text-white px-4 py-2 rounded transition cursor-pointer text-md font-light"
+              className="flex justify-center items-center gap-2.5 bg-red-500 text-white px-4 py-2 rounded transition cursor-pointer text-md font-light"
               onClick={() => navigate("/create")}
-            />
+            />}
           </div>
         }
       >
